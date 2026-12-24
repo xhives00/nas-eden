@@ -1,4 +1,4 @@
-// Vodné zvieratá, na ktorých sa dá plaviť po mori: delfín, veľryba, gumená kačka, morský koník, chobotnica a skriatkovská vaňa.
+// Vodné zvieratá, na ktorých sa dá plaviť po mori: delfín, veľryba, gumená kačka, morský koník, chobotnica a škriatkovská vaňa.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, geo, hi } from './util.js';

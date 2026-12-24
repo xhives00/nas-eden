@@ -1,4 +1,4 @@
-// proti databáze a pravidlám: jazdu vidia všetci, líšku chytí len jeden, darček má každý svoj, skriatkovia prídu všetkým
+// proti databáze a pravidlám: jazdu vidia všetci, líšku chytí len jeden, darček má každý svoj, škriatkovia prídu všetkým
 import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
 const N = 6, srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?z=1&q=1&u=`, wait = ms => new Promise(r => setTimeout(r, ms)), NS = '?ns=demo-eden-default-rtdb', A = { Authorization: 'Bearer owner' };
 const allow = {}; for (let i = 0; i < 10; i++) allow[`h${i}@test,sk`] = true; await fetch('http://127.0.0.1:9000/allow.json' + NS, { method: 'PUT', headers: A, body: JSON.stringify(allow) }); await fetch('http://127.0.0.1:9000/game.json' + NS, { method: 'DELETE', headers: A });

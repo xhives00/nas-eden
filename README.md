@@ -11,4 +11,4 @@
 
 ## Skúšky
 
-`node build.mjs emu` a potom napríklad `Q='?q=1' node test/hraj.mjs 5` (roboti odohrajú celý postup), `test/kolo.mjs varenie,preteky` (celé kolá minihier), `test/n2.mjs` (plavba na ostrov), `test/n9.mjs plavba` (ostrovy; aj `skok`, `poklad`, `delo`, `dobroty`, `stavby`, `zvery`), `test/isl.mjs lad,cuk` (obrázky ostrovov), `test/kat.mjs` (okno stavieb), `test/prenos.mjs` (presun stavieb), `test/profil.mjs` (kde sa míňa čas procesora).
+`node build.mjs emu` a potom napríklad `Q='?q=1' node test/hraj.mjs 5` (roboti odohrajú celý postup), `test/kolo.mjs varenie,preteky` (celé kolá minihier), `test/n2.mjs` (plavba na ostrov), `test/n9.mjs plavba` (ostrovy; aj `skok`, `poklad`, `delo`, `dobroty`, `stavby`, `zvery`), `test/isl.mjs lad,cuk` (obrázky ostrovov), `test/ruiny.mjs` (pozostatky; aj `naopak`, `tanec`, `caj` pre Ostrov škriatkov), `test/skr.mjs disko` (škriatkovia; aj `prosba`, `lod`), `test/more.mjs` (vodné zvieratá), `test/srv.mjs` (dva servery), `test/n10.mjs` (nič nevhodné pre deti), `test/kat.mjs` (okno stavieb), `test/prenos.mjs` (presun stavieb), `test/profil.mjs` (kde sa míňa čas procesora).

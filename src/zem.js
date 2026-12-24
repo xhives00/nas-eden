@@ -7,8 +7,11 @@ export const ISLES = [
   { id: 'lad', n: 'Ľadový ostrov', i: '❄️', b: 6, x: -230, z: -185, r: 50, H: [[-16, -12, 25, 15], [15, -24, 16, 8], [-26, 18, 14, 5]], L: [], ice: [13, 12, 13], d: 'Polárna žiara, tučniaky a z kopca sa kĺže na nafukovačke.' },
   { id: 'cuk', n: 'Cukrový ostrov', i: '🍭', b: 7, x: -250, z: 165, r: 48, H: [[-16, 15, 18, 7], [19, 18, 14, 5], [-14, -22, 12, 4]], L: [[5, -4, 9]], d: 'Želé, na ktorom sa skáče, čokoládové jazero a medvedíky.' },
   { id: 'hrib', n: 'Hríbikový ostrov', i: '🍄', b: 8, x: 245, z: -175, r: 50, H: [[18, -14, 20, 9], [15, 21, 14, 5], [-16, -22, 14, 6]], L: [[-5, 5, 8]], d: 'Vždy je tu súmrak, hríby svietia a dráčiky sa dajú osedlať.' },
-  { id: 'pir', n: 'Pirátsky ostrov', i: '⚓', b: 9, x: 60, z: 300, r: 46, H: [[11, 11, 18, 8], [-17, 9, 12, 4]], L: [], d: 'Stroskotaná loď, opice a zakopaný poklad pre každého.' }
+  { id: 'pir', n: 'Pirátsky ostrov', i: '⚓', b: 9, x: 60, z: 300, r: 46, H: [[11, 11, 18, 8], [-17, 9, 12, 4]], L: [], d: 'Stroskotaná loď, opice a zakopaný poklad pre každého.' },
+  { id: 'skr', n: 'Ostrov škriatkov', i: '🧝', b: 10, x: 325, z: 30, r: 46, H: [[-13, -17, 17, 7], [20, 14, 13, 5], [16, -20, 11, 4]], L: [[-12, 16, 7.5]], d: 'Všetko je tu naopak. Ponožky rastú na stromoch, dážď padá hore a niekto sa ti zakráda za chrbtom.' }
 ];
+// dedinka škriatkov: [čo, x, z od stredu ostrova, polomer, natočenie]; nič iné tam nerastie
+export const OBEC = [['parket', 15, -2, 6.4, -1.57], ['domcek', -25, 9, 3.3, 2.2], ['skrbota', 4, 25, 3, 3], ['skrsnura', -5, 3, 3, .5], ['skrlyz', -20.6, 18.5, 2, 1.2], ['prvy', 4, -9, 2.6, -1.2]];
 export const ISLE = ISLES[0];
 export const SPAWN = [-6, 2], SQUARE = 5.6; // štart a polomer námestia, kde sa nestavia
 export const vn = (x, z) => { const a = Math.floor(x), b = Math.floor(z), u = x - a, v = z - b, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return lerp(lerp(hash(a, b), hash(a + 1, b), s), lerp(hash(a, b + 1), hash(a + 1, b + 1), s), t); };
@@ -44,9 +47,9 @@ export function height(x, z) {
 // Ročné obdobia ležia na mape vedľa seba: jar JZ, leto JV, jeseň SV, zima SZ. Vráti váhy [jar, leto, jeseň, zima].
 export const season = (x, z) => { const I = isleAt(x, z); if (I || x > 200) return I?.b === 6 ? [0, 0, 0, 1] : [0, 1, 0, 0]; const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
 export const seasonAt = (x, z) => { const w = season(x, z); return w.indexOf(Math.max(...w)); };
-// 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov
+// 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov
 export const biome = (x, z) => isleAt(x, z)?.b ?? (desert(x, z) > .5 ? 4 : seasonAt(x, z));
-export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove'];
+export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove', 'na Ostrove škriatkov'];
 // Mostíky cez potok: stred, smer naprieč vodou, polovica dĺžky a výška brehov.
 export const BRIDGES = [2, -36, 36, 78, -78, 116, -116].map(z => { const x = riverX(z), m = (riverX(z + .5) - riverX(z - .5)), n = Math.hypot(1, m), dx = 1 / n, dz = -m / n, L = 7; return { x, z, dx, dz, L, a: height(x - dx * L, z - dz * L), b: height(x + dx * L, z + dz * L) }; });
 export const deck = (B, u) => lerp(B.a, B.b, (u / B.L + 1) / 2) + 1.1 * (1 - (u / B.L) ** 2);
@@ -59,5 +62,6 @@ export const NODE = {
   hlina: { n: 'hlina', hits: 2, give: 2, back: 80, rad: 0 }, ovocie: { n: 'ovocie', hits: 1, give: 1, back: 200, rad: 0 }, slama: { n: 'vysoká tráva', hits: 1, give: 2, back: 60, rad: 0 }, uhlie: { n: 'uhlie', hits: 3, give: 2, back: 110, rad: .9 },
   kaktus: { n: 'kaktus', hits: 2, give: 2, back: 90, rad: .6, grow: 1, item: 'voda' },
   kokos: { n: 'kokosová palma', hits: 3, give: 2, back: 120, rad: .5, grow: 1 }, ananas: { n: 'ananás', hits: 1, give: 1, back: 90, rad: 0, grow: 1 }, musla: { n: 'mušľa', hits: 1, give: 1, back: 110, rad: 0 }, krystal: { n: 'krištáľ', hits: 4, give: 1, back: 140, rad: .8 },
-  lad: { n: 'kus ľadu', hits: 3, give: 2, back: 90, rad: .8 }, cukrik: { n: 'cukrík', hits: 1, give: 2, back: 90, rad: 0, grow: 1 }, hrib: { n: 'svietiaci hríbik', hits: 1, give: 1, back: 90, rad: 0, grow: 1 }, banan: { n: 'banánovník', hits: 3, give: 2, back: 110, rad: .5, grow: 1 }
+  lad: { n: 'kus ľadu', hits: 3, give: 2, back: 90, rad: .8 }, cukrik: { n: 'cukrík', hits: 1, give: 2, back: 90, rad: 0, grow: 1 }, hrib: { n: 'svietiaci hríbik', hits: 1, give: 1, back: 90, rad: 0, grow: 1 }, banan: { n: 'banánovník', hits: 3, give: 2, back: 110, rad: .5, grow: 1 }, ponozka: { n: 'ponožkový strom', hits: 3, give: 2, back: 100, rad: .5, grow: 1 }
 };
+export const TALL = { drevo: 1, kokos: 1, banan: 1, ponozka: 1 }; // čo je vysoké ako strom: padá, šuští a pred kamerou sa schová

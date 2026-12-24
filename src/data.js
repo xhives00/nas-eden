@@ -5,7 +5,7 @@ export const ITEMS = {
   zito: ['Žito', '🌱'], hrozno: ['Hrozno', '🍇'], muka: ['Múka', '🥣'], chlieb: ['Chlieb', '🍞'], vino: ['Hroznový mušt', '🧃'], vajce: ['Vajíčka', '🥚'], kolac: ['Koláč', '🥧'], vlna: ['Vlna', '🧶'], pierko: ['Pávie pierko', '🪶'], svetre: ['Smiešny sveter', '🧥'], ovocie: ['Ovocie', '🍓'], mlieko: ['Mlieko', '🥛'],
   ryba: ['Rybka', '🐟'], pecena: ['Pečená rybka', '🍢'], kokos: ['Kokos', '🥥'], ananas: ['Ananás', '🍍'], musla: ['Mušľa', '🐚'], krystal: ['Krištáľ', '💎'], koktail: ['Kokosové smoothie', '🥤'], chmel: ['Kvety', '🌷'], pivo: ['Kytica', '💐'],
   lad: ['Kus ľadu', '🧊'], cukrik: ['Cukríky', '🍬'], hrib: ['Svietiaci hríbik', '🍄'], banan: ['Banány', '🍌'], zmrzlina: ['Zmrzlina', '🍦'], torta: ['Obria torta', '🎂'], elixir: ['Trpasličia limonáda', '🍋'],
-  ponozka: ['Stratená ponožka', '🧦']
+  ponozka: ['Stratená ponožka', '🧦'], caj: ['Ponožkový čaj', '🍵']
 };
 // need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
 export const BUILDS = {
@@ -47,6 +47,8 @@ export const BUILDS = {
   draky: { n: 'Dračie hniezdo', i: '🐉', r: 4, after: 'lod', isle: 'hrib', d: 'Kto sa s dráčikmi spriatelí, bude lietať.', need: { hrib: 6, krystal: 4, kamen: 8 }, pen: ['drak', { uhlie: 1 }, { krystal: 1 }] },
   kotol: { n: 'Čarovný kotol', i: '🍋', r: 3, after: 'lod', isle: 'hrib', d: 'Varí limonádu, po ktorej si na minútu malý ako trpaslík a skáčeš ako blcha.', need: { hrib: 8, kvadre: 4, uhlie: 4 }, make: [[{ hrib: 1, ovocie: 1, voda: 1 }, { elixir: 1 }]] },
   opice: { n: 'Opičia posádka', i: '🐒', r: 4, after: 'lod', isle: 'pir', d: 'Kapitánovi zjedli všetky banány. Teraz hľadajú prácu.', need: { banan: 6, drevo: 10, dosky: 6 }, pen: ['opica', { banan: 1 }, { kokos: 2 }] },
+  cajnik: { n: 'Čajovňa U krivej ponožky', i: '🫖', r: 3, after: 'lod', isle: 'skr', d: 'Varí ponožkový čaj. Kto ho vypije, na minútu je z neho škriatok.', need: { ponozka: 6, tehly: 4, voda: 4 }, make: [[{ ponozka: 1, voda: 1, ovocie: 1 }, { caj: 1 }]] },
+  turbodrom: { n: 'Turbodrom', i: '🐌', r: 4, after: 'lod', isle: 'skr', d: 'Najrýchlejšie slimáky na svete. Kto im namontoval turbo, to nikto nevie.', need: { ponozka: 4, dosky: 8, slama: 6 }, pen: ['turbo', { ovocie: 1 }, { ponozka: 1 }] },
   delo: { n: 'Konfetové delo', i: '🎊', r: 2.4, after: 'lod', d: 'Fúkne ťa s kopou konfiet na ktorýkoľvek objavený ostrov alebo domov. Pristaneš ako do perín. Opice si za obsluhu pýtajú banány.', need: { kvadre: 6, dosky: 8, vlna: 2, banan: 2 } },
   zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Veľké spoločné dielo s hostinou.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } }
 };
@@ -65,12 +67,13 @@ export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'v
 export const KIND = {
   sliepka: { n: 'Sliepka', i: '🐔', g: 0, v: 8.5, j: 8.5, gl: 3.4, d: 'Po výskoku plachtí' }, ovecka: { n: 'Ovečka', i: '🐑', g: 0, v: 9.5, j: 9, d: 'Mäkká a skočná' }, pav: { n: 'Páv', i: '🦚', g: 1, v: 9, j: 9.5, gl: 2.8, d: 'Plachtí najďalej' }, koza: { n: 'Koza', i: '🐐', g: 0, v: 10, j: 13, d: 'Skáče najvyššie' },
   prasa: { n: 'Prasa', i: '🐷', g: 2, v: 10.5, j: 8, d: 'Kvičí od radosti' }, krava: { n: 'Krava', i: '🐮', g: 0, v: 11.5, j: 8, d: 'Rýchla so zvoncom' }, ponik: { n: 'Poník', i: '🐴', g: 1, v: 12.5, j: 10.5, d: 'Rýchly a ladný' }, kapybara: { n: 'Kapybara', i: '🦫', g: 0, v: 11, j: 8, d: 'Nič ju nerozhádže' },
-  korytnacka: { n: 'Korytnačka', i: '🐢', g: 0, v: 5, j: 6.5, d: 'Vo vode je najrýchlejšia' }, papagaj: { n: 'Papagáj', i: '🦜', g: 1, v: 9.5, j: 9, gl: 2.6, fly: 7, d: 'Lieta, keď skáčeš vo vzduchu' }, liska: { n: 'Líška', i: '🦊', g: 0, v: 13, j: 10, d: 'Najrýchlejšia zo všetkých' },
-  tucniak: { n: 'Tučniak', i: '🐧', g: 1, v: 9, j: 8.5, d: 'Raketa vo vode aj na snehu' }, medvedik: { n: 'Medvedík', i: '🧸', g: 1, v: 10.5, j: 15, d: 'Pruží ako želé' }, drak: { n: 'Dráčik', i: '🐉', g: 1, v: 12, j: 10.5, gl: 2.2, fly: 14, d: 'Lieta najvyššie zo všetkých' }, opica: { n: 'Opica', i: '🐒', g: 0, v: 12.5, j: 12.5, d: 'Rýchla a skočná nezbednica' }
+  korytnacka: { n: 'Korytnačka', i: '🐢', g: 0, v: 5, j: 6.5, d: 'Vo vode je najrýchlejšia' }, papagaj: { n: 'Papagáj', i: '🦜', g: 1, v: 9.5, j: 9, gl: 2.6, fly: 7, d: 'Lieta, keď skáčeš vo vzduchu' }, liska: { n: 'Líška', i: '🦊', g: 0, v: 13, j: 10, d: 'Rýchla zlodejka' },
+  tucniak: { n: 'Tučniak', i: '🐧', g: 1, v: 9, j: 8.5, d: 'Raketa vo vode aj na snehu' }, medvedik: { n: 'Medvedík', i: '🧸', g: 1, v: 10.5, j: 15, d: 'Pruží ako želé' }, drak: { n: 'Dráčik', i: '🐉', g: 1, v: 12, j: 10.5, gl: 2.2, fly: 14, d: 'Lieta najvyššie zo všetkých' }, opica: { n: 'Opica', i: '🐒', g: 0, v: 12.5, j: 12.5, d: 'Rýchla a skočná nezbednica' },
+  turbo: { n: 'Turbo slimák', i: '🐌', g: 1, v: 14.5, j: 9.5, d: 'Najrýchlejší zo všetkých. Naozaj' }
 };
 const SP = [['Zlatá', 'Zlatý', 'Zlaté'], ['Dúhová', 'Dúhový', 'Dúhové'], ['Hviezdna', 'Hviezdny', 'Hviezdne'], ['Cukríková', 'Cukríkový', 'Cukríkové'], ['Mätová', 'Mätový', 'Mätové']];
 export const petName = (k, v = 0) => v ? SP[v - 1][KIND[k].g] + ' ' + KIND[k].n.toLowerCase() : KIND[k].n;
-const NOVE = ['tucniak', 'medvedik', 'drak', 'opica']; // vlastná predpona, aby na nich nespadla staršia otvorená verzia
+const NOVE = ['tucniak', 'medvedik', 'drak', 'opica', 'turbo']; // vlastná predpona, aby na nich nespadla staršia otvorená verzia
 export const rideKey = (k, v = 0) => (k === 'liska' ? 'zver' : NOVE.includes(k) ? 'nov' : 'pet') + `:${k}:${v}`;
 // čo vie vzácne zviera navyše, keď sa na ňom jazdí
 export const PERK = ['', 'cestou nájde zlatý kameň', 'beží rýchlejšie a necháva za sebou dúhu', 'skáče ku hviezdam', 'cestou nájde ovocie', 'nikdy sa neunaví'];
@@ -82,6 +85,6 @@ export const MORSKE = {
   kacka: { n: 'Obria gumená kačka', i: '🦆', v: 15, j: 9.5, t: ['🦆', 'Pípnuť'], at: ['cuk', -.85], d: 'Pípa a odráža sa od vĺn' },
   konik: { n: 'Morský koník', i: '🎠', v: 17, j: 10, t: ['✨', 'Čarovať'], at: ['hrib', .9], d: 'Necháva za sebou trblietavú dúhu' },
   chobotnica: { n: 'Chobotnica', i: '🐙', v: 14.5, j: 8.5, t: ['🫧', 'Bublinky'], at: ['pir', -.9], d: 'Osem nôh, osem veslárov' },
-  vana: { n: 'Skriatkovská vaňa', i: '🛁', v: 16, j: 7.5, t: ['🚿', 'Sprcha'], at: ['skr', .7], d: 'Deravá, ale teplá. Diery zapchali ponožky' }
+  vana: { n: 'Škriatkovská vaňa', i: '🛁', v: 16, j: 7.5, t: ['🚿', 'Sprcha'], at: ['skr', .7], d: 'Deravá, ale teplá. Diery zapchali ponožky' }
 };
 export const moreKey = k => 'more:' + k; // vlastná predpona: staršia otvorená verzia ju len preskočí

@@ -1,4 +1,4 @@
-// Prekvapenia: líška zlodejka pri kuríne, darčeky pod stromčekom a noc, keď prídu všetci skriatkovia naraz.
+// Prekvapenia: líška zlodejka pri kuríne, darčeky pod stromčekom a noc, keď prídu všetci škriatkovia naraz.
 import * as T from 'three';
 import { clamp, smooth, hash, label, free } from './util.js';
 import { skin } from './body.js';
@@ -7,7 +7,7 @@ import { Zver } from './jazda.js';
 import { dom } from './models.js';
 const FOX = 240000, WAIT = 60, IN = 13, DIG = 32, OUT = 7, FAR = 36, GIFT = 480000, DAY = 720000, SHOW = 76000;
 const R = Math.random;
-// v ktorú noc prídu všetci skriatkovia na námestie: raz za štyri dni
+// v ktorú noc prídu všetci škriatkovia na námestie: raz za štyri dni
 export const night = D => D % 4 === Math.floor(hash(Math.floor(D / 4), 5) * 4);
 export function createEvents(X) {
   const { S, fx, sfx, toast, scene, height, others, BUILDS, ITEMS } = X, W = {}, play = () => S.mode === 'play' && S.x < X.FARX, vol = (x, z, r = 34) => clamp(1 - Math.hypot(x - S.x, z - S.z) / r, 0, 1), top = (x, z) => Math.max(0, height(x, z)), tm = { q: 0 };
@@ -48,7 +48,7 @@ export function createEvents(X) {
   W.giftNear = () => { if (!gifts || !play() || Math.hypot(gifts.b.x - S.x, gifts.b.z - S.z) > 5.2) return null; return { i: '🎁', n: 'Rozbaliť darček', f: unwrap }; };
   const PACK = [[{ kolac: 1, chlieb: 2 }, 'Niekto ti napiekol!'], [{ zlatak: 4 }, 'Cinká to ako poklad.'], [{ ovocie: 6 }, 'Mašľa voňala po jahodách.'], [{ dosky: 6, tehly: 4 }, 'Presne to, čo potrebuje každý staviteľ.'], [{ vlna: 2, svetre: 1 }, 'Sveter! Samozrejme, že sveter.'], [{ pivo: 1, vino: 2 }, 'Kytica a mušt. Niekto ťa má veľmi rád.']];
   const unwrap = () => { const s = gifts.s, first = S.players[X.net.uid]?.dar === undefined, m = gifts.g.children.reduce((a, c) => Math.hypot(c.position.x - S.x, c.position.z - S.z) < Math.hypot(a.position.x - S.x, a.position.z - S.z) ? c : a).position; S.gd = s; X.net.set(`game/players/${X.net.uid}/dar`, s); sfx.papier(1); sfx.win(); X.burst(m.x, m.y + .8, m.z, 30, 7); fx.hearts(m.x, m.y + 1.2, m.z, 6); if (first || R() < .4) { X.prize('🎁 Darček pod stromčekom!'); return; } const [q, txt] = PACK[Math.floor(R() * PACK.length)]; for (const k in q) X.net.inc('game/store/' + k, q[k]); X.fly(Object.entries(q).map(([k, n]) => `+${n} ${ITEMS[k][1]}`).join(' ')); toast(`🎁 ${txt} ${Object.entries(q).map(([k, n]) => `${n}× ${ITEMS[k][0]}`).join(', ')}`, 'big'); };
-  // ---------------- noc skriatkov: dlhý sprievod s lampášmi okolo námestia ----------------
+  // ---------------- noc škriatkov: dlhý sprievod s lampášmi okolo námestia ----------------
   const NUM = X.low ? 24 : 42; let par = null; const paradeAt = now => extra('skriatkovia', SHOW, now) || (() => { const D = Math.floor(now / DAY), t0 = D * DAY + .868 * DAY; return night(D) && now >= t0 && now < t0 + SHOW ? t0 : 0; })();
   const lampM = new T.MeshBasicMaterial({ color: '#ffe59a' }), haloM = new T.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: .22, depthWrite: false }); let parts = null;
   const make = () => parts ||= (() => { const G = FARBY.map(([h, c]) => { const m = new T.InstancedMesh(skriatok(h, c, X.low, 'lampa'), skin, Math.ceil(NUM / 3)); m.frustumCulled = false; m.visible = false; scene.add(m); return m; }), L = new T.InstancedMesh(new T.SphereGeometry(.09, 8, 6).translate(.42, .66, .17), lampM, NUM), H = new T.InstancedMesh(new T.SphereGeometry(.34, 10, 8).translate(.42, .66, .17), haloM, NUM); for (const m of [L, H]) { m.frustumCulled = false; m.visible = false; scene.add(m); } return { G, L, H }; })();
@@ -56,8 +56,8 @@ export function createEvents(X) {
   const loop = () => { const [cx, cz] = X.SPAWN, N = 40, r = []; const bad = (x, z) => height(x, z) < .45 || Object.values(S.builds).some(b => BUILDS[b.t] && Math.hypot(b.x - x, b.z - z) < BUILDS[b.t].r + 1.4); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, want = 15 + Math.sin(a * 3) * 3; let best = want; for (let d = 0; d < 26; d += 1.5) { const q = want + d; if (!bad(cx + Math.sin(a) * q, cz + Math.cos(a) * q)) { best = q; break; } const p = want - d; if (p > 7.5 && !bad(cx + Math.sin(a) * p, cz + Math.cos(a) * p)) { best = p; break; } } r.push(best); } const c = new T.CatmullRomCurve3(r.map((q, i) => { const a = i / N * 6.2832, m = (r[(i + N - 1) % N] + q * 2 + r[(i + 1) % N]) / 4, k = bad(cx + Math.sin(a) * m, cz + Math.cos(a) * m) ? q : m; return new T.Vector3(cx + Math.sin(a) * k, 0, cz + Math.cos(a) * k); }), true); c.arcLengthDivisions = 400; return { P: c.getSpacedPoints(360), L: c.getLength() }; };
   const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), K = new T.Vector3(), eu = new T.Euler();
   const parTick = (dt, now, t) => {
-    const t0 = paradeAt(now); if (!t0) { if (par) { for (const m of [...parts.G, parts.L, parts.H]) m.visible = false; if (play()) toast(par.n ? `🧝 Skriatkovia sa rozutekali. Chytených: ${par.n}!` : '🧝 A sú preč. Akoby tu nikdy neboli…', 'big'); par = null; } return; }
-    if (!par || par.t0 !== t0) { par = { t0, w: loop(), got: new Set(), n: 0, q: 0 }; make(); if (play()) { toast('🧝 Počuješ to? Na námestí je dnes veeeľa skriatkov!', 'big'); sfx.chichot(1.5); } }
+    const t0 = paradeAt(now); if (!t0) { if (par) { for (const m of [...parts.G, parts.L, parts.H]) m.visible = false; if (play()) toast(par.n ? `🧝 Škriatkovia sa rozutekali. Chytených: ${par.n}!` : '🧝 A sú preč. Akoby tu nikdy neboli…', 'big'); par = null; } return; }
+    if (!par || par.t0 !== t0) { par = { t0, w: loop(), got: new Set(), n: 0, q: 0 }; make(); if (play()) { toast('🧝 Počuješ to? Na námestí je dnes veeeľa škriatkov!', 'big'); sfx.chichot(1.5); } }
     const u = (now - t0) / 1000, end = SHOW / 1000, { P: Z, L } = par.w, vis = S.x < X.FARX && S.mode !== 'boot' && Math.hypot(S.x - X.SPAWN[0], S.z - X.SPAWN[1]) < 110; for (const m of [...parts.G, parts.L, parts.H]) m.visible = vis; if (!vis) return; par.q -= dt; let hit = 0;
     for (let i = 0; i < NUM; i++) {
       const s = u * 3.3 - i * 1.32, k = smooth(0, 1.2, s) * (1 - smooth(end - 3.4 + (i % 7) * .4, end - 2.6 + (i % 7) * .4, u)) * (par.got.has(i) ? 0 : 1) * (.92 + hash(i, 3) * .3), f = ((s % L + L) % L) / L * 360, a = Math.floor(f), A = Z[a % 360], B = Z[(a + 1) % 360], e = f - a, dx = B.x - A.x, dz = B.z - A.z, l = Math.hypot(dx, dz) || 1, sw = Math.sin(u * 2.2 + i * .5) * .4, x = A.x + dx * e + dz / l * sw, z = A.z + dz * e - dx / l * sw, h = Math.abs(Math.sin(u * 6.6 + i * .8)), wave = Math.max(0, Math.sin(u * 1.1 - i * .16) - .86) * 6, y = top(x, z) + h * .24 + wave;

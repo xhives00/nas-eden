@@ -1,4 +1,4 @@
-// Skriatok a dav skriatkov: jeden tvar v troch farbách, kreslený naraz, takže aj štyridsať skriatkov sú len tri kreslenia.
+// Škriatok a dav škriatkov: jeden tvar v troch farbách, kreslený naraz, takže aj štyridsať škriatkov sú len tri kreslenia.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { geo } from './util.js';

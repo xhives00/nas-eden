@@ -23,6 +23,7 @@ export function createTrails(X) {
   // v 6 sú kvietky pod nohami, keď hráč privonia ku kytici
   // k: 'pet:druh:v' alebo 'nov:druh:v', y je výška zvieraťa
   const one = (id, k, x, y, z, r, sp, dt) => {
+    if (sp > 4 && k?.startsWith('nov:turbo') && R() < dt * 22) for (const s of [1, -1]) fx.add(x - Math.sin(r) * 1.35 + Math.cos(r) * .34 * s, y + .6, z - Math.cos(r) * 1.35 - Math.sin(r) * .34 * s, { vx: -Math.sin(r) * 2, vz: -Math.cos(r) * 2, vy: .7, l: .8, s: .34 + R() * .2, gr: 1.1, sh: 4, c: R() < .3 ? '#ffcf6b' : '#f2f4fa', a: .75 });
     const v = /^(pet|nov):/.test(k) ? +k.split(':')[2] : 0; let o = L.get(id); if (!v) { if (o?.d) { o.d.tick(t); if (!o.d.P.length) { o.d.dispose(); L.delete(id); } } return; } if (!o) L.set(id, o = { q: 0 }); const bx = x - Math.sin(r) * .7, bz = z - Math.cos(r) * .7, G = Math.max(height(x, z), 0), n = X.low ? .55 : 1;
     if (v === 2) { o.d ||= new Duha(scene); if (sp > 1) o.d.push(bx, Math.max(y, G) + .38, bz, t); o.d.tick(t); } else if (o.d) { o.d.tick(t); }
     if ((o.q -= dt * (sp > 1 ? 1 : .16)) > 0) return; o.q = (v === 2 ? .12 : .045) / n;
@@ -31,6 +32,7 @@ export function createTrails(X) {
     if (v === 3) { const c = fx.pick(['#ffe066', '#c9d2ff', '#ffffff', '#8f9cf0']); fx.add(bx + two(.8), y + .2 + R() * 1.7, bz + two(.8), { vy: .15 + R() * .5, l: 2.4, s: .3 + R() * .36, sh: 2, c, sp: two(2.5), w: .3 }); if (R() < .3) fx.add(bx, y + .9, bz, { l: 1.4, s: .9, gr: .8, sh: 4, c: '#6f7fe0', a: .4 }); }
     if (v === 4) { fx.add(bx + two(.4), y + .7, bz + two(.4), { vx: two(1.2), vz: two(1.2), vy: 2 + R() * 1.6, g: 9, l: 3, s: .24 + R() * .1, c: fx.pick(['#ff6fa6', '#ffd23f', '#6fd6e8', '#b58cff', '#ffffff']), fl: 1 }); if (R() < .4) fx.add(bx + two(.5), y + 1, bz + two(.5), { vy: .7, l: 1.7, s: .42, sh: 5, c: fx.pick(['#ff7fa6', '#ffb3d1']), w: .5 }); }
     if (v === 5) { fx.add(bx + two(.5), y + .8 + R() * .5, bz + two(.5), { vx: two(.7), vz: two(.7), vy: .5, g: .9, d: .5, l: 2.4, s: .34, sh: 1, c: fx.pick(['#8fe3c8', '#5fcfa4', '#d3fff0']), sp: two(4), w: 1.1, fl: 1 }); if (y < G + .5 && G > .1) fx.add(bx + two(.8), G + .16, bz + two(.8), { l: 5.5, s: .34 + R() * .14, sh: 7, c: fx.pick(['#ffffff', '#ffc4dc', '#d9f7ee']) }); }
+    if (v === 7) { fx.add(bx + two(.6), y + .4 + R() * 1.4, bz + two(.6), { vy: .4 + R() * .5, l: 1.5, s: .2 + R() * .14, sh: 2, c: fx.pick(['#bfe58a', '#e2f5b8', '#ffe27a']), sp: two(4) }); }
     if (v === 6) { fx.add(bx + two(.6), y + 1 + R() * .8, bz + two(.6), { vx: two(.7), vz: two(.7), vy: .3, g: .9, d: .5, l: 2.4, s: .3, sh: 1, c: fx.pick(['#ffc4dc', '#ffe99a', '#d9c4ff']), sp: two(4), w: 1.1, fl: 1 }); if (y < G + .5 && G > .1) fx.add(bx + two(.9), G + .16, bz + two(.9), { l: 6.5, s: .4 + R() * .2, sh: 7, c: fx.pick(['#ffffff', '#ff9ecb', '#ffe066', '#c3a2ff', '#ff8a8a', '#8ac8ff']) }); }
   };
   return dt => {
