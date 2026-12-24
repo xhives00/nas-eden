@@ -1,4 +1,4 @@
 import { start } from './lib.mjs'; const { P: [a], run, shot, stop } = await start(['Ema']);
 const S = (f, x) => a.evaluate(f, x); await S(() => { __g.me.set({ animal: 'liska', color: '#e8975a', hat: 'santa', wear: 'sal', buddy: 'drak' }); __g.furs(); document.querySelector('#toasts').style.display = 'none'; });
-console.log(await S(() => Object.entries(__g.world.inst).map(([k, m]) => k + ':' + m.count + 'x' + Math.round((m.geometry.index?.count || m.geometry.attributes.position.count) / 3)).join(' ')));
+console.log(await S(() => Object.entries(__g.world.inst).map(([k, m]) => k + ':' + m.L.length).join(' ')));
 const V = JSON.parse(process.argv[2] || '[["jar",-22,12,5.5],["leto",20,20,3.6],["jesen",30,-26,2],["zima",-24,-18,4]]'); for (const [f, x, z, y, d = 9, p = .32, dt] of V) { await S(([x, z, y, d, p, dt]) => { const S = __g.S; S.x = x; S.z = z; S.yaw = y; S.r = y + 2.6; S.dist = d; S.pitch = p; if (dt) { __g.world.force = null; const n = Date.now() % 720000 / 720000; __adv(((dt - n + 1) % 1) * 720000); } }, [x, z, y, d, p, dt]); await run(dt ? 5 : 2); await shot(a, 'w-' + f); console.log(f, await S(() => __g.ren.info.render.triangles)); } await stop();
