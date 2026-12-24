@@ -2,7 +2,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { geo } from './util.js';
 import { E, C, P, blob, face, line, patch, rim } from './blob.js';
-export const skin = rim(new T.MeshLambertMaterial({ vertexColors: true }));
+export const skin = rim(new T.MeshLambertMaterial({ vertexColors: true })), skinned = rim(new T.MeshLambertMaterial({ vertexColors: true })); // druhý je pre postavy s kosťami, aby sa pri kreslení neprepínal program
 const K = '#3a3040', PINK = '#ffb3c4', NOSE = '#5a3b45', WHITE = '#fffaf2';
 // kosti: telo, hlava, uši, ruky, nohy, chvost
 const BO = 0, HE = 1, E1 = 2, E2 = 3, A1 = 4, A2 = 5, L1 = 6, L2 = 7, TA = 8, NB = 9;

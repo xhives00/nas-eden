@@ -1,13 +1,13 @@
 // Častice a stopy: jeden spoločný bazén bodov, takže aj sto lístkov je pre telefón jedno kreslenie.
 import * as T from 'three';
-// tvary: 0 mäkká guľôčka, 1 lístok, 2 hviezdička, 3 vlnka na vode, 4 obláčik
+// tvary: 0 mäkká guľôčka, 1 lístok, 2 hviezdička, 3 vlnka na vode, 4 obláčik, 5 srdiečko, 6 bublinka, 7 kvietok
 export function createFx(scene, low, height, fogOf) {
-  const N = low ? 260 : 520, P = new Float32Array(N * 3), K = new Float32Array(N * 4), A = new Float32Array(N * 3), pool = Array.from({ length: N }, () => ({ t: 0 })), c = new T.Color(); let k = 0, live = 0;
+  const N = low ? 320 : 760, P = new Float32Array(N * 3), K = new Float32Array(N * 4), A = new Float32Array(N * 3), pool = Array.from({ length: N }, () => ({ t: 0 })), c = new T.Color(); let k = 0, live = 0;
   const g = new T.BufferGeometry(); for (const [n, a, s] of [['position', P, 3], ['col', K, 4], ['a', A, 3]]) g.setAttribute(n, new T.BufferAttribute(a, s).setUsage(T.DynamicDrawUsage));
   const u = { px: { value: 400 }, lit: { value: 1 } }, m = new T.Points(g, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: 'attribute vec4 col;attribute vec3 a;uniform float px;varying vec4 c;varying vec2 s;void main(){c=col;s=a.yz;vec4 v=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;if(a.y>2.5&&a.y<3.5){vec4 q=projectionMatrix*vec4(v.xyz*(1.-min(.6,1.6/length(v.xyz))),1.);gl_Position.z=q.z/q.w*gl_Position.w;}gl_PointSize=clamp(a.x*px/max(.5,-v.z),0.,160.);}',
-    fragmentShader: `precision highp float;uniform float lit;varying vec4 c;varying vec2 s;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a=0.;float q=cos(s.y),w=sin(s.y);vec2 o=mat2(q,-w,w,q)*p;
-    if(s.x<.5)a=1.-smoothstep(.55,1.,r);else if(s.x<1.5){float e=length(vec2(o.x,o.y*2.1+o.x*o.x*.5));a=1.-smoothstep(.78,.92,e);}else if(s.x<2.5){float t=atan(o.y,o.x);a=1.-smoothstep(.5,.62,r*(.72+.34*abs(sin(t*2.5))));}else if(s.x<3.5){r=length(vec2(p.x,p.y*2.3));a=smoothstep(.6,.76,r)*(1.-smoothstep(.84,1.,r));}else{a=(1.-smoothstep(.1,1.,r))*.8;}
-    if(a*c.a<.01)discard;gl_FragColor=vec4(c.rgb*lit,a*c.a);\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m);
+    fragmentShader: `precision highp float;uniform float lit;varying vec4 c;varying vec2 s;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a=0.,w1=0.;float q=cos(s.y),w=sin(s.y);vec2 o=mat2(q,-w,w,q)*p;
+    if(s.x<.5)a=1.-smoothstep(.55,1.,r);else if(s.x<1.5){float e=length(vec2(o.x,o.y*2.1+o.x*o.x*.5));a=1.-smoothstep(.78,.92,e);}else if(s.x<2.5){float t=atan(o.y,o.x);a=1.-smoothstep(.5,.62,r*(.72+.34*abs(sin(t*2.5))));}else if(s.x<3.5){r=length(vec2(p.x,p.y*2.3));a=smoothstep(.6,.76,r)*(1.-smoothstep(.84,1.,r));}else if(s.x<4.5){a=(1.-smoothstep(.1,1.,r))*.8;}else if(s.x<5.5){vec2 h=vec2(p.x,-p.y+.12)*1.28;float k=dot(h,h)-1.;a=1.-smoothstep(-.03,.05,k*k*k-h.x*h.x*h.y*h.y*h.y);}else if(s.x<6.5){a=smoothstep(.62,.8,r)*(1.-smoothstep(.86,1.,r))+.16*(1.-step(.86,r))+(1.-smoothstep(.1,.2,length(p-vec2(-.34,-.36))));}else{float t=atan(o.y,o.x);a=1.-smoothstep(.0,.1,r-.5-.4*abs(cos(t*2.5)));if(r<.3)w1=1.;}
+    if(a*c.a<.01)discard;gl_FragColor=vec4(mix(c.rgb,vec3(1.,.78,.2),w1)*lit,a*c.a);\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m);
   // o: vx,vy,vz rýchlosť, g ťah nadol, d trenie, l dĺžka života, s veľkosť, gr rast, sh tvar, c farba, a priehľadnosť, sp točenie, w kývanie, fl zastav sa na zemi
   const add = (x, y, z, o) => { const p = pool[k]; k = (k + 1) % N; Object.assign(p, { vx: 0, vy: 0, vz: 0, g: 0, d: 0, l: 1, s: .2, gr: 0, sh: 0, c: '#ffffff', a: 1, sp: 0, w: 0, fl: 0 }, o, { x, y, z, t: 1, r: Math.random() * 6.28 }); c.set(p.c); p.R = c.r; p.G = c.g; p.B = c.b; };
   const rnd = (a = 1) => (Math.random() - .5) * 2 * a, pick = a => a[Math.floor(Math.random() * a.length)];
@@ -20,11 +20,11 @@ export function createFx(scene, low, height, fogOf) {
     splash(x, z, n, v = 3) { for (let i = 0; i < n; i++) add(x + rnd(.2), .1, z + rnd(.2), { vx: rnd(v * .5), vz: rnd(v * .5), vy: v * (.5 + Math.random() * .8), g: 11, l: .7, s: .17, c: pick(['#ffffff', '#d5f4ff', '#a9e4f5']), a: .9 }); fx.ripple(x, z); },
     ripple(x, z, s = .5) { add(x, .07, z, { l: 1.1, s, gr: 2.4, sh: 3, c: '#ffffff', a: .55 }); },
     spark(x, y, z, n, col = '#fff3a0', r = .8) { for (let i = 0; i < n; i++) add(x + rnd(r), y + rnd(r), z + rnd(r), { vy: .5 + Math.random() * .7, l: .9 + Math.random() * .5, s: .26, sh: 2, c: col, sp: rnd(3) }); },
-    hearts(x, y, z, n) { fx.spark(x, y, z, n, '#ff7fa6', .5); },
+    hearts(x, y, z, n) { for (let i = 0; i < n; i++) add(x + rnd(.5), y + rnd(.5), z + rnd(.5), { vy: .7 + Math.random() * .8, l: 1 + Math.random() * .5, s: .27, sh: 5, c: pick(['#ff7fa6', '#ff5f7f', '#ffb3c7']), w: .5 }); },
     tick(dt, lit) {
       u.lit.value = lit; if (!live && pool.every(p => p.t <= 0)) { m.visible = false; g.setDrawRange(0, 0); } let n = 0;
       for (const p of pool) { if (p.t <= 0) continue; p.t -= dt / p.l; if (p.t <= 0) continue; p.vy -= p.g * dt; const q = Math.max(0, 1 - p.d * dt); p.vx *= q; p.vz *= q; if (p.d) p.vy *= Math.max(0, 1 - p.d * .6 * dt); p.x += p.vx * dt + (p.w ? Math.sin(p.t * 9 + p.r) * p.w * dt : 0); p.y += p.vy * dt; p.z += p.vz * dt + (p.w ? Math.cos(p.t * 7 + p.r) * p.w * dt : 0); if (p.fl) { const h = Math.max(.04, height(p.x, p.z)) + .06; if (p.y < h) { p.y = h; p.vx = p.vz = p.vy = 0; p.g = 0; p.w = 0; p.sp = 0; } }
-        P[n * 3] = p.x; P[n * 3 + 1] = p.y; P[n * 3 + 2] = p.z; const f = Math.min(1, p.t * 3) * p.a * (p.sh === 4 || p.sh === 3 ? p.t : 1); K[n * 4] = p.R; K[n * 4 + 1] = p.G; K[n * 4 + 2] = p.B; K[n * 4 + 3] = f; p.r += p.sp * dt; A[n * 3] = p.s * (1 + p.gr * (1 - p.t)) * (p.sh === 0 || p.sh === 2 ? Math.min(1, p.t * 2.2) : 1); A[n * 3 + 1] = p.sh; A[n * 3 + 2] = p.r; n++; }
+        P[n * 3] = p.x; P[n * 3 + 1] = p.y; P[n * 3 + 2] = p.z; const f = Math.min(1, p.t * 3) * p.a * (p.sh === 4 || p.sh === 3 ? p.t : 1); K[n * 4] = p.R; K[n * 4 + 1] = p.G; K[n * 4 + 2] = p.B; K[n * 4 + 3] = f; p.r += p.sp * dt; A[n * 3] = p.s * (1 + p.gr * (1 - p.t)) * (p.sh === 0 || p.sh === 2 || p.sh > 4 ? Math.min(1, p.t * 2.2) : 1); A[n * 3 + 1] = p.sh; A[n * 3 + 2] = p.r; n++; }
       live = n; m.visible = n > 0; g.setDrawRange(0, n); if (n) for (const q in g.attributes) { const b = g.attributes[q]; b.clearUpdateRanges(); b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; }
     }, get live() { return live; }
   };

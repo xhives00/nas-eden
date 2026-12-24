@@ -9,7 +9,7 @@ export async function localNet() {
   const fire = p => subs.forEach(s => (p === s.p || p.startsWith(s.p + '/') || s.p.startsWith(p + '/')) && s.f(copy(get(D, s.p))));
   const write = (p, v) => { put(p, v); fire(p); ch?.postMessage([p, v ?? null, uid]); save(); }, save = () => { clearTimeout(timer); timer = setTimeout(() => { const { pos, match, ...r } = D.game || {}; ls.set(KEY, JSON.stringify({ game: r })); }, 300); };
   if (D.game) delete D.game.pos, delete D.game.match;
-  if (ch) ch.onmessage = e => { const [p, v, from, many] = e.data; if (p === '?') { const m = get(D, 'game/pos/' + uid); if (m) ch.postMessage(['game/pos/' + uid, m, uid]); const x = get(D, 'game/match'); if (x && (x.host === uid || x.host === from)) ch.postMessage(['game/match', x, uid]); return; } if (many) for (const k in v) put(p + '/' + k, v[k]); else put(p, v); fire(p); };
+  if (ch) ch.onmessage = e => { const [p, v, from, many] = e.data; if (p === '?') { const m = get(D, 'game/pos/' + uid); if (m) ch.postMessage(['game/pos/' + uid, m, uid]); const q = get(D, 'game/players/' + uid); if (q?.name) ch.postMessage(['game/players/' + uid, q, uid]); const x = get(D, 'game/match'); if (x && (x.host === uid || x.host === from)) ch.postMessage(['game/match', x, uid]); return; } if (many) for (const k in v) put(p + '/' + k, v[k]); else put(p, v); fire(p); };
   ch?.postMessage(['?', 0, uid]);
   const gone = []; addEventListener('pagehide', () => gone.forEach(p => write(p, null)));
   const n = {
