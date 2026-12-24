@@ -1,28 +1,11 @@
 import * as T from 'three';
-import { mesh, geo, mat, label, free, angLerp } from './util.js';
+import { mesh, geo, mat, label, free, hi, clamp as clamp_ } from './util.js';
 import { petModel, VEH, PROP } from './models.js';
+import { wing, buddyMesh, hatMesh, HATN } from './critters.js';
+import { ANIMALS, WEARS, body, rig, skin, furMat, furGeo, mix } from './body.js';
+export { ANIMALS, WEARS };
 const K = '#3a3040';
 export const COLORS = ['#fff6ec', '#f7c9a0', '#e8975a', '#b98560', '#7d6157', '#c9ccd8', '#6f7488', '#ffb3c7', '#cdb4ff', '#a8d8ff', '#a9e2b0', '#ffe08a', '#ff8f86', '#7fd6cf'];
-const mix = (c, w, t) => '#' + new T.Color(c).lerp(new T.Color(w), t).getHexString();
-const ear2 = f => [...f(1), ...f(-1)];
-// c = srsť, l = svetlé bruško, d = tmavší odtieň
-const A = {
-  zajko: ['Zajko', '🐰', (c, l) => [...ear2(s => [['s', c, .24 * s, 2.25, 0, .15, .52, .11, 0, 0, -.14 * s], ['s', '#ffc4d2', .25 * s, 2.25, .07, .08, .38, .06, 0, 0, -.14 * s]]), ['s', '#fff', 0, .62, -.62, .2], ['b', '#fff', 0, 1.2, .62, .16, .14, .06]]],
-  skrecok: ['Škrečok', '🐹', (c, l) => [...ear2(s => [['s', c, .42 * s, 1.92, 0, .19, .19, .1], ['s', '#ffc4d2', .42 * s, 1.92, .06, .11, .11, .06], ['s', l, .38 * s, 1.3, .4, .3, .25, .24]]), ['b', '#fff', 0, 1.2, .64, .14, .13, .06]]],
-  macka: ['Mačka', '🐱', (c, l, d) => [...ear2(s => [['k', c, .36 * s, 2, 0, .22, .4, .15, 0, 0, -.25 * s], ['k', '#ffc4d2', .36 * s, 1.97, .07, .13, .26, .09, 0, 0, -.25 * s], ['c', K, .55 * s, 1.35, .48, .012, .4, .012, 0, 0, 1.45 * s], ['c', K, .55 * s, 1.27, .48, .012, .4, .012, 0, 0, 1.75 * s]]), ['s', c, .12, .75, -.72, .1, .1, .3, -.7], ['s', d, .2, 1.05, -.92, .1, .26, .1]]],
-  macko: ['Macko', '🐻', (c, l) => [...ear2(s => [['s', c, .42 * s, 1.95, 0, .22, .22, .13], ['s', l, .42 * s, 1.95, .08, .13, .13, .08]]), ['s', l, 0, 1.32, .5, .26, .2, .16], ['s', c, 0, .6, -.6, .15]]],
-  liska: ['Líška', '🦊', (c, l) => [...ear2(s => [['k', c, .36 * s, 2.02, 0, .24, .48, .15, 0, 0, -.2 * s], ['k', K, .39 * s, 2.17, .02, .13, .24, .1, 0, 0, -.2 * s], ['s', '#fff', .28 * s, 1.27, .4, .28, .2, .2]]), ['s', '#fff', 0, 1.28, .56, .16, .13, .2], ['s', c, .1, .72, -.85, .26, .26, .48, -.5], ['s', '#fff', .1, 1.02, -1.17, .18, .18, .24, -.5]]],
-  panda: ['Panda', '🐼', (c, l) => [...ear2(s => [['s', K, .44 * s, 1.95, 0, .22, .22, .13], ['s', K, .25 * s, 1.5, .47, .18, .21, .1, 0, 0, .3 * s]]), ['s', '#fff', 0, 1.3, .5, .22, .16, .15]]],
-  zabka: ['Žabka', '🐸', (c, l) => [...ear2(s => [['s', c, .32 * s, 1.93, .16, .23], ['s', '#fff', .32 * s, 1.96, .29, .15], ['s', K, .32 * s, 1.97, .4, .08]]), ['s', K, 0, 1.25, .58, .28, .025, .04]], { noEyes: 1 }],
-  prasiatko: ['Prasiatko', '🐷', (c, l, d) => [...ear2(s => [['k', c, .36 * s, 1.93, .1, .2, .32, .1, .5, 0, -.4 * s]]), ['c', d, 0, 1.35, .58, .2, .14, .16, Math.PI / 2], ['l', K, .07, 1.35, .67, .035, .05, .02], ['l', K, -.07, 1.35, .67, .035, .05, .02], ['t', d, 0, .8, -.68, .1, .1, .12]], { noNose: 1 }],
-  koala: ['Koala', '🐨', (c, l, d) => [...ear2(s => [['s', c, .58 * s, 1.75, 0, .32, .3, .15], ['s', '#ffd6df', .59 * s, 1.74, .1, .2, .19, .09]]), ['s', K, 0, 1.38, .56, .13, .19, .1]], { noNose: 1 }],
-  sova: ['Sova', '🦉', (c, l, d) => [...ear2(s => [['k', d, .36 * s, 1.98, .05, .14, .38, .12, 0, 0, -.4 * s], ['s', '#fff', .23 * s, 1.52, .42, .25, .25, .12], ['s', '#ffcf4d', .23 * s, 1.52, .5, .16, .16, .08], ['s', K, .23 * s, 1.52, .56, .09]]), ['k', '#ffa53d', 0, 1.33, .62, .09, .22, .1, Math.PI * .8]], { noEyes: 1, noNose: 1 }],
-  tucniak: ['Tučniak', '🐧', (c, l) => [['s', '#fff', 0, 1.42, .2, .46, .4, .4], ['k', '#ffa53d', 0, 1.36, .66, .11, .28, .11, Math.PI / 2], ['s', c, 0, 1.96, 0, .08, .18, .08]], { noNose: 1 }],
-  jezko: ['Ježko', '🦔', (c, l, d) => { const q = []; for (let i = 0; i < 34; i++) { const a = -Math.PI / 2 + (i % 7 - 3) * .42, e = -.5 + Math.floor(i / 7) * .42; q.push(['k', i % 2 ? d : mix(d, '#000', .25), Math.cos(a) * Math.cos(e) * .6, 1.25 + Math.sin(e) * .72, Math.sin(a) * Math.cos(e) * .6, .11, .42, .11, Math.sin(a) * Math.cos(e) * 1.35, 0, -Math.cos(a) * Math.cos(e) * 1.35]); } return [...q, ...ear2(s => [['s', c, .42 * s, 1.78, .15, .13, .13, .08]]), ['s', l, 0, 1.36, .58, .15, .13, .2]]; }, { noseZ: .78 }],
-  veverica: ['Veverička', '🐿️', (c, l, d) => [...ear2(s => [['k', c, .3 * s, 2.02, 0, .14, .42, .1, 0, 0, -.1 * s], ['k', d, .31 * s, 2.24, 0, .07, .2, .06]]), ['s', c, 0, .95, -.72, .26, .6, .26, -.2], ['s', d, 0, 1.55, -.84, .3, .3, .3], ['b', '#fff', 0, 1.2, .62, .13, .12, .06]]],
-  krava: ['Kravička', '🐮', (c, l, d) => [...ear2(s => [['s', c, .58 * s, 1.7, 0, .24, .12, .1, 0, 0, .3 * s], ['k', '#fff1cf', .28 * s, 2.02, 0, .09, .3, .09, 0, 0, -.3 * s]]), ['s', '#ffc4d2', 0, 1.27, .48, .32, .2, .18], ['s', K, .3, .85, .38, .2, .24, .1], ['s', K, -.35, 1.7, .25, .2, .18, .2]]]
-};
-export const ANIMALS = Object.entries(A).map(([id, a]) => ({ id, name: a[0], icon: a[1] }));
 const Y = 1.86; // temeno hlavy
 const flower = (x, y, z, c, r = .11) => [['s', c, x, y, z, r], ['l', '#ffe58a', x * 1.13, y + .04, z * 1.13, r * .55]];
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * Math.PI * 2 / n, i)).flat();
@@ -54,6 +37,7 @@ const H = {
   ufo: ['Ufo', '🛸', [['s', '#9ea9c9', 0, Y + .3, 0, .72, .14, .72], ['h', '#9ff0e6', 0, Y + .36, 0, .34, .32, .34], ...ring(8, (a, i) => [['l', i % 2 ? '#ffe066' : '#ff7fae', Math.cos(a) * .6, Y + .27, Math.sin(a) * .6, .07]])], 'hover'],
   stromcek: ['Vianočný stromček', '🎄', [['k', '#3f9d63', 0, Y + .24, 0, .5, .6, .5], ['k', '#4bb073', 0, Y + .55, 0, .38, .5, .38], ['k', '#5bc284', 0, Y + .82, 0, .25, .42, .25], ['o', '#ffd84a', 0, Y + 1.08, 0, .13], ...ring(7, (a, i) => [['l', ['#ff5f5f', '#ffd84a', '#6bc5ff'][i % 3], Math.cos(a) * (.4 - i % 3 * .1), Y + .1 + i % 3 * .3, Math.sin(a) * (.4 - i % 3 * .1), .07]])]]
 };
+for (const k in HATN) H[k] = [...HATN[k], [1]];
 const HX = { // iba z truhlíc
   torta: ['Torta', '🎂', [['c', '#ffd3e6', 0, Y + .12, 0, .55, .4, .55], ['c', '#fff', 0, Y + .42, 0, .4, .3, .4], ...ring(5, a => [['c', '#8ed8ff', Math.cos(a) * .25, Y + .68, Math.sin(a) * .25, .035, .25, .035], ['l', '#ffcf4d', Math.cos(a) * .25, Y + .85, Math.sin(a) * .25, .05, .09, .05]])]],
   kaktus: ['Kaktus', '🌵', [['c', '#d9805d', 0, Y + .08, 0, .35, .36, .35], ['s', '#5fb56b', 0, Y + .6, 0, .25, .45, .25], ['s', '#5fb56b', .32, Y + .65, 0, .12, .25, .12], ['s', '#5fb56b', -.3, Y + .5, 0, .12, .22, .12], ['s', '#ff8fb1', 0, Y + 1.05, 0, .13]]],
@@ -68,7 +52,7 @@ export const HATS = list(H), HATSX = list(HX); Object.assign(H, HX);
 const eyes = (z, y = 0, x = .1) => [['l', K, x, y, z, .05], ['l', K, -x, y, z, .05]];
 const four = (c, d) => [['s', c, 0, .32, -.05, .22, .2, .32], ['s', c, 0, .58, .28, .23], ...[[.12, .1], [-.12, .1], [.12, -.22], [-.12, -.22]].map(([x, z]) => ['s', d, x, .1, z, .07, .11, .07])];
 // spôsob pohybu: walk = cupká, fly = lieta, tie = drží sa na šnúrke
-const B = {
+const B_ = {
   nic: ['Nikto', '🚫', 'walk', () => []],
   vcela: ['Veľká včela', '🐝', 'fly', () => [['s', '#ffd23f', 0, 0, 0, .42, .38, .52], ['s', K, 0, 0, .1, .425, .39, .1], ['s', K, 0, 0, -.2, .39, .36, .1], ...eyes(.47, .1, .16), ['k', K, 0, 0, -.58, .06, .2, .06, -Math.PI / 2], ['l', K, .15, .45, .35, .05], ['l', K, -.15, .45, .35, .05]], ['#ffffff', .42, .3]],
   sarkan: ['Šarkan na šnúrke', '🪁', 'tie', () => [['o', '#ff6b8b', 0, 0, 0, .62, .8, .07], ['o', '#ffd84a', 0, .06, .04, .34, .45, .07], ...eyes(.1, .12, .12), ['s', K, 0, -.08, .1, .1, .03, .03], ...[0, 1, 2, 3].map(i => ['o', ['#7fd6ff', '#ffd84a', '#9be59b', '#ff9ecb'][i], Math.sin(i) * .1, -1 - i * .3, 0, .16, .09, .05])]],
@@ -92,45 +76,49 @@ const BX = {
   velryba: ['Balónová veľryba', '🐳', 'tie', () => [['s', '#7cc4ff', 0, 0, 0, .55, .45, .75], ['s', '#fff', 0, -.12, .08, .48, .36, .66], ['s', '#7cc4ff', .25, .2, -.8, .28, .06, .18, 0, .5], ['s', '#7cc4ff', -.25, .2, -.8, .28, .06, .18, 0, -.5], ['l', K, .42, .05, .45, .06], ['l', K, -.42, .05, .45, .06]]],
   ponozka: ['Stratená ponožka', '🧦', 'walk', () => [['c', '#ff7fae', 0, .5, 0, .18, .7, .18], ['s', '#ff7fae', 0, .16, .14, .19, .16, .34], ['c', '#fff', 0, .8, 0, .2, .12, .2], ['c', '#fff', 0, .55, 0, .19, .08, .19], ...eyes(.18, .68, .07)]]
 };
-export const BUDDIES = list(B), BUDDIESX = list(BX); Object.assign(B, BX);
+export const BUDDIES = list(B_), BUDDIESX = list(BX); Object.assign(B_, BX);
 export const EMOTES = ['❤️', '😂', '👋', '🎉', '😱', '🤔', '💤', '🥳'];
 
 export class Char {
-  constructor(look, name = '') {
+  constructor(look, name = '', fine = false) {
+    this.fine = fine;
     this.g = new T.Group(); this.b = new T.Group(); this.g.add(this.b); this.t = Math.random() * 9; this.r = 0; this.speed = 0; this.set(look); if (name) this.setName(name);
     this.shadow = new T.Mesh(blob, blobM); this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.y = .05; this.g.add(this.shadow);
   }
   setName(n, bg) { if (this.nm) { this.g.remove(this.nm); free(this.nm); } this.nm = label(n, bg ? { bg, fg: '#fff' } : {}); this.nm.position.y = 3.1; this.g.add(this.nm); }
   set(k) {
-    const key = JSON.stringify([k.animal, k.color, k.hat, k.buddy]); if (key === this.key) return; this.key = key;
-    free(this.b); this.b.clear(); if (this.bud) { this.g.remove(this.bud); free(this.bud); } if (this.string) { this.g.remove(this.string); this.string.geometry.dispose(); this.string = null; } this.spin = this.hover = null;
-    const a = A[k.animal] || A.zajko, c = COLORS.includes(k.color) ? k.color : COLORS[0], l = mix(c, '#ffffff', .62), d = mix(c, '#5a3a3a', .35), o = a[3] || {};
-    const p = [['s', c, 0, .72, 0, .62, .6, .56], ['s', l, 0, .7, .2, .43, .45, .42], ['s', c, 0, 1.45, 0, .64, .56, .56], ...a[2](c, l, d)];
-    if (!o.noEyes) p.push(...[1, -1].flatMap(s => [['s', K, .25 * s, 1.52, .5, .085, .11, .06], ['l', '#fff', .27 * s, 1.57, .56, .032]])); if (!o.noNose && k.animal !== 'zabka') p.push(['s', '#5a3b45', 0, 1.4, o.noseZ || .62, .075, .055, .05]);
-    p.push(['s', '#ff9eb5', .42, 1.34, .4, .1, .065, .05, 0, .7], ['s', '#ff9eb5', -.42, 1.34, .4, .1, .065, .05, 0, -.7]); this.b.add(mesh(p));
-    const limb = (x, y, z, q) => { const m = mesh(q); const g = new T.Group(); g.position.set(x, y, z); g.add(m); this.b.add(g); return g; };
-    this.a1 = limb(.52, .98, .05, [['s', c, .06, -.2, 0, .15, .28, .15]]); this.a2 = limb(-.52, .98, .05, [['s', c, -.06, -.2, 0, .15, .28, .15]]);
-    const foot = k.animal === 'tucniak' || k.animal === 'sova' ? '#ffa53d' : d; this.f1 = limb(.26, .3, 0, [['s', foot, 0, -.17, .08, .19, .15, .26]]); this.f2 = limb(-.26, .3, 0, [['s', foot, 0, -.17, .08, .19, .15, .26]]);
-    this.ham = mesh([['c', '#b98560', 0, 0, .3, .05, .8, .05, Math.PI / 2], ['b', '#8d93a8', 0, 0, .72, .22, .44, .24]]); this.ham.position.set(.08, -.42, 0); this.ham.visible = false; this.a1.add(this.ham);
+    const key = JSON.stringify([k.animal, k.color, k.hat, k.buddy, k.wear]); if (key === this.key) return; this.key = key;
+    free(this.b); this.sk?.dispose(); this.b.clear(); if (this.bud) { this.g.remove(this.bud); free(this.bud); } if (this.string) { this.g.remove(this.string); this.string.geometry.dispose(); this.string = null; } this.spin = this.hover = null;
+    const c = COLORS.includes(k.color) ? k.color : COLORS[0], q = this.q = body(k.animal, c, k.wear, this.fine), { B, top } = rig(q); this.B = B; [, this.h, this.e1, this.e2, this.a1, this.a2, this.f1, this.f2, this.tail] = B; this.torso = B[0];
+    this.b.scale.set(1, 1, 1); this.b.rotation.set(0, 0, 0); for (const t of top) this.b.add(t); this.g.updateWorldMatrix(true, true); const sk = this.sk = new T.Skeleton(B);
+    const add = (g, m, sh) => { const s = new T.SkinnedMesh(g, m); s.castShadow = sh; s.boundingSphere = g.boundingSphere; this.b.add(s); s.updateMatrixWorld(true); s.bind(sk); return s; }; this.skinM = add(q.g, skin, true); this.fur = null; this.addFur = () => { if (!this.fur && q.hair > 0) { const m = new T.SkinnedMesh(furGeo(q), furMat); m.boundingSphere = q.g.boundingSphere; this.b.add(m); m.bind(sk, this.skinM.bindMatrix); this.fur = m; } }; if (this.fine) this.addFur();
+    const H0 = [0, 1.02, 0]; this.face = new T.Group(); this.face.position.set(-H0[0], -H0[1], -H0[2]); this.h.add(this.face); this.eyes = new T.Mesh(q.eyes, mat); this.eyes.position.y = 0; this.face.add(this.eyes); this.mouth = null; if (q.open) { this.mouth = new T.Mesh(q.open, mat); this.mouth.visible = false; this.face.add(this.mouth); }
+    this.ham = mesh([['c', '#b98560', 0, 0, .3, .05, .8, .05, Math.PI / 2], ['b', '#8d93a8', 0, 0, .72, .22, .44, .24]]); this.ham.position.set(.22, -.34, .1); this.ham.visible = false; this.a1.add(this.ham);
     this.ringO = mesh([['t', '#ffd84a', 0, .72, 0, .72, .72, .8, Math.PI / 2], ['s', '#ffd84a', 0, 1.1, .85, .2], ['s', '#ff9b3d', 0, 1.06, 1.06, .1, .05, .12]]); this.ringO.visible = false; this.b.add(this.ringO);
-    this.snowO = mesh([['s', '#fff', 0, .75, 0, .95], ['s', '#f4f9ff', 0, 1.75, 0, .75], ['k', '#ff9b3d', 0, 1.75, .85, .1, .4, .1, Math.PI / 2]]); this.snowO.visible = false; this.g.add(this.snowO);
-    const h = H[k.hat] || H.nic; if (h[2].length) { const m = mesh(h[2]); this.b.add(m); if (h[3] === 'spin') { this.spin = mesh([['s', '#ff6b6b', .3, 0, 0, .3, .03, .1], ['s', '#ffd23f', -.3, 0, 0, .3, .03, .1]]); this.spin.position.y = Y + .5; this.b.add(this.spin); } if (h[3] === 'hover') this.hover = m; }
-    const u = B[k.buddy] || B.nic; this.bm = u[2]; this.bud = null; const bp = u[3](); if (bp.length) {
-      this.bud = new T.Group(); this.bud.add(mesh(bp)); if (u[4]) { const [wc, ws, wd] = u[4]; for (const s of [1, -1]) { const w = new T.Group(); w.add(mesh([['s', wc, ws * s, 0, 0, ws, .03, wd]])); w.position.y = .15; this.bud.add(w); this.bud[s > 0 ? 'w1' : 'w2'] = w; } } this.g.add(this.bud);
+    this.snowO = this.snowO || (() => { const m = mesh([['S', '#fff', 0, .75, 0, .95], ['S', '#f4f9ff', 0, 1.75, 0, .75], ['k', '#ff9b3d', 0, 1.75, .85, .1, .4, .1, Math.PI / 2]]); m.visible = false; this.g.add(m); return m; })();
+    const h = H[k.hat] || H.nic; if (h[2].length) { const hg = new T.Group(); hg.scale.setScalar(q.hatS); hg.position.y = q.hatY - .02 - Y * q.hatS; hg.position.z = q.hatZ; this.face.add(hg); const m = hatMesh(k.hat) || mesh(hi(h[2])); hg.add(m); if (h[3] === 'spin') { this.spin = mesh([['s', '#ff6b6b', .3, 0, 0, .3, .03, .1], ['s', '#ffd23f', -.3, 0, 0, .3, .03, .1]]); this.spin.position.y = Y + .5; hg.add(this.spin); } if (h[3] === 'hover') this.hover = m; }
+    const u = B_[k.buddy] || B_.nic; this.bm = u[2]; this.bud = null; const bp = u[3](); if (bp.length) {
+      this.bud = new T.Group(); this.bud.add(buddyMesh(k.buddy) || mesh(hi(bp))); if (u[4]) { const [wc, ws, wd] = u[4]; for (const s of [1, -1]) { const w = new T.Group(); const wm = wing(k.buddy, s); if (wm) wm.scale.y = .28; w.add(wm || mesh([['S', wc, ws * s, 0, 0, ws, .03, wd]])); w.position.y = .15; this.bud.add(w); this.bud[s > 0 ? 'w1' : 'w2'] = w; } } this.g.add(this.bud);
       if (u[2] === 'tie') { this.string = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#ffffff' })); this.string.frustumCulled = false; this.g.add(this.string); }
     }
-    this.br = 0;
+    this.es = this.ev = 0; this.py = 0;
   }
   // k: 'pet:ovca:0' = jazda, 'veh:2' = vozidlo, 'prop:1' = prevlek
   ride(k, own) { k ||= ''; if (k === this.rk) return; this.rk = k; if (this.rm) { this.g.remove(this.rm); free(this.rm); this.rm = null; } const [t, a, v] = k.split(':'); this.lift = 0; if (t === 'pet') { this.rm = petModel(a, +v, 0); this.rm.scale.multiplyScalar(1.55); this.lift = { ovecka: 1.05, prasa: 1.15, krava: 1.55, ponik: 1.45 }[a] || 1; } if (t === 'veh') { this.rm = mesh(VEH[a % VEH.length]); this.rm.scale.setScalar(1.15); this.lift = .45; } if (t === 'prop') this.rm = mesh(PROP[a % PROP.length]); this.prop = t === 'prop'; if (this.rm) this.g.add(this.rm); if (this.nm) this.nm.visible = own || !this.prop; if (this.bud) this.bud.visible = !this.prop; if (this.string) this.string.visible = !this.prop; }
-  bubble(txt) { if (this.bb) { this.g.remove(this.bb); free(this.bb); } this.bb = label(txt, { size: 60, h: txt.length < 4 ? 1.1 : .8 }); this.bb.position.y = 3.9; this.g.add(this.bb); this.bt = Math.max(3, txt.length * .12); }
+  bubble(txt) { if (EMOTES.includes(txt)) this.emo = { k: txt, t: 3 }; if (this.bb) { this.g.remove(this.bb); free(this.bb); } this.bb = label(txt, { size: 60, h: txt.length < 4 ? 1.1 : .8 }); this.bb.position.y = 3.9; this.g.add(this.bb); this.bt = Math.max(3, txt.length * .12); }
   // s: rýchlosť, st: '' | 'ham' | 'swim' | 'jump' | 'frz' | 'pick'
   update(dt, s = 0, st = '') {
-    this.t += dt * (1 + Math.min(s, 9) * .1); const t = this.t, w = Math.min(1, s / 4), q = Math.sin(t * 9), b = this.b;
-    b.position.y = Math.abs(q) * .16 * w + (1 - w) * Math.sin(t * 2.4) * .02 + (st === 'swim' ? -.35 + Math.sin(t * 2) * .06 : 0); b.scale.set(1 + (1 - w) * Math.sin(t * 2.4) * .012, 1 - Math.abs(q) * .05 * w + (1 - w) * Math.sin(t * 2.4) * .018, 1); b.rotation.z = q * .07 * w + (this.wob ? Math.sin(t * 2.2) * .28 : 0); b.rotation.x = st === 'slip' ? -1.45 : .1 * w;
-    if (this.lift) { b.position.y = this.lift + Math.abs(Math.sin(t * 7)) * .22 * w; b.rotation.x = 0; this.rm.position.y = Math.abs(Math.sin(t * 7)) * .22 * w; this.rm.rotation.x = Math.sin(t * 7) * .07 * w; } if (this.nm) this.nm.position.y = 3.1 + (this.lift || 0);
-    this.f1.rotation.x = q * .8 * w; this.f2.rotation.x = -q * .8 * w; this.a1.rotation.x = -q * .7 * w; this.a2.rotation.x = q * .7 * w; this.a1.rotation.z = .25; this.a2.rotation.z = -.25;
-    const ham = st === 'ham' || st === 'pick'; this.ham.visible = ham; if (ham) { this.a1.rotation.x = -1.4 + Math.sin(t * 15) * 1; b.rotation.y = Math.sin(t * 3) * .25; } else b.rotation.y = 0; if (st === 'jump') { this.a1.rotation.z = 2.3; this.a2.rotation.z = -2.3; }
+    this.t += dt * (1 + Math.min(s, 9) * .1); const t = this.t, w = Math.min(1, s / 4), q = Math.sin(t * 9), b = this.b, still = 1 - w, A = this.a1.rotation, Z = this.a2.rotation;
+    b.position.y = Math.abs(q) * .17 * w + (st === 'swim' ? -.35 + Math.sin(t * 2) * .06 : 0); const sq = Math.abs(q) * .07 * w - Math.max(0, .05 - Math.abs(q)) * 1.2 * w; b.scale.set(1 - sq * .5, 1 + sq, 1 - sq * .5); b.rotation.z = q * .06 * w + (this.wob ? Math.sin(t * 2.2) * .28 : 0); b.rotation.x = st === 'slip' ? -1.45 : .1 * w; b.rotation.y = 0;
+    if (this.lift) { b.position.y = this.lift + Math.abs(Math.sin(t * 7)) * .22 * w; b.rotation.x = 0; this.rm.position.y = Math.abs(Math.sin(t * 7)) * .22 * w; this.rm.rotation.x = Math.sin(t * 7) * .07 * w; } if (this.nm) this.nm.position.y = 3.15 + (this.lift || 0);
+    // dýchanie, obzeranie sa a prenášanie váhy
+    const br = Math.sin(t * 2.3) * still; this.torso.scale.set(1 + br * .018, 1 + br * .012, 1 + br * .022); this.torso.rotation.z = Math.sin(t * .8) * .035 * still - q * .05 * w; const look = Math.sin(t * .43) + Math.sin(t * 1.07) * .6; this.h.rotation.set(-.06 * w + br * .02 + Math.max(0, Math.sin(t * .31) - .8) * .9 * still, look * .16 * still, Math.sin(t * .57) * .07 * still + q * .04 * w); this.h.position.y = .57 + br * .012 + Math.abs(q) * .03 * w;
+    // uši a chvost doznievajú za pohybom
+    const vy = clamp_((b.position.y + (this.g.position.y - (this.gy ?? this.g.position.y)) * 3 - this.py) / Math.max(dt, .001), -6, 6); this.gy = this.g.position.y; this.py = b.position.y; this.ev += (-this.es * 190 - this.ev * 11 - vy * 7) * Math.min(dt, .033); this.es = clamp_(this.es + this.ev * Math.min(dt, .033), -.7, .7); const tw = Math.max(0, Math.sin(t * .9 + 1) - .93) * Math.sin(t * 38) * 2.4; this.e1.rotation.set(this.es * .5 - .16 * w, 0, -this.es * .55 + tw); this.e2.rotation.set(this.es * .5 - .16 * w, 0, this.es * .55 - tw * .3); this.tail.rotation.set(this.es * .4, Math.sin(t * (2.2 + 7 * w)) * (.16 + .16 * w), Math.sin(t * 1.7) * .06);
+    this.f1.rotation.x = -q * .85 * w; this.f2.rotation.x = q * .85 * w; this.f1.position.y = .34 + Math.max(0, q) * .09 * w; this.f2.position.y = .34 + Math.max(0, -q) * .09 * w; const am = this.q.wing ? .3 : .75; A.set(q * am * w, 0, .04 * br - .42 + .2 * w); Z.set(-q * am * w, 0, .42 - .04 * br - .2 * w);
+    const ham = st === 'ham' || st === 'pick'; this.ham.visible = ham; if (ham) { A.x = -1.5 + Math.sin(t * 15) * 1; b.rotation.y = Math.sin(t * 3) * .25; this.h.rotation.x += .12; } const air = st === 'jump'; if (air) { A.z = 1.05 + Math.sin(t * 20) * .12; Z.z = -1.05 - Math.sin(t * 20) * .12; this.f1.rotation.x = -.5; this.f2.rotation.x = .4; } if (st === 'swim') { A.set(-1.2 + Math.sin(t * 6) * .5, 0, .5); Z.set(-1.2 - Math.sin(t * 6) * .5, 0, -.5); } if (this.lift) { A.x = Z.x = -.9; this.f1.rotation.set(-1.1, 0, .5); this.f2.rotation.set(-1.1, 0, -.5); } else this.f1.rotation.z = this.f2.rotation.z = 0;
+    const E = this.emo; if (E) { if ((E.t -= dt) < 0) this.emo = null; else if (E.k === '👋') { A.set(0, 0, 1.15 + Math.sin(t * 13) * .35); this.h.rotation.z = -.14; } else if (E.k === '🎉' || E.k === '🥳') { A.z = 1.1 + Math.sin(t * 16) * .25; Z.z = -1.1 - Math.sin(t * 16) * .25; b.position.y += Math.abs(Math.sin(t * 8)) * .4; b.rotation.y = Math.sin(t * 4) * .4; } else if (E.k === '❤️') { A.set(-.5, -.9, -.1); Z.set(-.5, .9, .1); this.h.rotation.z = Math.sin(t * 3) * .16; } else if (E.k === '😂') { this.torso.rotation.x = .12 + Math.sin(t * 24) * .05; this.h.rotation.x = -.25; } else if (E.k === '😱') { A.z = 1.15; Z.z = -1.15; b.position.x = Math.sin(t * 50) * .02; } else if (E.k === '🤔') { A.set(-.6, -1, .5); this.h.rotation.z = .18; } else if (E.k === '💤') { this.h.rotation.x = .3 + Math.sin(t * 1.5) * .08; } } if (!this.emo && E) { b.position.x = 0; this.torso.rotation.x = 0; }
+    const sleep = this.emo?.k === '💤'; this.bl = (this.bl ?? 2) - dt; if (this.bl < -.13) this.bl = Math.random() < .2 ? .12 : 1.5 + Math.random() * 3.5; const bk = sleep ? .08 : this.bl < 0 ? .08 : 1, wide = this.emo?.k === '😱' ? 1.15 : 1; this.eyes.scale.y = bk * wide; this.eyes.position.y = this.q.eyeY * (1 - bk * wide); if (this.mouth) this.mouth.visible = !sleep && (air || !!this.emo && this.emo.k !== '🤔' || !!this.happy || st === 'slip');
     this.ringO.visible = st === 'swim'; this.snowO.visible = st === 'frz'; b.visible = st !== 'frz' && !this.prop; if (this.spin) this.spin.rotation.y = t * (4 + s * 3); if (this.hover) { this.hover.position.y = Math.sin(t * 3) * .07; this.hover.rotation.y = t; }
     if (this.bb && (this.bt -= dt) < 0) { this.g.remove(this.bb); free(this.bb); this.bb = null; }
     const u = this.bud; if (u) {
@@ -139,6 +127,6 @@ export class Char {
       else { u.position.set(.9 + Math.sin(t * .8) * .4, 4 + Math.sin(t * 1.3) * .25, -1.3 - w * .6); u.rotation.set(-.15, Math.sin(t) * .25, Math.sin(t * 1.2) * .2); const p = this.string.geometry.attributes.position; p.setXYZ(0, .62, .85, .15); p.setXYZ(1, .75, 2.1, -.5); p.setXYZ(2, u.position.x, u.position.y - .5, u.position.z); p.needsUpdate = true; }
     }
   }
-  dispose() { free(this.g); this.g.parent?.remove(this.g); }
+  dispose() { free(this.g); this.sk?.dispose(); this.g.parent?.remove(this.g); }
 }
 const blob = new T.CircleGeometry(.62, 20); blob.userData.keep = true; const blobM = new T.MeshBasicMaterial({ color: '#31503a', transparent: true, opacity: .16, depthWrite: false });

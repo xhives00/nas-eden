@@ -10,6 +10,10 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 
 // Všetky modely sú zoznam jednoduchých oblých tvarov, spojených do jednej siete s farbami vo vrcholoch.
 const G = {
+  z: new T.SphereGeometry(1, 6, 4),
+  C: new T.CylinderGeometry(1, 1, 1, 32), H: new T.SphereGeometry(1, 30, 14, 0, Math.PI * 2, 0, Math.PI / 2), O: new T.ConeGeometry(1, 1, 28, 6), Q: new T.TorusGeometry(1, .28, 14, 36), R: new T.TorusGeometry(1, .1, 10, 44), D: new T.CylinderGeometry(.72, 1, 1, 30),
+  q: new T.ConeGeometry(1, 1, 6),
+  S: new T.SphereGeometry(1, 24, 18),
   s: new T.SphereGeometry(1, 16, 12), m: new T.SphereGeometry(1, 11, 8), l: new T.SphereGeometry(1, 8, 6), c: new T.CylinderGeometry(1, 1, 1, 14), k: new T.ConeGeometry(1, 1, 14),
   t: new T.TorusGeometry(1, .28, 8, 18), b: roundBox(), h: new T.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), r: new T.TorusGeometry(1, .1, 6, 24),
   d: new T.CylinderGeometry(.72, 1, 1, 14), o: new T.OctahedronGeometry(1)
@@ -34,6 +38,7 @@ export function geo(parts, simple) {
   }));
 }
 export const mat = new T.MeshLambertMaterial({ vertexColors: true });
+const HI = { s: 'S', c: 'C', h: 'H', k: 'O', t: 'Q', r: 'R', d: 'D' }; export const hi = parts => parts.map(p => HI[p[0]] ? [HI[p[0]], ...p.slice(1)] : p);
 export const mesh = (parts, shadow = true) => { const m = new T.Mesh(geo(parts), mat); m.castShadow = shadow; m.receiveShadow = false; return m; };
 export const free = o => o.traverse(c => { if (c.geometry && !c.geometry.userData.keep) c.geometry.dispose(); if (c.isSprite) { c.material.map?.dispose(); c.material.dispose(); } });
 
