@@ -1,0 +1,13 @@
+import { start } from './lib.mjs'; const list = process.argv[2].split(','), N = +(process.argv[3] || 2); const { P, run, shot, stop } = await start(['Ema', 'Nina', 'Zuzka', 'Lea', 'Adam', 'Jana', 'Eva'].slice(0, N)); const a = P[0], b = P[1], S = (p, f, x) => p.evaluate(f, x); await run(.5);
+for (const g of list) {
+  await S(a, g => __g.invite(g), g); await run(.5); if (g === list[0]) await shot(b, 'm_' + g + N + '_0inv'); for (const p of P.slice(1)) { await p.click('#inv'); await p.click('[data-a=join]'); await run(.3); } await run(.3); if (g === list[0]) await shot(a, 'm_' + g + N + '_1lobby');
+  await a.click('[data-a=start]'); await run(5);
+  // jednoduchý hráč Nina: naháňa najbližšiu vec
+  await S(b, () => __g.S.ai = () => { const S = __g.S, m = S.match; if (!m?.sim) return; const c = Object.values({ ...m.sim.stars, ...m.sim.food, ...m.sim.hens }).sort((p, q) => Math.hypot(p.x - S.x, p.z - S.z) - Math.hypot(q.x - S.x, q.z - S.z))[0]; if (c) { const d = Math.hypot(c.x - S.x, c.z - S.z) || 1; S.x += (c.x - S.x) / d * .25; S.z += (c.z - S.z) / d * .25; } if (m.game === 'preteky') { const q = Math.atan2(S.z / 5.5, (S.x - 400) / 9) + .06; S.x = 400 + Math.cos(q) * 9.5; S.z = Math.sin(q) * 5.6; } });
+  await run(g === 'schovka' ? 14 : 24); await shot(a, 'm_' + g + N + '_2'); if (g === 'schovka' || g === 'gulovacka') await S(a, g => { for (let i = 0; i < 3; i++) __g.net.set('game/match/ev/z' + i + g, { id: __g.net.uid, k: g === 'schovka' ? 'cat' : 's', x: __g.S.x, z: __g.S.z, r: 1.5 }); }, g);
+  if (N > 4) { const r = await S(a, () => Object.keys(__g.S.match.players).find(k => __g.S.match.players[k].ref)); await S(a, r => { __g.net.set('game/match/ev/q1', { id: r, k: 'ban', x: 400, z: 2, r: 0 }); __g.net.set('game/match/ev/q2', { id: r, k: 'rain' }); }, r); await run(2); await shot(a, 'm_' + g + N + '_3ref'); }
+  const s1 = await S(b, () => JSON.stringify([Object.values(__g.S.match.players).map(p => [p.name, p.team, p.ref].join()), __g.S.match.sim.score])); const left = await S(a, () => __g.S.match ? 0 : 1);
+  for (const p of P) await S(p, () => { const m = __g.S.match; if (m) __adv(Math.max(0, m.start + 230000 - Date.now())); }); await run(2); const e = await S(b, () => JSON.stringify([__g.S.match?.state, __g.S.match?.win, document.querySelector('#sheet h2').innerText])); if (g === list[0]) await shot(b, 'm_' + g + N + '_4end');
+  for (const p of P.slice(1)) await p.click('[data-a=back]'); await a.click('[data-a=back]'); await S(b, () => __g.S.ai = null); await run(1); console.log(g, s1, e, 'späť', await S(b, () => [__g.S.match, __g.S.x < 200, document.body.className].join()));
+}
+await stop();

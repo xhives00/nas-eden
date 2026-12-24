@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "admin": {
+      ".read": false,
+      ".write": false
+    },
+    "allow": {
+      ".read": "auth != null && auth.token.email_verified === true && root.child('admin').child(auth.token.email.toLowerCase().replace('.', ',')).exists()",
+      "$mail": {
+        ".write": "auth != null && auth.token.email_verified === true && root.child('admin').child(auth.token.email.toLowerCase().replace('.', ',')).exists()",
+        ".validate": "newData.val() === true && $mail.matches(/^[^@ ]+@[^@ ]+,[^@ ]+$/)"
+      }
+    },
+    "game": {
+      ".read": "auth != null && auth.token.email_verified === true && (root.child('allow').child(auth.token.email.toLowerCase().replace('.', ',')).exists() || root.child('admin').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
+      "players": {
+        "$uid": {
+          ".write": "auth.uid === $uid && auth != null && auth.token.email_verified === true && (root.child('allow').child(auth.token.email.toLowerCase().replace('.', ',')).exists() || root.child('admin').child(auth.token.email.toLowerCase().replace('.', ',')).exists())"
+        }
+      },
+      "pos": {
+        "$uid": {
+          ".write": "auth.uid === $uid && auth != null && auth.token.email_verified === true && (root.child('allow').child(auth.token.email.toLowerCase().replace('.', ',')).exists() || root.child('admin').child(auth.token.email.toLowerCase().replace('.', ',')).exists())"
+        }
+      },
+      "$other": {
+        ".write": "$other !== 'players' && $other !== 'pos' && auth != null && auth.token.email_verified === true && (root.child('allow').child(auth.token.email.toLowerCase().replace('.', ',')).exists() || root.child('admin').child(auth.token.email.toLowerCase().replace('.', ',')).exists())"
+      }
+    }
+  }
+}

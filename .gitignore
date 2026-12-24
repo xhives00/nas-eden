@@ -1,0 +1,6 @@
+node_modules
+test/shots
+test/emu.html
+/dist-demo.html
+/index.html
+*-debug.log
