@@ -12,7 +12,7 @@ function make(key, f, cell) {
     if (d.nose) { const [y, r, c] = d.nose, p = S(0, y); x.push(['S', c || K, 0, y, p[2] + r * .15, r, r * .75, r * .7]); }
     if (d.smile) { const [y, w, r, x0 = 0] = d.smile; L.push(...line(S, [[x0 - w, y + w * .45], [x0 - w * .5, y + w * .08], [x0, y], [x0 + w * .5, y + w * .08], [x0 + w, y + w * .45]], r || .01, '#5a3b45')); }
     if (d.cheek) { const [cx, cy, r] = d.cheek; for (const s of [1, -1]) { const p = S(cx * s, cy); x.push(['m', PK, p[0], p[1], p[2] - r * .1, r, r * .7, r * .3]); } }
-    g = mergeGeometries([B.geo.toNonIndexed(), ...L, ...(x.length ? [geo(/^p[a-z]/.test(key) ? x.map(p => [p[0] === 's' || p[0] === 'S' ? Math.max(p[5], p[6] ?? p[5]) < .16 ? 'l' : 'm' : p[0] === 'l' ? 'z' : p[0], ...p.slice(1)]) : hi(x))] : [])]); g.userData.keep = true; cache.set(key, g);
+    g = mergeGeometries([B.geo, ...L, ...(x.length ? [geo(/^p[a-z]/.test(key) ? x.map(p => [p[0] === 's' || p[0] === 'S' ? Math.max(p[5], p[6] ?? p[5]) < .16 ? 'l' : 'm' : p[0] === 'l' ? 'z' : p[0], ...p.slice(1)]) : hi(x))] : [])]); g.userData.keep = true; cache.set(key, g);
   }
   const m = new T.Mesh(g, skin); m.castShadow = true; return m;
 }

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { litM } from './domy.js';
+import { litM, dom } from './domy.js';
 import { E, C, P, blob, rim } from './blob.js';
 import { clamp, lerp, smooth, rng, hash, geo, mat, mesh, sfx } from './util.js';
 export const SIZE = 76, ARENA = 400;
@@ -20,6 +20,12 @@ export function height(x, z) {
 export const season = (x, z) => { const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
 export const seasonAt = (x, z) => { const w = season(x, z); return w.indexOf(Math.max(...w)); };
 export const SPAWN = [-6, 2];
+// Mostíky cez potok: stred, smer naprieč vodou, polovica dĺžky a výška brehov.
+export const BRIDGES = [2, -36, 36].map(z => { const x = riverX(z), m = (riverX(z + .5) - riverX(z - .5)), n = Math.hypot(1, m), dx = 1 / n, dz = -m / n, L = 7; return { x, z, dx, dz, L, a: height(x - dx * L, z - dz * L), b: height(x + dx * L, z + dz * L) }; });
+const deck = (B, u) => lerp(B.a, B.b, (u / B.L + 1) / 2) + 1.1 * (1 - (u / B.L) ** 2);
+// most pod nohami: y je výška hráča, aby sa popod most dalo aj plávať
+export const onBridge = (x, z, y) => { for (const B of BRIDGES) { const u = (x - B.x) * B.dx + (z - B.z) * B.dz, v = (z - B.z) * B.dx - (x - B.x) * B.dz; if (Math.abs(u) <= B.L && Math.abs(v) < 1.4) { const k = deck(B, u); if (y > k - 1.1) return { B, u, v, k }; } } return null; };
+export const SQUARE = 5.6; // polomer námestia, kde sa nestavia
 export const NODE = {
   drevo: { n: 'strom', hits: 3, give: 2, back: 100, rad: .7 }, kamen: { n: 'skala', hits: 3, give: 2, back: 100, rad: 1 }, zlatak: { n: 'zlatý kameň', hits: 3, give: 1, back: 130, rad: 1 },
   hlina: { n: 'hlina', hits: 2, give: 2, back: 80, rad: 0 }, ovocie: { n: 'ovocie', hits: 1, give: 1, back: 260, rad: 0 }, slama: { n: 'vysoká tráva', hits: 1, give: 2, back: 60, rad: 0 }, uhlie: { n: 'uhlie', hits: 3, give: 2, back: 110, rad: .9 }
@@ -96,7 +102,7 @@ export function createWorld(scene, low) {
   // príroda
   const R = rng(20261224), lists = {}; const put = (key, o) => (lists[key] ??= []).push(o);
   const dry = (x, z, m = .8) => height(x, z) > m && Math.hypot(x, z) < SIZE - 13;
-  const nodeAt = (id, type, key, x, z, s) => { const n = { id, type, x, z, y: height(x, z), s, r: R() * 6.28, key }; W.nodes.push(n); W.byId.set(id, n); put(key, n); };
+  const nodeAt = (id, type, key, x, z, s) => { if (BRIDGES.some(B => Math.hypot(x - B.x, z - B.z) < B.L + 2.2)) return; const n = { id, type, x, z, y: height(x, z), s, r: R() * 6.28, key }; W.nodes.push(n); W.byId.set(id, n); put(key, n); };
   for (let i = 0; i < 760; i++) { const x = (R() - .5) * 140, z = (R() - .5) * 140, sp = R(), s = .8 + R() * .55, f = vn(x * .045 + 70, z * .045 + 20); if (!dry(x, z, .95) || Math.hypot(x - SPAWN[0], z - SPAWN[1]) < 13 || (f < .52 && sp > .12)) continue; const h = height(x, z); nodeAt('t' + i, 'drevo', 'tree' + TS[seasonAt(x, z)][Math.floor(sp * 39.9) % 4], x, z, s); }
   const scatter = (pre, type, n, ok) => { for (let i = 0; i < n * 14 && n; i++) { const x = (R() - .5) * 132, z = (R() - .5) * 132, s = .75 + R() * .45; if (!dry(x, z, .5) || !ok(x, z, height(x, z)) || Math.hypot(x - SPAWN[0], z - SPAWN[1]) < 8 || W.nodes.some(o => Math.hypot(o.x - x, o.z - z) < 2.4)) continue; nodeAt(pre + i, type, ROCKS[type + 'Z'] && seasonAt(x, z) === 3 ? type + 'Z' : type, x, z, s); n--; } };
   const nearW = (x, z) => [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => height(x + a, z + b) < 0);
@@ -122,6 +128,14 @@ export function createWorld(scene, low) {
   }
   const LZ = new T.Vector3(22, 42, 16).normalize(), LX = new T.Vector3(0, 1, 0).cross(LZ).normalize(), LY = new T.Vector3().crossVectors(LZ, LX);
   W.GE = GE; W.wood = wood;
+  // mostíky
+  for (const B of BRIDGES) { const g = new T.Group(), q = [], n = 19, WD = ['#c98f5c', '#b77b4a', '#d6a06c'], R0 = Math.atan2(-B.dz, B.dx); for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 * B.L - B.L, e = B.L / n, sl = Math.atan2(deck(B, u + e) - deck(B, u - e), 2 * e); q.push(['b', WD[i % 3], u, deck(B, u) - .13, 0, .7, .22, 3.1, 0, 0, sl]); for (const s of [1, -1]) { q.push(['c', '#a86f42', u, deck(B, u) + .82, s * 1.45, .085, 2 * e / Math.cos(sl) + .06, .085, 0, 0, sl + Math.PI / 2], ['c', '#c98f5c', u, deck(B, u) + .42, s * 1.45, .055, 2 * e / Math.cos(sl) + .06, .055, 0, 0, sl + Math.PI / 2]); if (i % 3 === 0) q.push(['c', '#8f5d38', u, deck(B, u) + .3, s * 1.45, .13, 1.5, .13], ['s', '#ffcf4d', u, deck(B, u) + 1.12, s * 1.45, .19]); } }
+    const m = mesh(q); m.receiveShadow = true; g.add(m); for (const [u, v] of [[-B.L - .3, 1.9], [B.L + .3, -1.9]]) { const [l] = dom('lampas', low); l.position.set(u, u < 0 ? B.a : B.b, v); l.scale.setScalar(.82); g.add(l); } g.position.set(B.x, 0, B.z); g.rotation.y = R0; root.add(g); }
+  // námestie: lavičky a stĺpiky so svetielkami
+  { const g = new T.Group(), y = height(...SPAWN), R1 = SQUARE - .4, q = [], bl = [], K = ['#ff6b7f', '#ffd84a', '#6fc96b', '#5bb8f0', '#c58aff'], A = [165, 208, 250, 290, 332, 375].map(a => [Math.cos(a * Math.PI / 180) * R1, Math.sin(a * Math.PI / 180) * R1]); A.forEach(([x, z], i) => { q.push(['c', '#ffffff', x, 1.55, z, .1, 3.2, .1], ['s', i % 2 ? '#ffcf4d' : '#e8413f', x, 3.2, z, .22]); for (let k = 0; k < 4; k++) q.push(['c', '#e8413f', x, .5 + k * .75, z, .108, .24, .108, .35]); const b = A[i + 1]; if (b) for (let k = 1; k < 7; k++) { const u = k / 7; bl.push(['z', K[(k + i) % 5], lerp(x, b[0], u), 3.1 - Math.sin(u * Math.PI) * .75, lerp(z, b[1], u), .12, .16, .12]); } });
+    g.add(mesh(q), new T.Mesh(geo(bl), litM)); for (const a of [229, 311]) { const [l] = dom('lavicka', low), r = a * Math.PI / 180; l.position.set(Math.cos(r) * (R1 - .5), 0, Math.sin(r) * (R1 - .5)); l.rotation.y = Math.atan2(-Math.cos(r), -Math.sin(r)); g.add(l); }
+    const s = mesh([['c', '#a86f42', -1.35, .75, 0, .11, 1.7, .11], ['c', '#a86f42', 1.35, .75, 0, .11, 1.7, .11], ['b', '#c98f5c', 0, 1.35, 0, 3.3, .95, .2], ['b', '#fff3e0', 0, 1.35, .05, 3, .7, .16], ['s', '#ff8fb1', -1.45, 1.8, .1, .16], ['s', '#ffd45e', -1.2, 1.88, .1, .12], ['s', '#ff8fb1', 1.4, .85, .12, .15]]); s.position.set(0, 0, -R1 + .1); g.add(s); g.position.set(SPAWN[0], y, SPAWN[1]); root.add(g);
+    W.sign = t => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 512; c.height = 118; x.font = '800 96px "Baloo 2",system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#d94f72'; x.fillText(t, 256, 66); const m = new T.Mesh(new T.PlaneGeometry(2.75, .634), new T.MeshLambertMaterial({ map: Object.assign(new T.CanvasTexture(c), { colorSpace: T.SRGBColorSpace }), transparent: true })); m.position.set(0, 1.35, .14); s.add(m); }; }
   const fr = new T.Frustum(), pm = new T.Matrix4(), sp1 = new T.Sphere(); let ck = 0;
   const cull = (cam, px, pz) => { // px, pz: hráč; okolo neho treba aj veci za chrbtom, lebo vrhajú tiene
     cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const c = cam.position;

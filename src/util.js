@@ -26,12 +26,13 @@ function roundBox(n = 4) { // kocka so zaoblenými hranami
   }
   return g;
 }
+G.o.setIndex(Array.from({ length: G.o.attributes.position.count }, (_, i) => i)); // všetko má index: spoločné vrcholy sa počítajú raz
 const col = new T.Color(), m4 = new T.Matrix4(), qu = new T.Quaternion(), eu = new T.Euler();
 // diel: [tvar, farba, x,y,z, sx,sy,sz, rx,ry,rz]
 export function geo(parts, simple) {
   if (simple) parts = parts.map(p => p[0] === 's' ? ['m', ...p.slice(1)] : p[0] === 'l' ? ['o', ...p.slice(1)] : p);
   return mergeGeometries(parts.map(([s, c, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0]) => {
-    const g = G[s].index ? G[s].toNonIndexed() : G[s].clone(); g.deleteAttribute('uv');
+    const g = G[s].clone(); g.deleteAttribute('uv');
     g.applyMatrix4(m4.compose(new T.Vector3(x, y, z), qu.setFromEuler(eu.set(rx, ry, rz)), new T.Vector3(sx, sy, sz)));
     col.set(c); const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) { a[i] = col.r; a[i + 1] = col.g; a[i + 2] = col.b; }
     g.setAttribute('color', new T.BufferAttribute(a, 3)); return g;
