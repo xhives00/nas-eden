@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
-const wait0 = ms => new Promise(r => setTimeout(r, ms)), N = 10, srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?q=1&u=`;
+const wait0 = ms => new Promise(r => setTimeout(r, ms)), N = 10, srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?z=1&q=1&u=`;
 const allow = {}; for (let i = 0; i < N; i++) allow[`h${i}@test,sk`] = true;
 console.log('zoznam', (await fetch('http://127.0.0.1:9000/allow.json?ns=demo-eden-default-rtdb', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(allow) })).status, 'anonym číta', (await fetch('http://127.0.0.1:9000/game.json?ns=demo-eden-default-rtdb')).status);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-background-timer-throttling'] });

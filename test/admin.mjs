@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
-const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?q=1&u=`, wait = ms => new Promise(r => setTimeout(r, ms));
+const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?z=1&q=1&u=`, wait = ms => new Promise(r => setTimeout(r, ms));
 await fetch('http://127.0.0.1:9000/admin.json?ns=demo-eden-default-rtdb', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify({ 'sef@test,sk': true }) });
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const open = async u => { const p = await (await b.newContext({ viewport: { width: 844, height: 390 } })).newPage(); p.setDefaultTimeout(12000); p.on('pageerror', e => console.log('ERR', u, e.stack.slice(0, 300))); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; }); await p.goto(U + u); await p.click('#gl'); await wait(3000); return p; };
