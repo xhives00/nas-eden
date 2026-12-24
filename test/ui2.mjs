@@ -1,0 +1,10 @@
+// prvé kroky novej hráčky: prihlásenie, tvorba, vstup, všetky okná
+import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
+const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], s = 'static' + u; if (u.length > 1 && fs.existsSync(s)) return r.end(fs.readFileSync(s)); r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(u === '/emu' ? 'test/emu.html' : 'dist-demo.html')); }).listen(0), U = `http://localhost:${srv.address().port}/`;
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+const [W, H] = (process.argv[2] || '844x390').split('x').map(Number), T = process.argv[2] || '844x390', p = await (await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true })).newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 300)));
+await p.addInitScript(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 250); });
+const n = async f => { await p.waitForTimeout(500); await p.screenshot({ path: `test/shots/n${T}-${f}.jpg`, type: 'jpeg', quality: 80 }); };
+await p.goto(U + 'emu?q=1&u=x@y.sk').catch(() => { }); await p.waitForSelector('#gl', { state: 'visible' }).catch(() => console.log('bez prihlásenia')); await n('1login');
+await p.goto(U + '?q=1'); await p.waitForFunction(() => window.__g?.S.mode === 'create', null, { polling: 200 }); await n('2tvorba'); await p.fill('#nm', 'Ľubica'); for (const t of ['hat', 'wear', 'buddy']) { await p.click(`[data-t=${t}]`); if (t !== 'wear') await n('2' + t); }
+await p.click('#go'); await n('3hra'); await p.waitForTimeout(1500); for (const id of ['bB', 'bS', 'bG', 'bT', 'bC']) { if (!await p.$('#' + id)) { console.log('niet', id); continue; } await p.click('#' + id); await n('4' + id); await p.click('#x'); } console.log(await p.$$eval('#bar button', L => L.map(x => x.id).join())); await b.close(); srv.close();

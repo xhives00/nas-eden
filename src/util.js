@@ -43,7 +43,7 @@ export const mesh = (parts, shadow = true) => { const m = new T.Mesh(geo(parts),
 export const free = o => o.traverse(c => { if (c.geometry && !c.geometry.userData.keep) c.geometry.dispose(); if (c.isSprite) { c.material.map?.dispose(); c.material.dispose(); } });
 
 export function label(text, { size = 44, bg = 'rgba(255,255,255,.88)', fg = '#4a3b52', h = .55, pad = 18 } = {}) {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), f = `700 ${size}px ui-rounded,"Baloo 2",Nunito,system-ui,sans-serif`;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), f = `700 ${size}px "Baloo 2",ui-rounded,Nunito,system-ui,sans-serif`;
   x.font = f; const w = Math.ceil(x.measureText(text).width) + pad * 2; c.width = w; c.height = size + pad * 1.4; x.font = f;
   if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, c.width, c.height, c.height / 2); x.fill(); }
   x.fillStyle = fg; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(text, w / 2, c.height / 2 + 2);
