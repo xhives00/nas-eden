@@ -1,11 +1,14 @@
 import * as T from 'three';
 import { mesh, label, free, rng, clamp, sfx } from './util.js';
 import { ARENA } from './world.js';
+import { arena } from './arena.js';
 import { Char, ANIMALS, COLORS, HATS } from './chars.js';
+import { body } from './body.js';
 import { itemMesh } from './critters.js';
 import { petModel, PROP, VEH, snowman } from './models.js';
 const X = ARENA, W = 15, D = 11; // polovica šírky a hĺbky arény
 // Nová hra = záznam tu, jej pravidlá v step(), vzhľad v open() a draw().
+const RING = new T.RingGeometry(.72, 1.02, 28).rotateX(-Math.PI / 2), RINGM = new T.MeshBasicMaterial({ color: '#ffc400', transparent: true, opacity: .85, depthWrite: false }); RING.userData.keep = true;
 export const GAMES = {
   varenie: { n: 'Kuchynský cirkus', i: '🍕', team: true, secs: 200, d: 'Nos suroviny do svojej pece v správnom poradí a hotové jedlo dones zákazníkovi. Vyhráva tím, ktorý nakŕmi viac hladošov.' },
   gulovacka: { n: 'Guľa do ucha', i: '⛄', team: true, secs: 180, d: 'Hádž snehové gule na druhý tím. Trafený sa na chvíľu zmení na snehuliaka.' },
@@ -29,12 +32,9 @@ export class Mini {
   // ---------- scéna (každý hráč) ----------
   open(m) {
     this.close(); this.id = m.id; const snow = ['gulovacka', 'darceky', 'snehuliak'].includes(m.game), g = this.g = new T.Group(); g.position.x = X; this.scene.add(g);
-    const c1 = { varenie: '#ffe3bd', gulovacka: '#f2f8ff', darceky: '#eef5ff', snehuliak: '#f2f8ff', sliepky: '#cdeeb0', preteky: '#f0d9b8', schovka: '#c4eab0', hviezdy: '#d8ccff', zemiak: '#c9eeb4' }[m.game], c2 = { varenie: '#ffd3a1', gulovacka: '#dcebfa', darceky: '#dbe8fa', snehuliak: '#dcebfa', sliepky: '#b9e39a', preteky: '#e8cda6', schovka: '#b1e09c', hviezdy: '#c7b6ff', zemiak: '#b4e39c' }[m.game], q = [['b', c1, 0, -.5, 0, W * 2, 1, D * 2]];
-    for (let x = -W + 2.5; x < W; x += 5) for (let z = -D + 2.2; z < D; z += 4.4) if ((Math.round(x / 5 + z / 4.4) & 1)) q.push(['b', c2, x, -.46, z, 4.8, .98, 4.2]);
-    const f = mesh(q, false); f.receiveShadow = true; g.add(f);
-    const b = [], B = snow ? ['#fff', '#e3efff'] : ['#ff9ecb', '#ffe08a', '#8ed8ff', '#b5e8a0']; for (let i = 0; i < 44; i++) { const e = i / 44 * 104, [x, z] = e < 30 ? [e - W, -D] : e < 52 ? [W, e - 30 - D] : e < 82 ? [W - (e - 52), D] : [-W, D - (e - 82)]; b.push(['s', B[i % B.length], x, .35, z, .85, .75, .85]); }
+    const ar = this.ar = arena(m.game, this.world); g.add(ar); const b = [];
     if (m.game === 'gulovacka') for (const [x, z] of [[-4, -4], [4, 4], [-4, 4], [4, -4], [0, 0]]) b.push(['s', '#fff', x, .4, z, 1.3, 1, .8], ['s', '#edf5ff', x + .7, .3, z + .2, .8]);
-    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, x = Math.cos(a) * 27, z = Math.sin(a) * 21; b.push(['c', '#a9785a', x, 0, z, .4, 3, .4], ['s', snow ? '#e8f3ff' : ['#7fc96b', '#ffb7cf', '#93d87c'][i % 3], x, 3, z, 2.4, 2.3, 2.4]); } b.push(['c', snow ? '#eaf3fb' : '#a5dd82', 0, -1.1, 0, 60, 1, 60]); g.add(mesh(b));
+    if (b.length) g.add(mesh(b));
     if (m.game === 'varenie') for (const t of [0, 1]) { const c = TEAM[t][1], ox = t ? 9 : -9; g.add(mesh([['b', c, ox, .6, 0, 2, 1.2, 1.5], ['s', '#fff3dd', ox, 1.4, 0, .95, .7, .75], ['s', '#4a3b45', ox, 1.35, .55, .5, .4, .3], ['s', '#ffa53d', ox, 1.2, .72, .32, .2, .18], ['c', '#c56a49', ox, 2.3, -.3, .25, 1, .25], ['b', '#fff', ox, .55, -7.8, 4.6, 1.1, .8], ['b', c, ox, 1.15, -7.8, 4.8, .15, 1], ['c', c, ox - 2.2, 1.6, -8, .07, 3.2, .07], ['c', c, ox + 2.2, 1.6, -8, .07, 3.2, .07], ['b', c, ox, 3.2, -7.9, 5, .2, 1.6, .15]])); }
     if (m.game === 'snehuliak') for (const t of [0, 1]) { const ox = t ? 9 : -9; g.add(mesh([['c', TEAM[t][1], ox, .03, 0, 2.3, .08, 2.3], ['c', '#fff', ox, .05, 0, 1.9, .09, 1.9]], false)); }
     if (m.game === 'sliepky') for (const t of [0, 1]) { const s = t ? 1 : -1, q = [['b', TEAM[t][1], s * 12.4, .02, 0, 3.6, .1, 8]]; for (let z = -4; z <= 4; z += 1) q.push(['c', '#e3bd8b', s * 14, .5, z, .1, 1, .1]); for (const z of [-4, 4]) for (let x = 10.6; x < 14.2; x += .9) q.push(['c', '#e3bd8b', s * x, .5, z, .1, 1, .1]); g.add(mesh(q, false)); }
@@ -42,21 +42,32 @@ export class Mini {
       const s = this.sleigh = new T.Group(); s.add(mesh([['s', '#e8413f', 0, .2, 0, 1.7, .8, .9], ['b', '#ffcf4d', 0, -.7, .6, 3.6, .14, .14], ['b', '#ffcf4d', 0, -.7, -.6, 3.6, .14, .14], ['s', '#b77b4a', -.8, 1.1, 0, .8, .9, .7], ['s', '#fff', .5, 1.2, 0, .4], ['s', '#e8413f', .5, .8, 0, .5, .5, .5], ['k', '#e8413f', .5, 1.75, 0, .35, .6, .35], ...[3, 4.8].flatMap(x => [['s', '#b98560', x, .2, 0, .7, .4, .35], ['s', '#b98560', x + .7, .7, 0, .33], ['l', '#ff3b3b', x + 1.05, .7, 0, .13], ['c', '#8a5a3c', x + .6, 1.15, .15, .05, .6, .05], ['c', '#8a5a3c', x + .6, 1.15, -.15, .05, .6, .05]])])); g.add(s); }
     if (m.game === 'preteky') { const q = [['c', '#a5dd82', 0, .06, 0, 6.2, .14, 3.2], ['c', '#7fd3ec', 0, .1, 0, 4.6, .14, 2.1]]; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283; q.push(['s', i % 2 ? '#fff' : '#ff6b7f', Math.cos(a) * 6.2, .2, Math.sin(a) * 3.2, .36, .32, .36]); } for (let i = 0; i < 8; i++) for (let k = 0; k < 2; k++) q.push(['b', (i + k) % 2 ? '#fff' : '#3a3040', -13.6 + i * .9, .02, .4 + k * .8, .9, .08, .8]); g.add(mesh(q)); const dk = mesh([['s', '#ffd84a', 0, .6, 0, .7, .5, .9], ['s', '#ffd84a', 0, 1.3, .5, .45], ['s', '#ff9b3d', 0, 1.25, .95, .25, .09, .25], ['l', '#333', .2, 1.45, .85, .07], ['l', '#333', -.2, 1.45, .85, .07]]); g.add(dk); }
     if (m.game === 'schovka') { const R = rng(Math.floor(m.start / 1000)); for (let i = 0; i < 34; i++) { const o = mesh(PROP[i % PROP.length]); o.position.set((R() - .5) * 26, 0, (R() - .5) * 17); o.rotation.y = R() * 6; g.add(o); } }
-    this.line = [];
+    this.line = []; this.warm = m.game === 'varenie' ? ANIMALS.filter((a, i) => i % 2 === 0) : [];
   }
-  close() { this.lu = this.hb = this.w = this.wait = this.sleigh = null; if (this.g) { free(this.g); this.scene.remove(this.g); this.g = null; } for (const [, o] of this.objs) { free(o); this.scene.remove(o); } this.objs.clear(); for (const k in this.bots) this.bots[k].dispose(); this.bots = {}; for (const c of this.line || []) c?.c.dispose(); this.line = []; this.seen.clear(); this.id = null; }
+  close() { this.lu = this.hb = this.w = this.wait = this.sleigh = null; if (this.g) { if (this.ar) { const f = this.ar.userData.floor.material; f.map.dispose(); f.dispose(); this.ar = null; } free(this.g); this.scene.remove(this.g); this.g = null; } for (const [, o] of this.objs) { free(o); this.scene.remove(o); } this.objs.clear(); for (const k in this.bots) this.bots[k].dispose(); this.bots = {}; for (const c of this.line || []) c?.c.dispose(); this.line = []; this.seen.clear(); this.id = null; }
   obj(k, make) { let o = this.objs.get(k); if (!o) { o = make(); this.objs.set(k, o); this.scene.add(o); } o.keep = true; return o; }
+  // čo má hráč práve hľadať (want) a kam to odniesť (to); používa to šípka v aréne
+  goal(m, id) {
+    const s = m.sim || {}, p = m.players[id], t = p?.team, c = s.carry?.[id]; if (!p || p.ref) return {};
+    if (m.game === 'varenie') { const k = s.kit?.[t]; if (!k) return {}; const d = DISH[k.q[0]], need = k.bake || k.out || k.go ? null : d[1 + (k.in || 0)]; return c ? DISH.some(q => q[0] === c) ? { to: [ST(t)] } : c === need ? { to: [OV(t)] } : { bad: 1 } : k.out ? { to: [OV(t)] } : { want: need }; }
+    if (m.game === 'snehuliak') { const need = SNOW[Math.floor(s.kit?.[t]?.in || 0)]; return c ? c === need ? { to: [OV(t)] } : { bad: 1 } : { want: need }; }
+    if (m.game === 'darceky') return c ? { to: (s.hs || []).flatMap((q, i) => GIFT[q] === c ? [[HX(i), -8]] : []) } : {};
+    if (m.game === 'sliepky') return { to: [[X + (t ? 12.4 : -12.4), 0]] };
+    return {};
+  }
   // vykreslenie stavu; pos(uid) vracia Char hráča
   draw(m, dt, charOf) {
-    const s = m.sim || {}, now = this.net.now(), t = now / 1000 % 10000; for (const o of this.objs.values()) o.keep = false;
+    if (this.warm?.length && m.start > this.net.now()) { const a = this.warm.pop(); body(a.id, COLORS[a.nat], 'nic'); } // zákazníkov priprav už počas odpočítavania
+    const s = m.sim || {}, now = this.net.now(), t = now / 1000 % 10000; this.ar?.userData.anim(t); for (const o of this.objs.values()) o.keep = false;
     for (const id in s.bots || {}) { const b = s.bots[id], p = m.players[id]; if (!p) continue; let c = this.bots[id]; if (!c) { c = this.bots[id] = new Char(p.look); c.setName(p.name, GAMES[m.game].team ? TEAM[p.team][1] : null); c.g.position.set(b.x, 0, b.z); this.scene.add(c.g); } c.ride(m.game === 'preteky' ? 'veh:' + id.slice(3) : m.game === 'schovka' && !s.seek?.[id] ? 'prop:' + (+id.slice(3) + 1) : ''); const o = c.g.position, dx = b.x - o.x, dz = b.z - o.z, d = Math.hypot(dx, dz); o.x += dx * Math.min(1, dt * 7); o.z += dz * Math.min(1, dt * 7); if (d > .08) c.g.rotation.y = Math.atan2(dx, dz); c.update(dt, d > .08 ? 5 : 0, (s.frz?.[id] || 0) > now ? (m.game === 'gulovacka' ? 'frz' : 'slip') : ''); }
     const ch = id => this.bots[id] || charOf(id), emo = (e, h = 1.1) => () => { const o = itemMesh(e); if (!o) return label(e, { bg: null, size: 90, h, pad: 10 }); o.scale.setScalar(h * 1.05); return o; }; const spin = (o, k = 1) => { if (o.isMesh) o.rotation.y = Math.sin(t * 1.4 + o.id) * .6 * k; return o; };
+    const gl = this.goal(m, this.me), ring = () => { const o = new T.Mesh(RING, RINGM); return o; }; for (const [i, [x, z]] of (gl.to || []).entries()) this.obj('to' + i, () => { const o = mesh([['k', '#ffd02e', 0, 0, 0, .55, .8, .55, Math.PI], ['c', '#ffd02e', 0, .75, 0, .22, .8, .22]]); return o; }).position.set(x, 3.4 + Math.abs(Math.sin(t * 4)) * .7 + (m.game === 'darceky' ? 1.9 : m.game === 'varenie' ? 1.4 : 0), z); if (gl.want) for (const f of Object.values(s.food || {})) if (f.e === gl.want && now > (f.t || 0)) { const o = this.obj('q' + f.i, ring); o.position.set(f.x, .06, f.z); o.scale.setScalar(1 + Math.sin(t * 5) * .12); }
     if (m.game === 'varenie') {
       for (const f of Object.values(s.food || {})) { const o = spin(this.obj('f' + f.i, emo(f.e, 1.3))); o.position.set(f.x, .8 + Math.sin(t * 3 + f.x) * .12, f.z); }
       for (const T0 of [0, 1]) {
         const k = s.kit?.[T0]; if (!k) continue; const [ox, oz] = OV(T0), dish = DISH[k.q[0]], n = k.in || 0;
         const txt = k.out ? 'Hotovo! ' + dish[0] : k.bake ? 'Pečie sa ' + Math.max(0, Math.ceil((k.bake - now) / 1000)) : dish.slice(1).map((e, i) => i < n ? '✅' : i === n ? '👉' + e : e).join(' '); this.obj('o' + T0 + txt, () => label(txt, { size: 54, h: 1.15 })).position.set(ox, 3.7, oz);
-        for (let i = 0; i < 3; i++) { const key = k.n + i, kk = T0 * 3 + i; let c = this.line[kk]; if (!c || c.key !== key) { c?.c.dispose(); const R = rng(key * 31 + T0 * 7 + 5), pick = a => a[Math.floor(R() * a.length)]; const an = pick(ANIMALS), h = new Char({ animal: an.id, color: COLORS[an.nat], hat: pick(HATS).id, buddy: 'nic', wear: 'nic' }); h.happy = 1; this.scene.add(h.g); h.g.position.set(ox + (T0 ? 1 : -1) * (i * 2.2 + 1.4), 0, -9.3); c = this.line[kk] = { c: h, key }; } const tx = ox + (T0 ? 1 : -1) * i * 2; c.c.g.position.x += (tx - c.c.g.position.x) * Math.min(1, dt * 4); c.c.update(dt, 0); this.obj('b' + T0 + i + DISH[k.q[i]][0], () => label(DISH[k.q[i]][0], { size: 70, h: i ? 1 : 1.6 })).position.set(c.c.g.position.x, i ? 3 : 3.5, -9.2); }
+        for (let i = 0; i < 3; i++) { const key = k.n + i, kk = T0 * 3 + i; let c = this.line[kk]; if (!c || c.key !== key) { c?.c.dispose(); const R = rng(key * 31 + T0 * 7 + 5), pick = a => a[Math.floor(R() * a.length)]; const an = ANIMALS[(key + T0 * 3) % 7 * 2], h = new Char({ animal: an.id, color: COLORS[an.nat], hat: pick(HATS).id, buddy: 'nic', wear: 'nic' }); h.happy = 1; this.scene.add(h.g); h.g.position.set(ox + (T0 ? 1 : -1) * (i * 2.2 + 1.4), 0, -9.3); c = this.line[kk] = { c: h, key }; } const tx = ox + (T0 ? 1 : -1) * i * 2; c.c.g.position.x += (tx - c.c.g.position.x) * Math.min(1, dt * 4); c.c.update(dt, 0); this.obj('b' + T0 + i + DISH[k.q[i]][0], () => label(DISH[k.q[i]][0], { size: 70, h: i ? 1 : 1.6 })).position.set(c.c.g.position.x, i ? 3 : 3.5, -9.2); }
       }
     }
     for (const id in s.carry || {}) { const c = ch(id); if (c) this.obj('c' + id + s.carry[id], emo(s.carry[id], 1.4)).position.set(c.g.position.x, 3.9, c.g.position.z); }
@@ -87,7 +98,7 @@ export class Mini {
   step(m, s, P, dt) {
     const now = this.net.now(), pos = { ...P }; if (now < m.start) return null; for (const id in s.bots) pos[id] = [s.bots[id].x, s.bots[id].z];
     const ids = Object.keys(m.players).filter(i => pos[i] && !m.players[i].ref), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), fx = e => s.fx = (s.n++) + ':' + e, rx = () => X + (Math.random() - .5) * 26, rz = (a = -5.5, b = 9.5) => a + Math.random() * (b - a), go = {}, slip = id => (s.frz[id] || 0) > now, near = (p, L) => L.reduce((b, f) => { const d = dist(p, [f.x, f.z]); return !b || d < b[0] ? [d, f] : b; }, null)?.[1];
-    for (const k in this.shots || {}) { const b = this.shots[k]; if (b.k === 'rain' && !this.seen.has(k)) { this.seen.add(k); if (m.players[b.id]?.ref) { s.rain = now + 6000; fx('splat'); } } if (b.k !== 'ban' || this.seen.has(k)) continue; this.seen.add(k); if (m.players[b.id]?.ref) { const i = s.n++; s.ban['j' + i] = { i, x: b.x, z: b.z, t: now + 500 }; fx('pop'); const L = Object.keys(s.ban); if (L.length > 6) delete s.ban[L[0]]; } }
+    for (const k in this.shots || {}) { const b = this.shots[k]; if (b.k === 'rain' && !this.seen.has(k)) { this.seen.add(k); if (m.players[b.id]?.ref) { s.rain = now + 6000; fx('splat'); } } if (b.k === 'drop' && !this.seen.has(k)) { this.seen.add(k); if (s.carry?.[b.id]) { const i = s.n++; s.food['f' + i] = { i, e: s.carry[b.id], x: b.x, z: b.z, t: now + 1400 }; if (DISH.some(q => q[0] === s.carry[b.id])) delete s.food['f' + i]; delete s.carry[b.id]; fx('pop'); } } if (b.k !== 'ban' || this.seen.has(k)) continue; this.seen.add(k); if (m.players[b.id]?.ref) { const i = s.n++; s.ban['j' + i] = { i, x: b.x, z: b.z, t: now + 500 }; fx('pop'); const L = Object.keys(s.ban); if (L.length > 6) delete s.ban[L[0]]; } }
     for (const k in s.ban) for (const id of ids) if (now > s.ban[k].t && !slip(id) && dist(pos[id], [s.ban[k].x, s.ban[k].z]) < 1) { s.frz[id] = now + 1500; delete s.ban[k]; fx('splat'); break; }
     if (m.game === 'varenie') {
       const need = t => { const k = s.kit[t]; return k.bake || k.out ? null : DISH[k.q[0]][1 + k.in]; };
@@ -96,7 +107,7 @@ export class Mini {
       for (const t of [0, 1]) { const k = s.kit[t]; if (k.go && !ids.some(i => m.players[i].team === t && s.carry[i] === DISH[k.q[0]][0])) { k.go = false; k.out = true; } if (k.bake && now > k.bake) { delete k.bake; k.out = true; fx('win'); } }
       for (const id of ids) {
         const p = pos[id], t = m.players[id].team, k = s.kit[t], c = s.carry[id], dish = DISH[k.q[0]];
-        if (!c) { if (k.out && dist(p, OV(t)) < 2.6) { s.carry[id] = dish[0]; k.out = false; k.go = true; fx('pop'); } else for (const f in s.food) if (dist(p, [s.food[f].x, s.food[f].z]) < 1.2) { s.carry[id] = s.food[f].e; delete s.food[f]; fx('pop'); break; } }
+        if (!c) { if (k.out && dist(p, OV(t)) < 2.6) { s.carry[id] = dish[0]; k.out = false; k.go = true; fx('pop'); } else for (const f in s.food) if (now > (s.food[f].t || 0) && dist(p, [s.food[f].x, s.food[f].z]) < 1.2) { s.carry[id] = s.food[f].e; delete s.food[f]; fx('pop'); break; } }
         else if (DISH.some(q => q[0] === c)) { if (dist(p, ST(t)) < 2.4) { delete s.carry[id]; s.score['k' + t]++; k.q = [k.q[1], k.q[2], Math.floor(Math.random() * DISH.length)]; k.n++; k.in = 0; delete k.go; fx('magic'); } }
         else if (k.out && dist(p, OV(t)) < 2.6) { s.carry[id] = dish[0]; k.out = false; k.go = true; fx('pop'); }
         else if (!k.go && dist(p, OV(t)) < 2.6) { if (c === need(t)) { delete s.carry[id]; k.in++; fx('hammer'); if (k.in === 3) k.bake = now + 4000; } else if (!k.bake && !k.out) { delete s.carry[id]; fx('no'); } }

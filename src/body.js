@@ -75,7 +75,7 @@ export function body(id, c, wear = 'nic', fine = false) {
     P(0, .6, .42, .33, .39, .32, { c: a.belly || l, on: BO, ed: .05 }), ...a.s(c, l, d), ...(wr.s || []).map(p => ({ ...p, cl: 1 })),
     ...flip(s => [P(ex.x * s, ex.y, .5, .15 * ex.big, .18 * ex.big, .4, bare), P(ex.x * s, ex.y + .25, .5, .1, .035, .4, bare), ...(id === 'krava' || id === 'sova' || id === 'tucniak' ? [] : [P(.46 * s, hy - .18, .5, .125, .085, .5, { on: HE, ed: .06, c: mix(c, '#ff6f92', id === 'panda' || id === 'zajko' ? .3 : .5) })])]), P(0, ny, .6, .1 * (a.ns || 1), .08 * (a.ns || 1), .4, bare), P(0, ny - .17, .6, a.mouth === 'wide' ? .4 : .17, .07, .4, bare)
   ];
-  const B = blob(list, { cell: fine ? .042 : wr.s ? .048 : .056, bones: NB }), S = B.surf, extra = [], hair = a.fur === 0 ? 0 : a.furK || 1; { const f = B.geo.attributes.fur; for (let i = 0; i < f.count; i++) f.array[i] *= hair; }
+  const B = blob(list, { cell: fine ? .042 : wr.s ? .053 : .06, bones: NB }), S = B.surf, extra = [], hair = a.fur === 0 ? 0 : a.furK || 1; { const f = B.geo.attributes.fur; for (let i = 0; i < f.count; i++) f.array[i] *= hair; }
   const white = ex.sc && 1.42 || a.sclera, eyes = [], iris = a.iris || '#8a5a3c';
   for (const s of [1, -1]) {
     eyes.push(...eyeAt(S, ex.x, ex.y, s, .112 * ex.big, .145 * ex.big, white, iris));

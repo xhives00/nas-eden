@@ -120,6 +120,7 @@ export function createWorld(scene, low) {
     L.forEach((o, i) => { place(o); if (tree || o.c) { if (o.c) tint.set(o.c); else tint.setScalar(.88 + hash(i, 3) * .16); o.cl = [tint.r, tint.g, tint.b]; } }); const near = mk(GE[q]), far = tree && mk(GE['far' + q.slice(4)]); if (far) far.m.castShadow = false; W.inst[q] = { L, near, far, R: FAR[q] || 150 };
   }
   const LZ = new T.Vector3(22, 42, 16).normalize(), LX = new T.Vector3(0, 1, 0).cross(LZ).normalize(), LY = new T.Vector3().crossVectors(LZ, LX);
+  W.GE = GE; W.wood = wood;
   const fr = new T.Frustum(), pm = new T.Matrix4(), sp1 = new T.Sphere(); let ck = 0;
   const cull = (cam, px, pz) => { // px, pz: hráč; okolo neho treba aj veci za chrbtom, lebo vrhajú tiene
     cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const c = cam.position;
