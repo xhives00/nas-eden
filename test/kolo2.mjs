@@ -1,0 +1,6 @@
+// schovávačka: po nájdení všetkých začne nové kolo s iným hľadačom, na všetkých telefónoch
+import { start } from './lib.mjs'; const { P, run, shot, stop } = await start(['Ema', 'Nina', 'Zuzka']); const S = (p, f, x) => p.evaluate(f, x), [a, b, c] = P; await run(.5);
+await S(a, () => __g.invite('schovka')); await run(.5); for (const p of [b, c]) { await p.click('#inv'); await p.click('[data-a=join]'); await run(.3); } await a.click('[data-a=start]'); await run(20);
+const seek = () => Promise.all(P.map(p => S(p, () => [__g.S.name, !!__g.S.match.sim.seek[__g.net.uid], __g.S.match.sim.rd, document.querySelector('#blind').style.display, document.querySelector('#toasts').innerText].join('|'))));
+for (let k = 0; k < 3; k++) { console.log(await seek()); const h = await S(a, () => { const m = __g.S.match, s = Object.keys(m.sim.seek)[0]; return { s, o: Object.keys(m.players).filter(i => !m.sim.seek[i]) }; }); for (const o of h.o) { await S(a, ([s, o]) => { const p = o === __g.net.uid ? __g.S : __g.S.pos[o] || __g.S.match.sim.bots[o]; __g.net.set('game/match/ev/' + __g.net.id(), { id: s, k: 'cat', x: p.x, z: p.z, r: 0 }); }, [h.s, o]); await run(.6); } await run(1); for (const p of P) await shot(p, 'sch' + k + P.indexOf(p)); console.log('po nájdení', await seek()); await run(12); }
+await stop();

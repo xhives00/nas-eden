@@ -27,7 +27,7 @@ const deck = (B, u) => lerp(B.a, B.b, (u / B.L + 1) / 2) + 1.1 * (1 - (u / B.L) 
 export const onBridge = (x, z, y) => { for (const B of BRIDGES) { const u = (x - B.x) * B.dx + (z - B.z) * B.dz, v = (z - B.z) * B.dx - (x - B.x) * B.dz; if (Math.abs(u) <= B.L && Math.abs(v) < 1.4) { const k = deck(B, u); if (y > k - 1.1) return { B, u, v, k }; } } return null; };
 export const SQUARE = 5.6; // polomer námestia, kde sa nestavia
 export const NODE = {
-  drevo: { n: 'strom', hits: 3, give: 2, back: 100, rad: .7 }, kamen: { n: 'skala', hits: 3, give: 2, back: 100, rad: 1 }, zlatak: { n: 'zlatý kameň', hits: 3, give: 1, back: 130, rad: 1 },
+  drevo: { n: 'strom', hits: 3, give: 2, back: 100, rad: .7 }, kamen: { n: 'skala', hits: 3, give: 3, back: 100, rad: 1 }, zlatak: { n: 'zlatý kameň', hits: 3, give: 2, back: 130, rad: 1 },
   hlina: { n: 'hlina', hits: 2, give: 2, back: 80, rad: 0 }, ovocie: { n: 'ovocie', hits: 1, give: 1, back: 260, rad: 0 }, slama: { n: 'vysoká tráva', hits: 1, give: 2, back: 60, rad: 0 }, uhlie: { n: 'uhlie', hits: 3, give: 2, back: 110, rad: .9 }
 };
 // Stromy a skaly sú mäkké zliate tvary; zopár trojuholníkov, ale hladké tieňovanie.
