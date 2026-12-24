@@ -12,7 +12,7 @@ function make(key, f, cell) {
     if (d.nose) { const [y, r, c] = d.nose, p = S(0, y); x.push(['S', c || K, 0, y, p[2] + r * .15, r, r * .75, r * .7]); }
     if (d.smile) { const [y, w, r, x0 = 0] = d.smile; L.push(...line(S, [[x0 - w, y + w * .45], [x0 - w * .5, y + w * .08], [x0, y], [x0 + w * .5, y + w * .08], [x0 + w, y + w * .45]], r || .01, '#5a3b45')); }
     if (d.cheek) { const [cx, cy, r] = d.cheek; for (const s of [1, -1]) { const p = S(cx * s, cy); x.push(['m', PK, p[0], p[1], p[2] - r * .1, r, r * .7, r * .3]); } }
-    g = mergeGeometries([B.geo.toNonIndexed(), ...L, ...(x.length ? [geo(hi(x))] : [])]); g.userData.keep = true; cache.set(key, g);
+    g = mergeGeometries([B.geo.toNonIndexed(), ...L, ...(x.length ? [geo(/^p[a-z]/.test(key) ? x.map(p => [p[0] === 's' || p[0] === 'S' ? Math.max(p[5], p[6] ?? p[5]) < .16 ? 'l' : 'm' : p[0] === 'l' ? 'z' : p[0], ...p.slice(1)]) : hi(x))] : [])]); g.userData.keep = true; cache.set(key, g);
   }
   const m = new T.Mesh(g, skin); m.castShadow = true; return m;
 }
@@ -69,7 +69,7 @@ const PD = {
   ponik: (c, l, at, s0) => { const mn = i => s0 ? at(i + 1) : c === '#f3e3cd' ? '#d9a066' : '#6d4a3a'; return { s: [E(0, .84, -.04, .35, .34, .54, { c }), C(0, .98, .36, .2, 0, 1.42, .54, .15, { c, k: .12 }), E(0, 1.55, .62, .21, .22, .24, { c, k: .06 }), E(0, 1.46, .86, .15, .135, .14, { c: s0 ? '#ffffff' : mix(c, '#fffaf2', .6), k: .08 }), P(0, 1.68, .82, .05, .16, .2, { c: '#fffaf2' }), ...two(s => [C(.12 * s, 1.74, .56, .06, .16 * s, 1.92, .55, .018, { c, k: .03, fl: .6 })]), ...Array.from({ length: 8 }, (_, i) => E((i % 2 - .5) * .05, 1.82 - i * .115, .54 - i * .058, .085, .115, .12, { c: mn(i), k: .03 })), ...Array.from({ length: 6 }, (_, i) => E((i % 2 - .5) * .03, .98 - i * .12, -.6 - Math.sin(i * .5) * .1, .085 - i * .006, .11, .085, { c: mn(i), k: .03 })), ...leg(c, .19, .32, .55, .088, '#6b5560')], x: [...(s0 ? [['k', '#ffe066', 0, 2.02, .76, .055, .42, .055, .35]] : []), ['m', '#6b5560', .06, 1.46, .99, .018, .024, .012], ['m', '#6b5560', -.06, 1.46, .99, .018, .024, .012]], eye: [.14, 1.6, .056, .074], smile: [1.4, .06, .009] }; }
 };
 export function petModel(kind, v = 0, seed = 0) {
-  const s = SP[v], bs = BASE[kind], c = s ? s[0] : bs[seed % bs.length], l = s ? s[1] : mix(c, '#fffdf6', .4), at = i => s ? s[i % s.length] : c; const m = make(`p${kind}${v}${c}`, () => PD[kind](c, l, at, !!s), kind === 'krava' || kind === 'ponik' ? .055 : .046); if (v) m.scale.setScalar(1.18); return m;
+  const s = SP[v], bs = BASE[kind], c = s ? s[0] : bs[seed % bs.length], l = s ? s[1] : mix(c, '#fffdf6', .4), at = i => s ? s[i % s.length] : c; const m = make(`p${kind}${v}${c}`, () => PD[kind](c, l, at, !!s), kind === 'krava' || kind === 'ponik' ? .066 : .054); if (v) m.scale.setScalar(1.18); return m;
 }
 // ---------------- veci do minihier (kľúč je smajlík, ktorý sa posiela v hre) ----------------
 const ID = {

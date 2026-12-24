@@ -1,0 +1,16 @@
+// výpadok wifi zakladateľa naostro proti databáze: prevzatie, návrat, žiadne prepísanie starým stavom
+import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
+const N = 3, wait = ms => new Promise(r => setTimeout(r, ms)), srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?q=1&u=`;
+await fetch('http://127.0.0.1:9000/allow.json?ns=demo-eden-default-rtdb', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(Object.fromEntries(Array.from({ length: N }, (_, i) => [`h${i}@test,sk`, true]))) });
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-background-timer-throttling'] });
+const P = await Promise.all(Array.from({ length: N }, async (_, i) => { const cx = await b.newContext({ viewport: { width: 700, height: 340 } }); await cx.addInitScript(() => { window.requestAnimationFrame = () => 0; }); const p = await cx.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => console.log('ERR', i, e.stack.slice(0, 300))); await p.goto(U + `h${i}@test.sk`); await p.click('#gl'); await p.waitForFunction(() => window.__g?.S.mode === 'create', null, { polling: 200 }); await p.fill('#nm', 'H' + i); await p.click('#go'); await p.evaluate(() => { let l = performance.now(); setInterval(() => { if (window.__stop) return; const n = performance.now(); __g.tick(Math.min(.1, (n - l) / 1000), n); l = n; }, 50); }); return p; }));
+const S = (p, f, x) => p.evaluate(f, x), st = p => S(p, () => { const m = __g.S.match; return m ? [m.state, m.players[m.host]?.name, JSON.stringify(m.sim?.score), 'n' + m.sim?.n, Object.keys(m.sim || {}).join()].join(' ') : 'žiadna'; });
+await wait(1500);
+for (const [g, how] of JSON.parse(process.argv[2])) {
+  await S(P[0], g => __g.invite(g), g); await wait(600); for (const p of P.slice(1)) { await p.click('#inv'); await p.click('[data-a=join]'); } await wait(500); await P[0].click('[data-a=start]'); await wait(6500); console.log(g, how, '1', await st(P[1]));
+  if (how === 'wifi') await P[0].context().setOffline(true); else await S(P[0], () => window.__stop = 1); if (how === 'reload') { await P[0].reload(); }
+  let t = Date.now(); while (Date.now() - t < 15000 && await S(P[1], () => __g.S.match.players[__g.S.match.host].name) === 'H0') await wait(200); console.log(g, how, '2 po', ((Date.now() - t) / 1000).toFixed(1), 's', await st(P[1])); await wait(2500);
+  if (how === 'wifi') await P[0].context().setOffline(false); else await S(P[0], () => window.__stop = 0); await wait(2500); const [x, y] = [await st(P[0]), await st(P[2])]; console.log(g, how, '3', x, '| rovnaký zakladateľ', x.split(' ')[1] === y.split(' ')[1]);
+  const h = await S(P[1], () => __g.S.match.players[__g.S.match.host].name); await P[+h[1]].click('#quit'); await wait(1500); console.log(g, how, '4', await st(P[0])); for (const p of P) if (await S(p, () => !!__g.S.match?.players[__g.net.uid])) { await p.click('#quit'); await wait(300); } await wait(500); console.log(g, how, '5', await Promise.all(P.map(st)));
+}
+await b.close(); srv.close();
