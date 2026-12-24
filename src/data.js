@@ -39,6 +39,16 @@ export const BUILDS = {
   majak: { n: 'Maják', i: '🗼', r: 3, after: 'lod', d: 'V noci svieti na celé more. Najkrajší je na ostrove.', need: { kvadre: 10, krystal: 4, tehly: 8 } },
   zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Veľké spoločné dielo s hostinou.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } }
 };
+// ako sú stavby roztriedené v okne „Čo postavíme?“; stavby z ostrovov sa pridajú samy podľa toho, na ktorý patria
+export const CATS = [
+  ['teraz', '✨', 'Teraz', 'Čo sa dá postaviť práve teraz'],
+  ['dielne', '🪚', 'Dielne', 'Vyrábajú veci z toho, čo nazbierate', ['pila', 'tehelna', 'kamenar', 'mlyn', 'pekaren', 'vinaren', 'pivovar', 'krajcir']],
+  ['polia', '🌾', 'Polia', 'Polejete, chvíľu počkáte a zožnete', ['zitne', 'vinohrad', 'chmelnica']],
+  ['zver', '🐑', 'Zvieratá', 'Nakŕmite ich a niečo vám dajú. A dá sa na nich jazdiť', ['kurin', 'ovcin', 'kozy', 'pavy', 'poniky', 'prasata', 'kravy']],
+  ['domy', '🏡', 'Ozdoby', 'Aby bola záhrada útulná', ['stromcek', 'ohnisko', 'domcek', 'fontana', 'lampas', 'lavicka', 'zamok']],
+  ['more', '⛵', 'More', 'Ryby, plavba a cesta na ostrovy', ['molo', 'lod', 'majak']],
+  ['ostrovy', '🏝️', 'Ostrovy', 'Stavia sa priamo na ostrove']
+];
 export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'molo', 'kozy', 'ovcin', 'lod', 'pavy', 'krajcir', 'prasata', 'kravy', 'zamok'];
 // zvieratá: meno, ikona, rod; jazda: v rýchlosť, j výskok, gl po výskoku plachtí, fly koľkokrát vie zamávať vo vzduchu, d čím je zvláštne
 export const KIND = {

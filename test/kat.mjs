@@ -1,0 +1,11 @@
+// okno stavieb: skupiny, poradie, stav na malom aj väčšom telefóne
+import { start } from './lib.mjs'; const { P: [a], run, shot, stop } = await start(['Ema']); const S = (f, x) => a.evaluate(f, x); let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'ZLE', n, x); };
+await run(.5); await S(() => document.querySelector('#bB').click()); await run(.2);
+ok('ďalší krok je hore', await S(() => document.querySelector('.pane .bld')?.dataset.v === 'pila' && document.querySelector('.pane .bld').classList.contains('next'))); await shot(a, 'kat1');
+const all = []; for (const c of ['dielne', 'polia', 'zver', 'domy', 'more', 'ostrovy']) { await a.click(`.rail [data-v=${c}]`); all.push(...await S(() => { const n = [...document.querySelectorAll('.pane .bld strong')].map(e => e.firstChild.data); return n; })); if (c === 'dielne' || c === 'ostrovy') await shot(a, 'kat-' + c); }
+const names = await S(() => __g.names?.() || null); ok('každá stavba je v jednej skupine', new Set(all).size === all.length, all.length + ' stavieb');
+const B = (await import('../src/data.js')).BUILDS; ok('žiadna nechýba', Object.values(B).every(b => all.includes(b.n)), Object.values(B).filter(b => !all.includes(b.n)).map(b => b.n).join());
+await S(() => { const N = __g.net; for (const k of ['drevo', 'kamen', 'dosky', 'hlina', 'voda', 'slama', 'kvadre', 'tehly']) N.set('game/store/' + k, 30); let i = 0; for (const t of ['pila', 'tehelna', 'zitne', 'kurin', 'molo', 'lod']) N.set('game/builds/k' + i++, { t, x: 20 + i * 9, z: 20, r: 0, p: 100 }); }); await run(.6);
+await a.click('.rail [data-v=dielne]'); await shot(a, 'kat2'); await a.click('.rail [data-v=teraz]'); await run(.2); await shot(a, 'kat3'); await a.setViewportSize({ width: 667, height: 375 }); await a.click('.rail [data-v=zver]'); await shot(a, 'kat4');
+ok('skupiny sa zmestia', await S(() => { const r = document.querySelector('.rail'); return r.scrollHeight <= r.clientHeight + 1; }), await S(() => { const r = document.querySelector('.rail'); return r.scrollHeight + '/' + r.clientHeight; }));
+await a.setViewportSize({ width: 844, height: 390 }); await a.click('.pane [data-v=kozy]'); ok('ťuknutie začne ukladať', await S(() => document.body.classList.contains('placing'))); console.log(bad ? 'CHYBY ' + bad : 'všetko v poriadku'); await stop();

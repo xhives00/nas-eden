@@ -1,5 +1,0 @@
-import { start } from './lib.mjs'; const { P: [a], run, shot, stop } = await start(['Ema']); const S = (f, x) => a.evaluate(f, x);
-await S(() => __g.net.update('game', { 'builds': { k: { t: 'kurin', x: -10, z: 6, r: 0, p: 100, pets: { a: { v: 0, s: 1 }, b: { v: 0, s: 2 } } } }, store: { vajce: 5 } })); await run(.5);
-await S(() => { const q = 240000, u = Date.now() % q; __adv((u < 85000 ? 0 : q) + 85000 - u); }); await run(1); 
-await S(() => { __g.S.ai = () => { const now = __g.net.now(), slot = Math.floor(now / 240000), u = (now % 240000) / 1000 - 60, k = 1 - Math.min(1, u / 40), an = slot * 2.1 + Math.sin(u * .4) * .5, d = 4.6 + k * 16, x = -10 + Math.cos(an) * d, z = 6 + Math.sin(an) * d, S = __g.S, D = Math.hypot(x - S.x, z - S.z); if (D > 1) { S.x += (x - S.x) / D * .5; S.z += (z - S.z) / D * .5; } }; });
-await run(1.5); await shot(a, 'fox'); await run(4); console.log('vajcia 5 →', await S(() => __g.S.store.vajce), await S(() => JSON.stringify(__g.S.fox)), await S(() => document.querySelector('#toasts').innerText)); await run(20); console.log('neskôr', await S(() => __g.S.store.vajce)); await stop();
