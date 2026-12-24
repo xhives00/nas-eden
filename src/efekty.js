@@ -20,9 +20,9 @@ class Duha {
 }
 export function createTrails(X) {
   const { S, fx, scene, others, height } = X, L = new Map(), R = Math.random, two = r => (R() - .5) * 2 * r; let t = 0;
-  // k: 'pet:druh:v', y je výška zvieraťa
+  // k: 'pet:druh:v' alebo 'nov:druh:v', y je výška zvieraťa
   const one = (id, k, x, y, z, r, sp, dt) => {
-    const v = k?.startsWith('pet:') ? +k.split(':')[2] : 0; let o = L.get(id); if (!v) { if (o?.d) { o.d.tick(t); if (!o.d.P.length) { o.d.dispose(); L.delete(id); } } return; } if (!o) L.set(id, o = { q: 0 }); const bx = x - Math.sin(r) * .7, bz = z - Math.cos(r) * .7, G = Math.max(height(x, z), 0), n = X.low ? .55 : 1;
+    const v = /^(pet|nov):/.test(k) ? +k.split(':')[2] : 0; let o = L.get(id); if (!v) { if (o?.d) { o.d.tick(t); if (!o.d.P.length) { o.d.dispose(); L.delete(id); } } return; } if (!o) L.set(id, o = { q: 0 }); const bx = x - Math.sin(r) * .7, bz = z - Math.cos(r) * .7, G = Math.max(height(x, z), 0), n = X.low ? .55 : 1;
     if (v === 2) { o.d ||= new Duha(scene); if (sp > 1) o.d.push(bx, Math.max(y, G) + .38, bz, t); o.d.tick(t); } else if (o.d) { o.d.tick(t); }
     if ((o.q -= dt * (sp > 1 ? 1 : .16)) > 0) return; o.q = (v === 2 ? .12 : .045) / n;
     if (v === 1) { fx.add(bx + two(.5), y + .3 + R() * 1, bz + two(.5), { vy: .3 + R() * .5, l: 1.6, s: .36 + R() * .2, sh: 2, c: fx.pick(['#ffd23f', '#ffe99a', '#ffb52e']), sp: two(4) }); fx.add(bx + two(.7), G + .12, bz + two(.7), { l: 2.8, s: .17, c: '#fff0b0' }); }

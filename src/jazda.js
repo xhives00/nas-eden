@@ -16,7 +16,11 @@ export const RIG = {
   kapybara: { L: [.2, .28, .26, .11, 4], H: [.74, .22, .2, .98], sc: 1.65, sz: -.18 },
   korytnacka: { F: [[.36, .2, .28, .62, .09, .42], [.32, .18, -.38, .48, .08, -.56]], H: [.32, .42, .3, .95], T: [.2, -.5, -.54], sc: 1.75, sz: -.08 },
   papagaj: { H: [.92, .1, 1, 0], T: [.36, -.08, 0], W: [.17, .78, .02, .85, 2], sc: 2.1, sz: -.06, up: .5 },
-  liska: { L: [.12, .24, .36, .065, 4], H: [.58, .3, .35, .94], T: [.5, -.36, -.4], sc: 1.7, sz: -.08 }
+  liska: { L: [.12, .24, .36, .065, 4], H: [.58, .3, .35, .94], T: [.5, -.36, -.4], sc: 1.7, sz: -.08 },
+  tucniak: { L: [.12, .02, .17, .07, 2], H: [.68, .12, .85, .5], T: [.32, -.34, -.38], sc: 2.05, sz: -.1 },
+  medvedik: { L: [.2, .25, .3, .125, 4], H: [.8, .24, .35, .94], T: [.6, -.48, -.5], sc: 1.6, sz: -.14 },
+  drak: { L: [.19, .26, .36, .105, 4], H: [.94, .3, .55, .84], T: [.62, -.44, -.47], W: [.24, .86, -.02, 1.02, 3], sc: 1.62, sz: -.1 },
+  opica: { L: [.16, .24, .42, .08, 4], H: [.82, .3, .35, .94], T: [.7, -.38, -.42], sc: 1.62, sz: -.08 }
 };
 const legsOf = R => R.F ? R.F.flatMap(f => [1, -1].map(s => ({ a: [f[0] * s, f[1], f[2]], b: [f[3] * s, f[4], f[5]], r: .11 }))) : R.L ? (R.L[4] === 2 ? [[1, 1], [-1, 1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]]).map(([s, q]) => ({ a: [R.L[0] * s, R.L[2] + .05, R.L[1] * q], b: [R.L[0] * s, 0, R.L[1] * q], r: R.L[3] })) : [];
 // kosti: 0 trup, 1 hlava, 2 chvost, 3–4 krídla, potom horná a dolná časť každej nohy
@@ -45,7 +49,7 @@ function saddle(kind, v, g) {
   const s = geo([['s', mix('#8a5236', CLOTH[v], .2), 0, y + .035, zs, wide * .95, .05, w * .82], ['s', '#6f4029', 0, y + .075, zs + w * .82, wide * .55, .065, .05], ['s', '#6f4029', 0, y + .085, zs - w * .86, wide * .85, .075, .05]]); s.userData.keep = b.userData.keep = true; q = { b, s, y: y + .05, z: zs }; saddles.set(key, q); return q;
 }
 // roztiahnuté krídla: vysunú sa pri behu a vo vzduchu
-const FEATH = [['#fffaf2', '#f1d9b8', '#e8c49a'], ['#2fa58a', '#57c9a0', '#ffd84a'], ['#3f7fe0', '#4aa8f0', '#ffd84a']], VARC = [null, ['#ffcf4d', '#ffe9a0', '#fff6d0'], ['#ff8a8a', '#fff08a', '#8ac8ff'], ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#ffffff'], ['#8fe3c8', '#d3fff0', '#ffffff']], wings = new Map();
+const FEATH = [['#fffaf2', '#f1d9b8', '#e8c49a'], ['#2fa58a', '#57c9a0', '#ffd84a'], ['#3f7fe0', '#4aa8f0', '#ffd84a'], ['#ffb86b', '#ffd59a', '#ff9f5a']], VARC = [null, ['#ffcf4d', '#ffe9a0', '#fff6d0'], ['#ff8a8a', '#fff08a', '#8ac8ff'], ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#ffffff'], ['#8fe3c8', '#d3fff0', '#ffffff']], wings = new Map();
 const wingGeo = (i, v) => { const k = i + 'w' + v; let q = wings.get(k); if (!q) { const [a, b, c] = VARC[v] || FEATH[i], f = (x, z, r, l, col) => C(.12, 0, 0, .07, x * l, 0, z * l, r, { c: col, k: .05, fl: 0 }); q = [1, -1].map(s => { const g = blob([C(0, 0, 0, .075, .42, .015, .06, .085, { c: a, k: .08 }), f(1, .02, .085, 1, b), f(.95, -.2, .09, .98, c), f(.82, -.36, .095, .95, b), f(.62, -.48, .1, .9, c), f(.38, -.5, .1, .8, b), C(.12, .03, .03, .09, .5, .04, 0, .1, { c: a, k: .06 })], { cell: .05 }).geo, p = g.attributes.position, ix = g.index.array; g.deleteAttribute('fur'); for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) * .55 + Math.sin(Math.min(1, p.getX(j)) * Math.PI) * .07); if (s < 0) { for (let j = 0; j < p.count; j++) p.setX(j, -p.getX(j)); for (let j = 0; j < ix.length; j += 3) { const t = ix[j]; ix[j] = ix[j + 1]; ix[j + 1] = t; } } g.computeVertexNormals(); g.userData.keep = true; return g; }); wings.set(k, q); } return q; };
 const clothM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), PI2 = Math.PI * 2, mix1 = (a, b, t) => a + (b - a) * t;
 const WALK = [.25, .75, 0, .5], GALOP = [.5, .64, 0, .12];

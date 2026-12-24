@@ -1,7 +1,8 @@
 // Lovenie rýb: minihra pre jedného. Hodiť, počkať, zabrať a potom držaním tlačidla udržať rybku v zelenom poli.
-import { clamp, lerp } from './util.js'; import { height, onIce, onIsle, riverX, SIZE, LAKES, ISLE } from './zem.js'; import { FISH, JUNK, NOTE, WATER, STARS, fishModel } from './rybky.js';
+import { clamp, lerp } from './util.js'; import { height, onIce, isleAt, riverX, SIZE, LAKES } from './zem.js'; import { FISH, JUNK, NOTE, WATER, STARS, fishModel } from './rybky.js';
 export { FISH, WATER, STARS };
-export const waterAt = (x, z) => onIce(x, z) ? 'lad' : height(x, z) > -.42 ? null : onIsle(x, z) ? Math.hypot(x - ISLE.x - 18, z - ISLE.z - 16) < 15 ? 'lagun' : 'more' : Math.hypot(x, z) > SIZE - 15 ? 'more' : Math.hypot(x - LAKES[5][0], z - LAKES[5][1]) < 12 ? 'puso' : LAKES.some(L => Math.hypot(x - L[0], z - L[1]) < L[2] * 1.25) ? 'jazero' : Math.abs(x - riverX(z)) < 7 ? 'potok' : 'jazero';
+const isleWater = (I, x, z) => I.L.some(L => Math.hypot(x - I.x - L[0], z - I.z - L[1]) < L[2] * 1.3) ? { cuk: 'coko', hrib: 'svet' }[I.id] || 'lagun' : I.id === 'pir' ? 'pirat' : 'more';
+export const waterAt = (x, z) => onIce(x, z) ? 'lad' : height(x, z) > -.42 ? null : isleAt(x, z) ? isleWater(isleAt(x, z), x, z) : Math.hypot(x, z) > SIZE - 15 ? 'more' : Math.hypot(x - LAKES[5][0], z - LAKES[5][1]) < 12 ? 'puso' : LAKES.some(L => Math.hypot(x - L[0], z - L[1]) < L[2] * 1.25) ? 'jazero' : Math.abs(x - riverX(z)) < 7 ? 'potok' : 'jazero';
 export function createFishing(X) {
   const { S, fx, sfx, toast, scene } = X, $ = s => document.querySelector(s), W = {}; let F = null, trophy = null;
   const spot = () => { for (let d = 5.2; d > 1.7; d -= .5) for (const a of [0, .5, -.5]) { const x = S.x + Math.sin(S.r + a) * d, z = S.z + Math.cos(S.r + a) * d, w = waterAt(x, z); if (w) return { x, z, w, d, r: S.r + a }; } return null; };
