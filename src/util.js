@@ -52,14 +52,4 @@ export function label(text, { size = 44, bg = 'rgba(255,255,255,.88)', fg = '#4a
   const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(h * w / c.height, h, 1); s.renderOrder = 5; return s;
 }
 
-let ac, master; export const sound = { on: true };
-export function wakeAudio() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); master ??= (() => { const g = ac.createGain(); g.gain.value = .16; g.connect(ac.destination); return g; })(); if (ac.state !== 'running') ac.resume(); } catch { } }
-function tone(f, t = 0, d = .12, type = 'sine', v = 1, to = f) { if (!ac || !sound.on) return; const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + d); g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(v, s + .012); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g).connect(master); o.start(s); o.stop(s + d + .02); }
-// jemná hudba: pomalé náhodné tóny z jednej milej stupnice
-export const music = { on: true }; const SC = [262, 294, 330, 392, 440, 523, 587, 659], BASS = [131, 110, 175, 196]; let mt = 0, mb = 0;
-setInterval(() => { if (!ac || !music.on || !sound.on || ac.state !== 'running' || document.hidden) return; const b = mt++ % 8; if (!b) { const f = BASS[mb++ % 4]; tone(f, 0, 3.2, 'sine', .32); tone(f * 1.5, .05, 3, 'sine', .14); } if (Math.random() < (b % 2 ? .3 : .65)) tone(SC[Math.floor(Math.random() * 8)], 0, 1.1, 'sine', .2); }, 430);
-export const sfx = {
-  pop: () => tone(420, 0, .1, 'sine', 1, 780), hammer: () => { tone(190, 0, .07, 'triangle', 1, 110); tone(900, 0, .03, 'square', .15); }, tap: () => tone(620, 0, .05, 'sine', .5),
-  jump: () => tone(300, 0, .18, 'sine', .7, 620), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .22, 'triangle')), no: () => tone(240, 0, .18, 'triangle', .7, 170),
-  magic: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, i * .07, .3, 'sine', .7)), splat: () => tone(500, 0, .16, 'triangle', .9, 90), chirp: () => { const f = 1800 + Math.random() * 900; for (let i = 0; i < 3; i++) tone(f, i * .11, .07, 'sine', .12, f * 1.25); }
-};
+export { sfx, sound, music, wakeAudio } from './zvuky.js';

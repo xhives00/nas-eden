@@ -6,7 +6,7 @@ const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * Math.PI * 2 / n
 const LIGHT = { lampas: [0, 2.55, 0, .3, '#ffe9a0'], ohnisko: [0, .7, 0, .5, '#ff9a3d'], stromcek: [0, 5.95, 0, .42, '#ffe066'] };
 const PUFF = new T.SphereGeometry(1, 10, 8), PUFFM = new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: .75, emissive: '#8a93a8', emissiveIntensity: .35 }); PUFF.userData.keep = true;
 export function buildModel(type) {
-  const g = new T.Group(), [body, smoke] = dom(type, buildModel.low); g.add(body);
+  const g = new T.Group(), [body, smoke] = dom(type, buildModel.low); g.add(body); if (type === 'lod') body.scale.setScalar(1.25);
   if (smoke) { const p = [0, 1, 2, 3].map(() => { const m = new T.Mesh(PUFF, PUFFM); g.add(m); return m; }); g.userData.smoke = t => p.forEach((m, i) => { const u = (t * .28 + i / 4) % 1; m.position.set(smoke[0] + Math.sin(u * 5 + i) * .22 + u * .5, smoke[1] + u * 2.2, smoke[2]); m.scale.setScalar((.12 + u * .42) * Math.min(1, (1 - u) * 4)); }); }
   if (type === 'mlyn') { const s = new T.Group(); s.position.set(0, 3.6, 1.55); s.add(mesh([['s', '#8a5a3c', 0, 0, 0, .28], ...[0, 1, 2, 3].flatMap(i => { const a = i * Math.PI / 2; return [['b', '#fff', Math.sin(a) * 1.4, Math.cos(a) * 1.4, .05, .65, 2.1, .08, 0, 0, -a], ['b', '#c98d5a', Math.sin(a) * 1.3, Math.cos(a) * 1.3, .1, .1, 2.6, .1, 0, 0, -a]]; })])); g.add(s); g.userData.spin = s; }
   if (LIGHT[type]) { const [x, y, z, r, c] = LIGHT[type], m = new T.Mesh(new T.SphereGeometry(r, 14, 10), new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); const h = new T.Mesh(new T.SphereGeometry(r * 3, 14, 10), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .18, depthWrite: false })); m.add(h); g.add(m); g.userData.light = m; }
@@ -15,6 +15,7 @@ export function buildModel(type) {
     else for (const i of [-2, 0, 2]) for (let k = 0; k < 5; k++) { const z = (k - 2) * 1.05; q.push(['s', '#7fc96b', i, 1.35, z, .42, .32, .5]); for (let n = 0; n < 5; n++) q.push(['l', '#9159c9', i + .3 + (n % 2) * .1, .95 - Math.floor(n / 2) * .16, z + (n % 2 - .5) * .2, .13]); }
     const m = mesh(q); m.position.y = .15; g.add(m); g.userData.crop = m;
   }
+  if (type === 'majak') { const m = new T.Mesh(new T.ConeGeometry(2.6, 20, 20, 1, true).translate(0, -10, 0).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: .5 } }, vertexShader: 'varying float d;void main(){d=position.z/20.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float a;varying float d;void main(){gl_FragColor=vec4(1.,.93,.65,a*pow(1.-clamp(abs(d),0.,1.),1.6));}' })); m.position.y = 7.95; const q = m.clone(); q.rotation.y = Math.PI; const b = new T.Group(); b.add(m, q); q.position.y = 7.95; g.add(b); g.userData.beam = b; g.userData.beamU = m.material.uniforms.a; }
   if (type === 'fontana') { const q = ring(10, a => [['l', '#bfeeff', Math.cos(a) * .95, 1.2, Math.sin(a) * .95, .1, .5, .1]]); const m = mesh(q, false); g.add(m); g.userData.jet = m; }
   return g;
 }

@@ -1,7 +1,8 @@
 export const ITEMS = {
   drevo: ['Drevo', '🪵'], kamen: ['Kameň', '🪨'], zlatak: ['Zlatý kameň', '✨'], hlina: ['Hlina', '🟤'], slama: ['Slama', '🌾'], voda: ['Voda', '💧'], uhlie: ['Uhlie', '⚫'],
   dosky: ['Dosky', '📐'], tehly: ['Tehly', '🧱'], kvadre: ['Kamenné kvádre', '⬜'], zlkvadre: ['Zlaté kvádre', '🟨'],
-  zito: ['Žito', '🌱'], hrozno: ['Hrozno', '🍇'], muka: ['Múka', '🥣'], chlieb: ['Chlieb', '🍞'], vino: ['Víno', '🍷'], vajce: ['Vajíčka', '🥚'], kolac: ['Koláč', '🥧'], vlna: ['Vlna', '🧶'], pierko: ['Pávie pierko', '🪶'], svetre: ['Smiešny sveter', '🧥'], ovocie: ['Ovocie', '🍓'], mlieko: ['Mlieko', '🥛']
+  zito: ['Žito', '🌱'], hrozno: ['Hrozno', '🍇'], muka: ['Múka', '🥣'], chlieb: ['Chlieb', '🍞'], vino: ['Víno', '🍷'], vajce: ['Vajíčka', '🥚'], kolac: ['Koláč', '🥧'], vlna: ['Vlna', '🧶'], pierko: ['Pávie pierko', '🪶'], svetre: ['Smiešny sveter', '🧥'], ovocie: ['Ovocie', '🍓'], mlieko: ['Mlieko', '🥛'],
+  ryba: ['Rybka', '🐟'], pecena: ['Pečená rybka', '🍢'], kokos: ['Kokos', '🥥'], ananas: ['Ananás', '🍍'], musla: ['Mušľa', '🐚'], krystal: ['Krištáľ', '💎'], koktail: ['Kokosový koktail', '🍹']
 };
 // need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
 export const BUILDS = {
@@ -22,12 +23,19 @@ export const BUILDS = {
   kravy: { n: 'Kravín', i: '🐮', r: 4, after: 'prasata', d: 'Najrýchlejšia krava široko-ďaleko.', need: { dosky: 16, slama: 10, kvadre: 6 }, pen: ['krava', { slama: 2, voda: 1 }, { mlieko: 2 }], ride: 12 },
   krajcir: { n: 'Pletiareň', i: '🧶', r: 3, after: 'ovcin', d: 'Pletie smiešne svetre.', need: { dosky: 8, tehly: 8 }, make: [[{ vlna: 2 }, { svetre: 1 }]] },
   domcek: { n: 'Domček', i: '🏡', r: 3, after: 'tehelna', d: 'Útulný domček na bývanie.', need: { tehly: 8, dosky: 8, slama: 6 } },
-  ohnisko: { n: 'Ohnisko', i: '🔥', r: 2, d: 'Miesto na posedenie.', need: { drevo: 4, kamen: 4 } },
+  ohnisko: { n: 'Ohnisko', i: '🔥', r: 2, d: 'Miesto na posedenie. A na pečené rybky.', need: { drevo: 4, kamen: 4 }, make: [[{ ryba: 1, drevo: 1 }, { pecena: 1 }]] },
   stromcek: { n: 'Vianočný strom', i: '🎄', r: 2.5, d: 'Veľký, svietiaci a náš.', need: { drevo: 8, slama: 4, zlatak: 2 } },
   fontana: { n: 'Fontána', i: '⛲', r: 2.5, after: 'kamenar', d: 'Žblnk, žblnk.', need: { kvadre: 6, voda: 6 } },
   lampas: { n: 'Lampáš', i: '🏮', r: 1, after: 'pila', d: 'V noci krásne svieti.', need: { dosky: 2, uhlie: 1 } },
   lavicka: { n: 'Lavička', i: '🪑', r: 1.4, after: 'pila', d: 'Na oddych a klebety.', need: { dosky: 3 } },
+  molo: { n: 'Mólo', i: '🎣', r: 3, after: 'pila', d: 'Postavte ho na brehu mora. Dobre sa z neho lovia ryby a kotví pri ňom loď.', need: { dosky: 14, drevo: 8, kamen: 6 }, sea: 1 },
+  lod: { n: 'Loď Kačica', i: '⛵', r: 2.4, after: 'molo', d: 'Postaví sa pri móle. Zmestia sa do nej štyria a dopláva až na iný ostrov.', need: { dosky: 20, drevo: 10, vlna: 4, kvadre: 2 }, dock: 1 },
+  koktail: { n: 'Kokosový bar', i: '🍹', r: 3, after: 'lod', isle: 1, d: 'Mieša koktaily, po ktorých za tebou svieti dúha.', need: { drevo: 8, kokos: 4, slama: 6 }, make: [[{ kokos: 1, ananas: 1 }, { koktail: 1 }]] },
+  kapybary: { n: 'Kapybarie kúpele', i: '🦫', r: 4, after: 'lod', isle: 1, d: 'Kapybary sú v pohode. Vždy. Dá sa na nich aj jazdiť.', need: { dosky: 10, kamen: 8, voda: 4 }, pen: ['kapybara', { ananas: 1 }, { ovocie: 2 }], ride: 11 },
+  korytnacky: { n: 'Korytnačia pláž', i: '🐢', r: 4, after: 'lod', isle: 1, d: 'Nikam sa neponáhľajú. Nosia mušle a vo vode sú rýchle.', need: { dosky: 8, musla: 4, voda: 4 }, pen: ['korytnacka', { ryba: 1 }, { musla: 1 }], ride: 5 },
+  papagaje: { n: 'Papagájovo', i: '🦜', r: 4, after: 'lod', isle: 1, d: 'Všetko zopakujú. Pozor, čo hovoríš.', need: { drevo: 8, kokos: 3, slama: 4 }, pen: ['papagaj', { kokos: 1 }, { pierko: 1 }] },
+  majak: { n: 'Maják', i: '🗼', r: 3, after: 'lod', d: 'V noci svieti na celé more. Najkrajší je na ostrove.', need: { kvadre: 10, krystal: 4, tehly: 8 } },
   zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Veľké spoločné dielo s hostinou.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } }
 };
-export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'kozy', 'ovcin', 'pavy', 'krajcir', 'prasata', 'kravy', 'zamok'];
+export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'molo', 'kozy', 'ovcin', 'lod', 'pavy', 'krajcir', 'prasata', 'kravy', 'zamok'];
 export const SPECIAL = ['Zlatá', 'Dúhová', 'Hviezdna', 'Cukríková', 'Mätová'];

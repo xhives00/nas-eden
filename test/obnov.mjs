@@ -1,6 +1,6 @@
 // hráč obnoví stránku uprostred minihry (aj zakladateľ) a vráti sa do nej; v tvorbe postavičky ho hra nesmie rušiť
 import { start } from './lib.mjs'; const { P, run, shot, stop } = await start(['Ema', 'Nina', 'Zuzka']); const S = (p, f, x) => p.evaluate(f, x), [a, b, c] = P; await run(.5);
-const st = p => S(p, () => [__g.S.name, __g.S.mode, document.body.className, __g.S.x > 200 ? 'aréna' : 'záhrada', __g.S.match?.state, __g.S.match?.players[__g.S.match.host]?.name, document.querySelector('#inv').style.display, document.querySelector('#sheet').className].join(' | '));
+const st = p => S(p, () => [__g.S.name, __g.S.mode, document.body.className, __g.S.x > 900 ? 'aréna' : 'záhrada', __g.S.match?.state, __g.S.match?.players[__g.S.match.host]?.name, document.querySelector('#inv').style.display, document.querySelector('#sheet').className].join(' | '));
 for (const [g, who] of [['varenie', b], ['hviezdy', a], ['gulovacka', c]]) {
   await S(a, g => __g.invite(g), g); await run(.5); for (const p of [b, c]) { await p.click('#inv'); await p.click('[data-a=join]'); await run(.3); } await a.click('[data-a=start]'); await run(8);
   const id = await S(who, () => __g.net.uid), o = await S(who, () => Math.round(Date.now())); P.splice(P.indexOf(who), 1); await who.reload(); await S(who, () => 0); await who.waitForFunction(() => window.__g?.S.mode === 'create'); const now = await S(P[0], () => Date.now()); await S(who, n => __adv(n - Date.now()), now); P.push(who); await run(2); console.log(g, 'v tvorbe ', await st(who));

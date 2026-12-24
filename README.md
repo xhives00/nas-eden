@@ -5,3 +5,10 @@
 - `src/config.js`: verejné údaje Firebase projektu. S hodnotou `null` beží skúšobná verzia bez prihlásenia.
 - `database.rules.json`: pravidlá databázy. Správca je účet zapísaný v databáze pod `admin`, s čiarkami namiesto bodiek, napríklad `meno@gmail,com: true`. Ostatných hráčov pridáva správca priamo v hre cez Nastavenia. Zoznam nepatrí do repozitára.
 - Novú minihru pridáš v `src/mini.js`.
+- Rozloženie sveta je v `src/zem.js`. Keď sa zmení, zvýš `SVET` v `src/game.js`: stavby, ktoré by stáli vo vode, sa samy presunú na najbližšie voľné miesto.
+- Rybky sú v `src/rybky.js`, lovenie v `src/lov.js`, loď, móla a zvieratá na ostrove v `src/more.js`, hudba a zvuky v `src/zvuky.js`.
+- Skúšobný režim správcu (🛠️ alebo kláves P) je v `src/cheat.js`.
+
+## Skúšky
+
+`node build.mjs emu` a potom napríklad `Q='?q=1' node test/hraj.mjs 5` (roboti odohrajú celý postup), `test/kolo.mjs varenie,preteky` (celé kolá minihier), `test/n2.mjs` (plavba na ostrov), `test/prenos.mjs` (presun stavieb), `test/profil.mjs` (kde sa míňa čas procesora).

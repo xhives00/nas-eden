@@ -1,6 +1,6 @@
 import { build } from 'esbuild'; import fs from 'fs';
 fs.mkdirSync('docs', { recursive: true });
-const o = { entryPoints: ['src/game.js'], bundle: true, minify: true, format: 'esm', target: 'es2021', write: false, loader: { '.webp': 'dataurl' } };
+const o = { entryPoints: ['src/game.js'], bundle: true, minify: !process.env.NEMIN, format: 'esm', target: 'es2021', write: false, loader: { '.webp': 'dataurl' } };
 fs.cpSync('static', 'docs', { recursive: true });
 const html = fs.readFileSync('page.html', 'utf8');
 const main = (await build(o)).outputFiles[0].text; const h = (await import('crypto')).createHash('sha1').update(main).digest('hex').slice(0, 8);
