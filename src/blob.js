@@ -5,12 +5,19 @@ import { clamp, smooth, geo } from './util.js';
 export const E = (x, y, z, rx, ry = rx, rz = rx, o = {}) => ({ e: 1, x, y, z, rx, ry, rz, ...o });
 export const C = (x, y, z, r, x2, y2, z2, r2, o = {}) => ({ e: 0, x, y, z, r, dx: x2 - x, dy: y2 - y, dz: z2 - z, r2, ...o });
 export const P = (x, y, z, rx, ry, rz, o = {}) => ({ e: 1, x, y, z, rx, ry, rz, ed: .035, ...o });
+// B = kváder so zaoblenými hranami (polovičné rozmery), Y = zaoblený stĺp, hore môže byť užší
+export const B = (x, y, z, hx, hy, hz, o = {}) => ({ e: 2, x, y, z, hx, hy, hz, r: Math.min(.18, hx, hy, hz), ...o });
+export const Y = (x, y, z, R, h, o = {}) => ({ e: 3, x, y, z, rd: R, h, R2: R, r: Math.min(.14, h, R), ...o });
 const col = new T.Color(), eu = new T.Euler(), m3 = new T.Matrix4();
-const prep = p => { const q = { k: .08, f: 1, b: 0, ...p }; if (q.c) col.set(q.c); q.R = col.r; q.G = col.g; q.B = col.b; if (q.rot) q.m = m3.makeRotationFromEuler(eu.set(...q.rot)).transpose().elements.slice(); if (!q.e) { q.L = q.dx * q.dx + q.dy * q.dy + q.dz * q.dz || 1e-9; if (q.fl) q.fi = 1 / q.fl - 1; } return q; };
+const prep = p => { const q = { k: .08, f: 1, b: 0, ...p }; if (q.c) col.set(q.c); q.R = col.r; q.G = col.g; q.B = col.b; if (q.rot) q.m = m3.makeRotationFromEuler(eu.set(...q.rot)).transpose().elements.slice(); if (q.e === 3) { const k = (q.R2 - q.rd) / (2 * q.h); q.st = 1 / Math.sqrt(1 + k * k); } if (!q.e) { q.L = q.dx * q.dx + q.dy * q.dy + q.dz * q.dz || 1e-9; if (q.fl) q.fi = 1 / q.fl - 1; } return q; };
 function dist(p, X, Y, Z) {
   let x = X - p.x, y = Y - p.y, z = Z - p.z;
   if (p.e) {
     if (p.m) { const m = p.m, a = m[0] * x + m[4] * y + m[8] * z, b = m[1] * x + m[5] * y + m[9] * z; z = m[2] * x + m[6] * y + m[10] * z; x = a; y = b; }
+    if (p.e > 1) {
+      const r = p.r, qy = Math.abs(y) - (p.e === 3 ? p.h : p.hy) + r; if (p.e === 2) { const a = Math.abs(x) - p.hx + r, c = Math.abs(z) - p.hz + r, u = a > 0 ? a : 0, v = qy > 0 ? qy : 0, w = c > 0 ? c : 0; return Math.sqrt(u * u + v * v + w * w) + Math.min(0, Math.max(a, qy, c)) - r; }
+      const t = Math.min(1, Math.max(0, (y / p.h + 1) / 2)), a = Math.sqrt(x * x + z * z) - (p.rd + (p.R2 - p.rd) * t) + r, u = a > 0 ? a : 0, v = qy > 0 ? qy : 0; return (Math.sqrt(u * u + v * v) + Math.min(0, Math.max(a, qy)) - r) * p.st;
+    }
     const a = x / p.rx, b = y / p.ry, c = z / p.rz, k0 = Math.sqrt(a * a + b * b + c * c), u = a / p.rx, v = b / p.ry, w = c / p.rz, k1 = Math.sqrt(u * u + v * v + w * w);
     return k1 < 1e-6 ? -Math.min(p.rx, p.ry, p.rz) : k0 * (k0 - 1) / k1;
   }
@@ -20,7 +27,7 @@ function dist(p, X, Y, Z) {
 export function blob(list, { cell = .05, bones = 0, ao = 1 } = {}) {
   const all = list.map(prep), S = all.filter(p => p.ed === undefined), A = all.filter(p => p.ed !== undefined), n = S.length;
   let act = S; const field = (x, y, z) => { let d = 9; for (let i = 0; i < act.length; i++) { const p = act[i], q = dist(p, x, y, z), k = p.k; if (p.sub) { const g = .5 - .5 * (d + q) / k; if (g <= 0) continue; const h = g > 1 ? 1 : g; d = d + (-q - d) * h + k * h * (1 - h); } else { const g = .5 + .5 * (d - q) / k; if (g <= 0) continue; const h = g > 1 ? 1 : g; d = d + (q - d) * h - k * h * (1 - h); } } return d; };
-  const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const p of S) { if (p.sub) continue; const r = p.e ? Math.max(p.rx, p.ry, p.rz) : 0; const pts = p.e ? [[p.x, p.y, p.z, p.rot ? r : p.rx, p.rot ? r : p.ry, p.rot ? r : p.rz]] : [[p.x, p.y, p.z, p.r, p.r, p.r], [p.x + p.dx, p.y + p.dy, p.z + p.dz, p.r2, p.r2, p.r2]]; for (const q of pts) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i] - q[i + 3]); hi[i] = Math.max(hi[i], q[i] + q[i + 3]); } }
+  const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const p of S) { if (p.sub) continue; const X = p.e === 2 ? [p.hx, p.hy, p.hz] : p.e === 3 ? [Math.max(p.rd, p.R2), p.h, Math.max(p.rd, p.R2)] : [p.rx, p.ry, p.rz], r = p.e ? p.e > 1 ? Math.hypot(...X) : Math.max(...X) : 0; const pts = p.e ? [[p.x, p.y, p.z, p.rot ? r : X[0], p.rot ? r : X[1], p.rot ? r : X[2]]] : [[p.x, p.y, p.z, p.r, p.r, p.r], [p.x + p.dx, p.y + p.dy, p.z + p.dz, p.r2, p.r2, p.r2]]; for (const q of pts) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i] - q[i + 3]); hi[i] = Math.max(hi[i], q[i] + q[i + 3]); } }
   const B = 4, N = lo.map((v, i) => Math.ceil((hi[i] - v + cell * 4) / cell / B) * B), o = lo.map(v => v - cell * 2), W = N[0] + 1, H = N[1] + 1, F = new Float32Array(W * H * (N[2] + 1)).fill(NaN), I = new Int32Array(F.length).fill(-1), at = (i, j, k) => i + W * (j + H * k);
   const val = (i, j, k) => { const a = at(i, j, k); return F[a] === F[a] ? F[a] : F[a] = field(o[0] + i * cell, o[1] + j * cell, o[2] + k * cell); };
   const pos = [], cells = [], near = [], wide = [], full = (x, y, z) => { act = S; return field(x, y, z); }, lim = B * cell * .87 * 1.35 + .03;

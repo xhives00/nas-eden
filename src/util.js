@@ -15,14 +15,14 @@ const G = {
   q: new T.ConeGeometry(1, 1, 6),
   S: new T.SphereGeometry(1, 24, 18),
   s: new T.SphereGeometry(1, 16, 12), m: new T.SphereGeometry(1, 11, 8), l: new T.SphereGeometry(1, 8, 6), c: new T.CylinderGeometry(1, 1, 1, 14), k: new T.ConeGeometry(1, 1, 14),
-  t: new T.TorusGeometry(1, .28, 8, 18), b: roundBox(), h: new T.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), r: new T.TorusGeometry(1, .1, 6, 24),
+  t: new T.TorusGeometry(1, .28, 8, 18), b: roundBox(), e: roundBox(2), h: new T.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), r: new T.TorusGeometry(1, .1, 6, 24),
   d: new T.CylinderGeometry(.72, 1, 1, 14), o: new T.OctahedronGeometry(1)
 };
-function roundBox() { // kocka so zaoblenými hranami
-  const g = new T.BoxGeometry(1, 1, 1, 4, 4, 4), p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3(), q = new T.Vector3(), R = .12;
+function roundBox(n = 4) { // kocka so zaoblenými hranami
+  const g = new T.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, N = g.attributes.normal, v = new T.Vector3(), q = new T.Vector3(), R = .12;
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i); q.set(clamp(v.x, -.5 + R, .5 - R), clamp(v.y, -.5 + R, .5 - R), clamp(v.z, -.5 + R, .5 - R));
-    v.sub(q); if (v.lengthSq() > 1e-9) v.normalize(); n.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(R).add(q); p.setXYZ(i, v.x, v.y, v.z);
+    v.sub(q); if (v.lengthSq() > 1e-9) v.normalize(); N.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(R).add(q); p.setXYZ(i, v.x, v.y, v.z);
   }
   return g;
 }

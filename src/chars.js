@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mesh, geo, mat, label, free, hi, clamp as clamp_ } from './util.js';
-import { petModel, VEH, PROP } from './models.js';
+import { petModel, veh, prop } from './models.js';
 import { wing, buddyMesh, hatMesh, HATN } from './critters.js';
 import { ANIMALS, WEARS, body, rig, skin, furMat, furGeo, mix } from './body.js';
 export { ANIMALS, WEARS };
@@ -104,7 +104,7 @@ export class Char {
     this.es = this.ev = 0; this.py = 0;
   }
   // k: 'pet:ovca:0' = jazda, 'veh:2' = vozidlo, 'prop:1' = prevlek
-  ride(k, own) { k ||= ''; if (k === this.rk) return; this.rk = k; if (this.rm) { this.g.remove(this.rm); free(this.rm); this.rm = null; } const [t, a, v] = k.split(':'); this.lift = 0; if (t === 'pet') { this.rm = petModel(a, +v, 0); this.rm.scale.multiplyScalar(1.55); this.lift = { ovecka: 1.05, prasa: 1.15, krava: 1.55, ponik: 1.45 }[a] || 1; } if (t === 'veh') { this.rm = mesh(VEH[a % VEH.length]); this.rm.scale.setScalar(1.15); this.lift = .45; } if (t === 'prop') this.rm = mesh(PROP[a % PROP.length]); this.prop = t === 'prop'; if (this.rm) this.g.add(this.rm); if (this.nm) this.nm.visible = own || !this.prop; if (this.bud) this.bud.visible = !this.prop; if (this.string) this.string.visible = !this.prop; }
+  ride(k, own) { k ||= ''; if (k === this.rk) return; this.rk = k; if (this.rm) { this.g.remove(this.rm); free(this.rm); this.rm = null; } const [t, a, v] = k.split(':'); this.lift = 0; if (t === 'pet') { this.rm = petModel(a, +v, 0); this.rm.scale.multiplyScalar(1.55); this.lift = { ovecka: 1.05, prasa: 1.15, krava: 1.55, ponik: 1.45 }[a] || 1; } if (t === 'veh') { this.rm = veh(+a); this.rm.scale.setScalar(1.15); this.lift = .45; } if (t === 'prop') this.rm = prop(+a); this.prop = t === 'prop'; if (this.rm) this.g.add(this.rm); if (this.nm) this.nm.visible = own || !this.prop; if (this.bud) this.bud.visible = !this.prop; if (this.string) this.string.visible = !this.prop; }
   bubble(txt) { if (EMOTES.includes(txt)) this.emo = { k: txt, t: 3 }; if (this.bb) { this.g.remove(this.bb); free(this.bb); } this.bb = label(txt, { size: 60, h: txt.length < 4 ? 1.1 : .8 }); this.bb.position.y = 3.9; this.g.add(this.bb); this.bt = Math.max(3, txt.length * .12); }
   // s: rýchlosť, st: '' | 'ham' | 'swim' | 'jump' | 'frz' | 'pick'
   update(dt, s = 0, st = '') {
