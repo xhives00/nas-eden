@@ -1,9 +1,10 @@
+// kľúče vino, pivo, chmel a koktail ostali zo starších verzií, aby rozohrané záhrady neprišli o zásoby a stavby; dnes je to mušt, kytica, kvety a smoothie
 export const ITEMS = {
   drevo: ['Drevo', '🪵'], kamen: ['Kameň', '🪨'], zlatak: ['Zlatý kameň', '✨'], hlina: ['Hlina', '🟤'], slama: ['Slama', '🌾'], voda: ['Voda', '💧'], uhlie: ['Uhlie', '⚫'],
   dosky: ['Dosky', '📐'], tehly: ['Tehly', '🧱'], kvadre: ['Kamenné kvádre', '⬜'], zlkvadre: ['Zlaté kvádre', '🟨'],
-  zito: ['Žito', '🌱'], hrozno: ['Hrozno', '🍇'], muka: ['Múka', '🥣'], chlieb: ['Chlieb', '🍞'], vino: ['Víno', '🍷'], vajce: ['Vajíčka', '🥚'], kolac: ['Koláč', '🥧'], vlna: ['Vlna', '🧶'], pierko: ['Pávie pierko', '🪶'], svetre: ['Smiešny sveter', '🧥'], ovocie: ['Ovocie', '🍓'], mlieko: ['Mlieko', '🥛'],
-  ryba: ['Rybka', '🐟'], pecena: ['Pečená rybka', '🍢'], kokos: ['Kokos', '🥥'], ananas: ['Ananás', '🍍'], musla: ['Mušľa', '🐚'], krystal: ['Krištáľ', '💎'], koktail: ['Kokosový koktail', '🍹'], chmel: ['Chmeľ', '🌿'], pivo: ['Pivo', '🍺'],
-  lad: ['Kus ľadu', '🧊'], cukrik: ['Cukríky', '🍬'], hrib: ['Svietiaci hríbik', '🍄'], banan: ['Banány', '🍌'], zmrzlina: ['Zmrzlina', '🍦'], torta: ['Obria torta', '🎂'], elixir: ['Trpasličí elixír', '🧪']
+  zito: ['Žito', '🌱'], hrozno: ['Hrozno', '🍇'], muka: ['Múka', '🥣'], chlieb: ['Chlieb', '🍞'], vino: ['Hroznový mušt', '🧃'], vajce: ['Vajíčka', '🥚'], kolac: ['Koláč', '🥧'], vlna: ['Vlna', '🧶'], pierko: ['Pávie pierko', '🪶'], svetre: ['Smiešny sveter', '🧥'], ovocie: ['Ovocie', '🍓'], mlieko: ['Mlieko', '🥛'],
+  ryba: ['Rybka', '🐟'], pecena: ['Pečená rybka', '🍢'], kokos: ['Kokos', '🥥'], ananas: ['Ananás', '🍍'], musla: ['Mušľa', '🐚'], krystal: ['Krištáľ', '💎'], koktail: ['Kokosové smoothie', '🥤'], chmel: ['Kvety', '🌷'], pivo: ['Kytica', '💐'],
+  lad: ['Kus ľadu', '🧊'], cukrik: ['Cukríky', '🍬'], hrib: ['Svietiaci hríbik', '🍄'], banan: ['Banány', '🍌'], zmrzlina: ['Zmrzlina', '🍦'], torta: ['Obria torta', '🎂'], elixir: ['Trpasličia limonáda', '🍋']
 };
 // need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
 export const BUILDS = {
@@ -14,9 +15,9 @@ export const BUILDS = {
   vinohrad: { n: 'Vinohrad', i: '🍇', r: 4, after: 'zitne', d: 'Polejte ho a dozrie hrozno.', need: { dosky: 8, hlina: 6, voda: 4 }, field: ['hrozno', 6, 60] },
   mlyn: { n: 'Veterný mlyn', i: '🌬️', r: 3, after: 'zitne', d: 'Zo žita melie múku.', need: { dosky: 10, kvadre: 6, tehly: 4 }, make: [[{ zito: 2 }, { muka: 1 }]] },
   pekaren: { n: 'Pekáreň', i: '🥖', r: 3, after: 'mlyn', d: 'Pečie chlieb a koláče.', need: { tehly: 12, dosky: 6, kvadre: 4 }, make: [[{ muka: 1, voda: 1, uhlie: 1 }, { chlieb: 2 }], [{ muka: 1, vajce: 2, uhlie: 1 }, { kolac: 1 }]] },
-  vinaren: { n: 'Vináreň', i: '🍷', r: 3, after: 'vinohrad', d: 'Z hrozna robí víno.', need: { kvadre: 8, dosky: 10, tehly: 6 }, make: [[{ hrozno: 3 }, { vino: 1 }]] },
-  chmelnica: { n: 'Pole s chmeľom', i: '🌿', r: 4, after: 'zitne', d: 'Polejte ho a po drôtoch vylezie chmeľ.', need: { drevo: 10, dosky: 4, voda: 4 }, field: ['chmel', 6, 55] },
-  pivovar: { n: 'Pivovar', i: '🍺', r: 3, after: 'chmelnica', d: 'Zo žita a chmeľu varí pivo. Kto si dá, štiká.', need: { tehly: 8, dosky: 8, kvadre: 4 }, make: [[{ chmel: 2, zito: 2, voda: 1 }, { pivo: 2 }]] },
+  vinaren: { n: 'Muštáreň', i: '🧃', r: 3, after: 'vinohrad', d: 'Z hrozna lisuje sladký mušt. Dodá silu za dvoch.', need: { kvadre: 8, dosky: 10, tehly: 6 }, make: [[{ hrozno: 3 }, { vino: 1 }]] },
+  chmelnica: { n: 'Kvetinové pole', i: '🌷', r: 4, after: 'zitne', d: 'Polejte ho a rozkvitne na všetky farby.', need: { dosky: 4, hlina: 6, voda: 4 }, field: ['chmel', 6, 55] },
+  pivovar: { n: 'Kvetinárstvo', i: '💐', r: 3, after: 'chmelnica', d: 'Viaže voňavé kytice. Kto si privonia, tomu rastú pod nohami kvietky.', need: { tehly: 8, dosky: 8, kvadre: 4 }, make: [[{ chmel: 3, slama: 1, voda: 1 }, { pivo: 2 }]] },
   kurin: { n: 'Kurín', i: '🐔', r: 4, after: 'zitne', d: 'Kŕmte sliepky a možno príde vzácna.', need: { dosky: 8, slama: 6 }, pen: ['sliepka', { zito: 1 }, { vajce: 1 }] },
   ovcin: { n: 'Ovčinec', i: '🐑', r: 4, after: 'kurin', d: 'Šťastné ovečky dávajú vlnu.', need: { dosky: 10, slama: 6, kvadre: 2 }, pen: ['ovecka', { slama: 1, voda: 1 }, { vlna: 1 }] },
   pavy: { n: 'Pávia záhrada', i: '🦚', r: 4, after: 'kurin', d: 'Ak sa pávy majú dobre, príde farebný.', need: { zlkvadre: 2, dosky: 8, voda: 4 }, pen: ['pav', { zito: 1, voda: 1 }, { pierko: 1 }] },
@@ -33,7 +34,7 @@ export const BUILDS = {
   lavicka: { n: 'Lavička', i: '🪑', r: 1.4, after: 'pila', d: 'Na oddych a klebety.', need: { dosky: 3 } },
   molo: { n: 'Mólo', i: '🎣', r: 3, after: 'pila', d: 'Postavte ho na brehu mora. Dobre sa z neho lovia ryby a kotví pri ňom loď.', need: { dosky: 14, drevo: 8, kamen: 6 }, sea: 1 },
   lod: { n: 'Loď Kačica', i: '⛵', r: 2.4, after: 'molo', d: 'Postaví sa pri móle. Zmestia sa do nej štyria a dopláva až na iný ostrov.', need: { dosky: 20, drevo: 10, vlna: 4, kvadre: 2 }, dock: 1 },
-  koktail: { n: 'Kokosový bar', i: '🍹', r: 3, after: 'lod', isle: 'ostrov', d: 'Mieša koktaily, po ktorých za tebou svieti dúha.', need: { drevo: 8, kokos: 4, slama: 6 }, make: [[{ kokos: 1, ananas: 1 }, { koktail: 1 }]] },
+  koktail: { n: 'Kokosový stánok', i: '🥤', r: 3, after: 'lod', isle: 'ostrov', d: 'Mieša ovocné smoothie, po ktorom za tebou svieti dúha.', need: { drevo: 8, kokos: 4, slama: 6 }, make: [[{ kokos: 1, ananas: 1 }, { koktail: 1 }]] },
   kapybary: { n: 'Kapybarie kúpele', i: '🦫', r: 4, after: 'lod', isle: 'ostrov', d: 'Kapybary sú v pohode. Vždy.', need: { dosky: 10, kamen: 8, voda: 4 }, pen: ['kapybara', { ananas: 1 }, { ovocie: 2 }] },
   korytnacky: { n: 'Korytnačia pláž', i: '🐢', r: 4, after: 'lod', isle: 'ostrov', d: 'Nikam sa neponáhľajú. Nosia mušle a vo vode sú rýchle.', need: { dosky: 8, musla: 4, voda: 4 }, pen: ['korytnacka', { ryba: 1 }, { musla: 1 }] },
   papagaje: { n: 'Papagájovo', i: '🦜', r: 4, after: 'lod', isle: 'ostrov', d: 'Všetko zopakujú. Pozor, čo hovoríš.', need: { drevo: 8, kokos: 3, slama: 4 }, pen: ['papagaj', { kokos: 1 }, { pierko: 1 }] },
@@ -43,9 +44,9 @@ export const BUILDS = {
   medvede: { n: 'Medvedíkovo', i: '🧸', r: 4, after: 'lod', isle: 'cuk', d: 'Gumené medvedíky. Pružia a sladko voňajú.', need: { cukrik: 6, dosky: 8, ovocie: 4 }, pen: ['medvedik', { ovocie: 1 }, { cukrik: 2 }] },
   cukraren: { n: 'Cukráreň', i: '🎂', r: 3, after: 'lod', isle: 'cuk', d: 'Kto zje obriu tortu, na minútu z neho bude obor.', need: { cukrik: 10, tehly: 6, dosky: 6 }, make: [[{ cukrik: 2, muka: 1, vajce: 1 }, { torta: 1 }]] },
   draky: { n: 'Dračie hniezdo', i: '🐉', r: 4, after: 'lod', isle: 'hrib', d: 'Kto sa s dráčikmi spriatelí, bude lietať.', need: { hrib: 6, krystal: 4, kamen: 8 }, pen: ['drak', { uhlie: 1 }, { krystal: 1 }] },
-  kotol: { n: 'Čarovný kotol', i: '🧪', r: 3, after: 'lod', isle: 'hrib', d: 'Elixír ťa na minútu zmenší na trpaslíka. A skáčeš ako blcha.', need: { hrib: 8, kvadre: 4, uhlie: 4 }, make: [[{ hrib: 2, voda: 1 }, { elixir: 1 }]] },
+  kotol: { n: 'Čarovný kotol', i: '🍋', r: 3, after: 'lod', isle: 'hrib', d: 'Varí limonádu, po ktorej si na minútu malý ako trpaslík a skáčeš ako blcha.', need: { hrib: 8, kvadre: 4, uhlie: 4 }, make: [[{ hrib: 1, ovocie: 1, voda: 1 }, { elixir: 1 }]] },
   opice: { n: 'Opičia posádka', i: '🐒', r: 4, after: 'lod', isle: 'pir', d: 'Kapitánovi zjedli všetky banány. Teraz hľadajú prácu.', need: { banan: 6, drevo: 10, dosky: 6 }, pen: ['opica', { banan: 1 }, { kokos: 2 }] },
-  delo: { n: 'Pirátske delo', i: '💣', r: 2.4, after: 'lod', d: 'Vystrelí ťa na ktorýkoľvek objavený ostrov alebo domov. Je to bezpečné. Asi. Opice si za obsluhu pýtajú banány.', need: { kvadre: 6, uhlie: 8, dosky: 6, banan: 2 } },
+  delo: { n: 'Konfetové delo', i: '🎊', r: 2.4, after: 'lod', d: 'Fúkne ťa s kopou konfiet na ktorýkoľvek objavený ostrov alebo domov. Pristaneš ako do perín. Opice si za obsluhu pýtajú banány.', need: { kvadre: 6, dosky: 8, vlna: 2, banan: 2 } },
   zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Veľké spoločné dielo s hostinou.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } }
 };
 // ako sú stavby roztriedené v okne „Čo postavíme?“; stavby z ostrovov sa pridajú samy podľa toho, na ktorý patria

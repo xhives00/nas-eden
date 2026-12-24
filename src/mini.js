@@ -11,14 +11,14 @@ const X = ARENA, W = 15, D = 11; // polovica šírky a hĺbky arény
 const RING = new T.RingGeometry(.72, 1.02, 28).rotateX(-Math.PI / 2), RINGM = new T.MeshBasicMaterial({ color: '#ffc400', transparent: true, opacity: .85, depthWrite: false }); RING.userData.keep = true;
 export const GAMES = {
   varenie: { n: 'Kuchynský cirkus', i: '🍕', team: true, secs: 200, d: 'Nos suroviny do svojej pece v správnom poradí a hotové jedlo dones zákazníkovi. Vyhráva tím, ktorý nakŕmi viac hladošov.' },
-  gulovacka: { n: 'Guľa do ucha', i: '⛄', team: true, secs: 180, d: 'Hádž snehové gule na druhý tím. Trafený sa na chvíľu zmení na snehuliaka.' },
+  gulovacka: { n: 'Guľa do čiapky', i: '⛄', team: true, secs: 180, d: 'Hádž snehové gule na druhý tím. Trafený sa na chvíľu zmení na snehuliaka.' },
   darceky: { n: 'Santov splašený sane-expres', i: '🎁', team: true, secs: 200, d: 'Zo saní padajú darčeky. Dones do každého domčeka presne to, čo si želá v bublinke.' },
   snehuliak: { n: 'Snehuliak na pretek', i: '☃️', team: true, secs: 200, d: 'Nos na svoje miesto časti v správnom poradí: tri gule, mrkvu, klobúk a šál. Za hotového sú 3 body navyše.' },
   sliepky: { n: 'Kto pustil sliepky?!', i: '🐔', team: true, secs: 180, d: 'Sliepky pred tebou utekajú. Zažeň ich do ohrádky svojho tímu. Zlatá je za tri body.' },
   preteky: { n: 'Vaňa Grand Prix', i: '🛁', team: false, secs: 220, d: '20 kôl okolo jazierka na smiešnych vozidlách. Raketa zrýchli, banán potkne.' },
   schovka: { n: 'Kde je ker?', i: '🙈', team: false, secs: 200, d: 'Keď stojíš, zmeníš sa na ker, sud či darček. Hľadač musí uhádnuť, čo dýcha. Nájdení mu pomáhajú. Keď sú nájdení všetci, hľadá niekto ďalší.' },
   hviezdy: { n: 'Hopsa hviezdička', i: '🌟', team: false, secs: 180, d: 'Z neba padajú hviezdy. Nazbieraj ich najviac. Dúhová je za tri a bodliak jednu zoberie.' },
-  zemiak: { n: 'Horúci zemiak', i: '🥔', team: false, secs: 200, d: 'Komu horí zemiak na hlave, musí sa niekoho dotknúť. Keď spraví prsk, držiteľ stráca bod.' }
+  zemiak: { n: 'Horúci zemiak', i: '🥔', team: false, secs: 200, d: 'Kto má na hlave horúci zemiak, musí sa rýchlo niekoho dotknúť. Keď spraví puk, držiteľ stráca bod.' }
 };
 export const TEAM = [['Jahôdky', '#ff6b7f'], ['Čučoriedky', '#5b8def']];
 const FOOD = ['🍅', '🧀', '🥬', '🍞', '🥚', '🍓'], DISH = [['🍕', '🍞', '🍅', '🧀'], ['🍔', '🍞', '🧀', '🥬'], ['🥗', '🥬', '🍅', '🥚'], ['🍰', '🥚', '🍞', '🍓'], ['🥪', '🍞', '🥚', '🥬'], ['🍝', '🥚', '🍅', '🧀']];
@@ -78,7 +78,7 @@ export class Mini {
     if (m.game === 'preteky') for (const b of Object.values(s.rok || {})) this.obj('r' + b.i, emo('🚀', 1.3)).position.set(b.x, .9 + Math.sin(t * 4) * .15, b.z);
     for (const b of Object.values(s.ban || {})) this.obj('j' + b.i, emo('🍌', 1.2)).position.set(b.x, .5, b.z);
     if (m.game === 'hviezdy') for (const f of Object.values(s.stars || {})) { const o = spin(this.obj('s' + f.i, emo({ 1: '⭐', 3: '🌈', '-1': '🌵' }[f.v], 1.6))), a = clamp((f.t - now) / 1200, 0, 1); o.position.set(f.x, .9 + a * 13 + Math.sin(t * 4 + f.x) * .1, f.z); }
-    if (m.game === 'zemiak' && s.pot) { const c = ch(s.pot); if (c) { const u = clamp((s.boom - now) / 1000, 0, 9), o = this.obj('p', emo('🥔🔥', 1.3)); const k = 1 + Math.sin(t * (u < 4 ? 28 : 10)) * .12; o.scale.setScalar(1.4 * k); o.position.set(c.g.position.x, 3.6, c.g.position.z); } }
+    if (m.game === 'zemiak' && s.pot) { const c = ch(s.pot); if (c) { const u = clamp((s.boom - now) / 1000, 0, 9), o = this.obj('p', emo('🥔💨', 1.3)); const k = 1 + Math.sin(t * (u < 4 ? 28 : 10)) * .12; o.scale.setScalar(1.4 * k); o.position.set(c.g.position.x, 3.6, c.g.position.z); } }
     if (m.game === 'gulovacka') for (const b of Object.values(s.balls || {})) { const u = (now - b.t) / 1000; if (u < 0 || u > 1) continue; const o = this.obj('g' + b.i, () => mesh([['s', '#fff', 0, 0, 0, .28]])); o.position.set(b.x + Math.sin(b.r) * 15 * u, 1.2 + Math.sin(u * Math.PI) * .9 - u * .7, b.z + Math.cos(b.r) * 15 * u); }
     for (const [k, o] of this.objs) if (!o.keep) { free(o); this.scene.remove(o); this.objs.delete(k); }
     if (s.fx && s.fx !== this.fx) { this.fx = s.fx; const e = s.fx.split(':')[1]; (sfx[e] || sfx.pop)(); }
