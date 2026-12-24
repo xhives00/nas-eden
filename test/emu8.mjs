@@ -1,0 +1,14 @@
+// želania a hostina proti databáze a pravidlám; pôvodne výpadok wifi zakladateľa naostro proti databáze: prevzatie, návrat, žiadne prepísanie starým stavom
+import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
+const N = 3, wait = ms => new Promise(r => setTimeout(r, ms)), srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync('test/emu.html')); }).listen(0), U = `http://localhost:${srv.address().port}/?q=1&u=`;
+await fetch('http://127.0.0.1:9000/allow.json?ns=demo-eden-default-rtdb', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(Object.fromEntries(Array.from({ length: N }, (_, i) => [`h${i}@test,sk`, true]))) });
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-background-timer-throttling'] });
+const P = await Promise.all(Array.from({ length: N }, async (_, i) => { const cx = await b.newContext({ viewport: { width: 700, height: 340 } }); await cx.addInitScript(() => { window.requestAnimationFrame = () => 0; }); const p = await cx.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => console.log('ERR', i, e.stack.slice(0, 300))); await p.goto(U + `h${i}@test.sk`); await p.click('#gl'); await p.waitForFunction(() => window.__g?.S.mode === 'create', null, { polling: 200 }); await p.fill('#nm', 'H' + i); await p.click('#go'); await p.evaluate(() => { let l = performance.now(); setInterval(() => { if (window.__stop) return; const n = performance.now(); __g.tick(Math.min(.1, (n - l) / 1000), n); l = n; }, 50); }); return p; }));
+const S = (p, f, x) => p.evaluate(f, x), st = p => S(p, () => { const m = __g.S.match; return m ? [m.state, m.players[m.host]?.name, JSON.stringify(m.sim?.score), 'n' + m.sim?.n, Object.keys(m.sim || {}).join()].join(' ') : 'žiadna'; });
+await wait(1500);
+
+await S(P[0], () => { for (const k of ['drevo', 'kamen', 'hlina', 'slama', 'voda', 'ovocie', 'dosky']) __g.net.set('game/store/' + k, 60); }); await wait(300);
+await Promise.all(P.map(p => S(p, () => { __g.S.x = -6; __g.S.z = -2.6; }))); await wait(400); await Promise.all(P.map(p => S(p, () => { const q = document.querySelector('#act'); q.setPointerCapture = () => { }; q.onpointerdown(new PointerEvent('pointerdown', { pointerId: 1 })); q.onpointerup(); }))); await wait(900);
+console.log('rovnaké želanie', await Promise.all(P.map(p => S(p, () => JSON.stringify(__g.S.wish))))); await P[0].click('[data-a=give]'); await wait(700); await Promise.all(P.slice(0, 2).map(p => p.click('[data-a=ok]').catch(() => console.log('už splnené')))); await wait(1200);
+console.log('poklady', await Promise.all(P.map(p => S(p, () => Object.keys(__g.S.players[__g.net.uid].inv || {}).join())))); console.log('ďalšie', await S(P[2], () => JSON.stringify([__g.S.wish, __g.S.store])));
+await b.close(); srv.close();
