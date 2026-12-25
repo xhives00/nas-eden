@@ -7,5 +7,12 @@ const DOMA = {
   appId: '1:27691622835:web:cc4afb3ee5ea4a32c82bc6',
 };
 // verejná hra má vlastný projekt, aby sa rodinnej záhrady nedotkla
-const VEREJNE = null;
+const VEREJNE = {
+  apiKey: 'AIzaSyC-l1gCJBJ0Mp54r4bm7awt8Ts5u1DHeWs',
+  authDomain: 'bupici-hra.firebaseapp.com',
+  databaseURL: 'https://bupici-hra-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'bupici-hra',
+  appId: '1:824595980070:web:2c1811e3c660ff0a606be7',
+  google: false, // prenos postavičky cez Google: najprv ho treba zapnúť v konzole Firebase, potom tu dať true
+};
 export const CONFIG = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__ ? VEREJNE : DOMA;
