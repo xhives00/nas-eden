@@ -13,7 +13,7 @@ const MODY = {
   lov: () => r('_', 'ťukaj a drž, podľa rybky') + r('X', 'koniec lovenia'),
   stavba: () => r('w', 'choď tam, kde má stáť') + r('R', 'otočiť') + r('Enter', 'postaviť') + r('Esc', 'zrušiť'),
   hra: () => r('w', 'pohyb') + r('_', 'skok') + r('E', 'akcia, dá sa aj podržať'),
-  hradby: () => r('w', 'pohyb') + r('_', 'strieľaš mrkvou') + r('E', 'akcia'),
+  hradby: () => r('w', 'pohyb') + r('E', 'čaruješ') + r('_', 'dúhové kúzlo'),
   rozhodca: () => r('w', 'pohyb') + r('_', 'spustíš dážď') + r('E', 'žartíky')
 };
 export const ZOZNAM = () => MODY.chodza() + r('B', 'stavby') + r('I', 'batoh') + r('H', 'spoločné hry') + r('T', 'povedať niečo') + r('M', 'mapa') + r('N', 'nastavenia') + r('R', 'zavolať posledné zvieratko') + r('F', 'loviť ryby') + r('Esc', 'zavrieť okno');
