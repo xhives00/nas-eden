@@ -3,7 +3,7 @@ process.env.HRA = 'verejna'; process.env.Q ||= '?q=3'; const { start } = await i
 await run(.5);
 // ---- meno postavičky ----
 await S(() => __g.X.creator()); ok('meno sa dá písať', await S(() => !document.querySelector('#nm').readOnly && document.querySelector('#nm').maxLength >= 18));
-const skus = async t => { await a.fill('#nm', t); await a.click('#go'); return S(() => [__g.S.mode, __g.S.name]); };
+const skus = async t => { await a.fill('#nm', t); await a.click('#go'); await S(() => document.querySelector('#sheet.open [data-a=ano]')?.click()); return S(() => [__g.S.mode, __g.S.name]); };
 ok('nadávka neprejde', (await skus('K0k0t'))[0] === 'create'); ok('nadávka s medzerami neprejde', (await skus('k u r v a'))[0] === 'create'); ok('správca neprejde', (await skus('Admin'))[0] === 'create'); ok('cudzie písmo neprejde', (await skus('Привет'))[0] === 'create'); ok('prázdne neprejde', (await skus('  '))[0] === 'create');
 { const [m, n] = await skus('Žofka <7>!'); ok('vlastné meno prejde', m === 'play' && n === 'Žofka 7', m + n); } await run(1);
 ok('druhý hráč ho vidí', await b.evaluate(() => [...__g.others.values()].some(o => o.nn === 'Žofka 7')));

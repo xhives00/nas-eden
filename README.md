@@ -18,7 +18,11 @@
 
 `straz/straz.mjs` beží každú hodinu cez GitHub Actions. Skontroluje, či stránka beží a či je v nej presne nasadený súbor, sčíta hráčov a stavby a upozorní na nezvyčajné skoky. Ukladá len súčty, do vetvy `statistika` (`stav.json`, `hodiny.json`, `dni.json`). Hru vypne hodnota `cfg/on = false` v databáze (voliteľne `cfg/msg` s oznamom), jedného hráča záznam `ban/<uid>`.
 
-Úvod verejnej hry (`vyber` v `src/verejne.js`) ponúka posledný server, zadanie kódu a založenie servera, kým ich hráč nemá plný počet. Tri spoločné servery sa ukazujú len tomu, kto na nich už hral. `kody: false` v `src/config.js` vráti starý výber.
+Úvod verejnej hry (`vyber` v `src/verejne.js`) dá nováčikovi na výber dve veci: založiť server, alebo zadať kód. Kto už niekde hral, vidí kartičku každého svojho servera s postavou, ktorá tam na neho čaká, a s pozvánkou pre kamarátov (`pozvanka` v `src/kody.js`, odkaz `?k=KÓD`).
+
+Na každom serveri má hráč jednu postavu natrvalo. Je v `u/<uid>/p/post/s<server>` (meno, zvieratko, farba, oblečenie a `t`, čo je vznik servera, aby starý kód neoživil cudziu postavu) a hra ju prekryje cez spoločný záznam `u/<uid>/p`, takže zvyšok kódu o nej nevie. Suroviny, poklady a úlohy sú pre všetky servery spoločné. Zmenu postavičky v hre má len domáca verzia. Skúša to `test/uvod-verejna.mjs`.
+
+Tri spoločné servery sa ukazujú len tomu, kto na nich už hral. `kody: false` v `src/config.js` vráti starý výber.
 
 Vlastné servery (`src/kody.js`): štvormiestny kód bez samohlások a zameniteľných znakov, najviac dva na hráča a 1000 spolu, oboje stráži databáza. Kód sa nedá vypísať, dá sa len opýtať na konkrétny. Názov je v `kod/<kód>/n`: číslo zo zoznamu `MENA`, alebo vlastný ako `číslo obrázka:text`; majiteľ ho zmení cez 🔑. Keď sa na serveri 90 dní nehrá, výber servera začne upozorňovať a po 100 dňoch ho hodinové stráženie zmaže (`straz/uprac.mjs`). Viac serverov povolí jednému hráčovi záznam `lim/<číslo hráča> = "5"` (text, najviac "9"). Skúšky: `node test/kody.mjs` nasucho, v emulátore `node test/kody-pravidla.mjs` (podvody) a `node test/emu-kody.mjs` (päť hráčov a koľko dát hranie prenesie).
 
