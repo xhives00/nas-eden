@@ -33,7 +33,7 @@ export function weigh(g, kind) {
   for (let i = 0; i < n; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = []; let rest = 1; const put = (b, w) => { w = Math.min(rest, w); if (w > .004) { q.push([b, w]); rest -= w; } };
     L.forEach((l, k) => { const d = l.b.map((v, j) => v - l.a[j]), D = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], t = ((x - l.a[0]) * d[0] + (y - l.a[1]) * d[1] + (z - l.a[2]) * d[2]) / D, u = clamp(t, 0, 1), far = two ? x * l.a[0] > 0 && y < R.L[2] - .02 ? 0 : 9 : Math.hypot(x - l.a[0] - d[0] * u, y - l.a[1] - d[1] * u, z - l.a[2] - d[2] * u), w = (1 - smooth(l.r * 1.45, l.r * 2.3, far)) * smooth(.02, .4, t); if (w <= 0) return; const low = smooth(.42, .62, t); put(6 + k * 2, w * low); put(5 + k * 2, w * (1 - low)); });
-    if (R.fan) put(2, 1 - smooth(-.27, -.22, z)); put(1, smooth(-.07, .09, (y - H[0]) * H[2] + (z - H[1]) * H[3]) * (kind === 'korytnacka' || H[2] > .9 ? 1 : smooth(H[0] - .34, H[0] - .16, y)));
+    if (R.fan) put(2, z < -.1 && Math.hypot(x, y - .58) > .72 ? 1 : 1 - smooth(-.27, -.22, z)); /* očká na perách patria celé k chvostu, inak sa pri sklopení natiahnu do ostňov */ put(1, smooth(-.07, .09, (y - H[0]) * H[2] + (z - H[1]) * H[3]) * (kind === 'korytnacka' || H[2] > .9 ? 1 : smooth(H[0] - .34, H[0] - .16, y)));
     if (Q && !R.fan && (kind === 'papagaj' ? y < .36 && z < .02 : z < Q[2] + .05) && (!Q[3] || Math.abs(x) < Q[3])) put(2, kind === 'papagaj' ? 1 - smooth(.2, .36, y) : 1 - smooth(Q[2] - .08, Q[2] + .04, z));
     if (rest > .004) q.push([0, rest]); q.sort((a, b) => b[1] - a[1]); const s = q.slice(0, 4).reduce((a, b) => a + b[1], 0); q.slice(0, 4).forEach(([b, w], m) => { si[i * 4 + m] = b; sw[i * 4 + m] = w / s; });
   }

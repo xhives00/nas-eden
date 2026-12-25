@@ -1,0 +1,9 @@
+// škriatkovia pokazili mólo: opraviť sa dá z ktoréhokoľvek miesta na ňom aj pri ňom, na mobile dotykom; node test/oprava.mjs
+import { start } from './lib.mjs'; const { P, run, shot, stop } = await start(['Ema']), [a] = P; let zle = 0; const ok = (n, v, x = '') => { console.log(v ? 'ok ' : 'ZLE', n, x); if (!v) zle++; };
+await a.evaluate(() => __g.net.update('game/builds', { m: { t: 'molo', x: -20.28, z: 145.58, r: -.138, p: 100, bad: 2 }, l: { t: 'lod', x: -23.8, z: 150.5, r: -.138, p: 100 } })); await run(1);
+const tl = () => a.evaluate(() => document.querySelector('#act')?.innerText.trim()), poz = async (u, v) => { await a.evaluate(([u, v]) => { const s = __g.S, S = Math.sin(-.138), C = Math.cos(-.138); s.x = -20.28 + S * u + C * v; s.z = 145.58 + C * u - S * v; s.y = 2; s.vy = 0; s.r = s.yaw = -.138; s.ride = null; }, [u, v]); await run(.6); };
+for (const [u, v] of [[-3.5, 0], [-1, 0], [2, 0], [4, -1], [4, 1], [6, 0], [8.3, 0], [-2, 2.5]]) { await poz(u, v); const t = await tl(); ok(`miesto ${u},${v}`, /Opraviť/.test(t || ''), t); }
+await poz(8, 0); await shot(a, 'oprava-1'); const bt = await a.evaluate(() => { const r = document.querySelector('#act').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+await a.mouse.move(...bt); await a.mouse.down(); await run(4.5); await a.mouse.up(); ok('opravené podržaním prsta', await a.evaluate(() => !__g.S.builds.m.bad)); await run(.5); const t = await tl(); ok('potom sa dá zas chytať alebo plávať', !/Opraviť/.test(t || ''), t); await shot(a, 'oprava-2');
+await a.evaluate(() => __g.net.set('game/builds/l/bad', 1)); await run(.4); await poz(5, 1); ok('pokazená loď sa opraví z móla', /Opraviť/.test(await tl()), await tl());
+console.log(zle ? `ZLE ${zle}` : 'VŠETKO OK'); await stop(); process.exit(zle ? 1 : 0);

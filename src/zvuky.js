@@ -120,3 +120,30 @@ export function director(dt, c) {
     if (P.length) { const [k, v] = any(P); sfx[k](v * rr(1.1, 1.8)); } } }
   if ((nx2 -= dt) < 0) { nx2 = rr(3.5, 8); const near = (c.zver || []).filter(z => z[1] < 15 && VOICE[z[0]]); if (near.length) { const [k, d] = any(near); sfx[k](1.8 * clamp(1 - d / 18, .1, .9)); } }
 }
+// ---------------- hudobné nástroje: jeden tón daného nástroja; f výška, t kedy (s), d dĺžka, v sila ----------------
+const pluck = (f, t, d, v, type, q) => { tone(f, t, d, type, .5 * v, f, { q, q2: q * .35, a: .004, echo: 1 }); tone(f, t, d * .7, 'sine', .35 * v, f, { a: .004 }); };
+const HRA = {
+  bubon: (f, t, d, v, k) => { if (k === 0) { tone(130, t, .2, 'sine', 1.1 * v, 48); noise(t, .03, .3 * v, 900); } else if (k === 1) { noise(t, .13, .75 * v, 1900, { Q: .6 }); tone(210, t, .09, 'triangle', .5 * v, 140); } else noise(t, .045, .3 * v, 7600, { type: 'highpass' }); },
+  triangel: (f, t, d, v, k) => { for (const [m, g] of [[1, .2], [2.41, .13], [3.9, .08]]) tone(1870 * m, t, k ? 1.5 : .5, 'sine', g * v, 1870 * m, { a: .002 }); },
+  gong: (f, t, d, v) => { for (const [m, g] of [[1, .5], [1.52, .32], [2.31, .2], [3.42, .12]]) tone(98 * m, t, 3.6 / Math.sqrt(m), 'sine', g * v, 97 * m, { a: .02, vib: .004, vf: 3 }); noise(t, 1.4, .22 * v, 900, { to: 260, a: .02 }); },
+  flauta: (f, t, d, v) => { tone(f, t, d * 1.05, 'sine', .42 * v, f, { a: .05, vib: .006, vf: 5 }); tone(f * 2, t, d, 'sine', .07 * v, f * 2, { a: .05 }); noise(t, d * .6, .05 * v, f * 2, { Q: 3, a: .03 }); },
+  xylofon: (f, t, d, v) => { tone(f, t, .34, 'sine', .7 * v, f, { a: .002 }); tone(f * 4, t, .09, 'sine', .22 * v, f * 4, { a: .001 }); },
+  gitara: (f, t, d, v) => pluck(f, t, .9, .62 * v, 'sawtooth', 2100), ukulele: (f, t, d, v) => pluck(f, t, .5, .6 * v, 'triangle', 3400), harfa: (f, t, d, v) => { tone(f, t, 1.5, 'triangle', .36 * v, f, { a: .004, echo: 1 }); tone(f * 2, t, .8, 'sine', .12 * v, f * 2, { a: .003 }); },
+  husle: (f, t, d, v) => { for (const m of [1, 1.004]) tone(f * m, t, d * 1.12, 'sawtooth', .17 * v, f * m, { q: 2300, a: .07, vib: .009, vf: 5.6, echo: 1 }); },
+  gajdy: (f, t, d, v) => { tone(f, t, d * 1.02, 'sawtooth', .16 * v, f, { q: 1700, ft: 'bandpass', Q: 1.1, a: .02 }); tone(f * 1.002, t, d * 1.02, 'square', .07 * v, f, { q: 2600, a: .02 }); },
+  fujara: (f, t, d, v) => { tone(f, t, d * 1.25, 'sine', .55 * v, f, { a: .09, vib: .005, vf: 4 }); tone(f * 3, t, d * .8, 'sine', .1 * v, f * 3, { a: .05 }); noise(t, d, .12 * v, f * 3, { Q: 5, a: .06 }); },
+  trubka: (f, t, d, v) => { tone(f, t, d * .95, 'sawtooth', .27 * v, f, { q: 700, q2: 2600, a: .035, vib: .004, vf: 6 }); tone(f, t, d * .9, 'square', .05 * v, f, { q: 1800, a: .03 }); },
+  kontrabas: (f, t, d, v) => { tone(f, t, .75, 'triangle', .95 * v, f, { a: .006 }); tone(f * 2, t, .35, 'sine', .3 * v, f * 2, { a: .004 }); noise(t, .03, .2 * v, 500); },
+  saxofon: (f, t, d, v) => { tone(f, t, d * 1.05, 'sawtooth', .24 * v, f, { q: 1250, q2: 1900, Q: 2.4, a: .05, vib: .009, vf: 5, echo: 1 }); noise(t, d * .5, .05 * v, 1500, { a: .04 }); },
+  ninera: (f, t, d, v) => { tone(f, t, d * 1.08, 'sawtooth', .16 * v, f, { q: 2700, a: .03, vib: .005, vf: 7 }); tone(f / 2, t, d * 1.08, 'square', .05 * v, f / 2, { q: 1300, a: .03 }); for (let i = 0; i < d * 12; i++) noise(t + i / 12, .03, .035 * v, 2600, { Q: 2 }); },
+  zvonky: (f, t, d, v) => { tone(f, t, 1.3, 'sine', .3 * v, f, { a: .002, echo: 1 }); tone(f * 2.76, t, .6, 'sine', .1 * v, f * 2.76, { a: .002 }); },
+  piano: (f, t, d, v) => { tone(f, t, .95, 'triangle', .5 * v, f, { a: .004 }); tone(f * 2, t, .5, 'sine', .16 * v, f * 2, { a: .003 }); noise(t, .015, .08 * v, 3000); },
+  tuba: (f, t, d, v) => { tone(f, t, d * .95, 'sawtooth', .5 * v, f, { q: 330, q2: 620, Q: 1.4, a: .04 }); tone(f, t, d * .9, 'triangle', .4 * v, f, { a: .04 }); },
+  harmonika: (f, t, d, v) => { for (const m of [.996, 1.004, 2]) tone(f * m, t, d * 1.04, m === 2 ? 'square' : 'sawtooth', (m === 2 ? .035 : .11) * v, f * m, { q: 2100, a: .045, vib: .003, vf: 6 }); },
+  ponozkofon: (f, t, d, v) => { tone(f, t, d, 'sawtooth', .3 * v, f * (R() < .2 ? 1.08 : 1), { q: 900, q2: 1500, ft: 'bandpass', Q: 2.6, a: .02, vib: .035, vf: 23 }); }
+};
+// bručiaci spodný tón, ktorý znie počas celej pesničky
+export const bordun = (id, t, d, v) => { if (!ok()) return; if (id === 'gajdy') for (const f of [130.8, 196]) tone(f, t, d, 'sawtooth', .07 * v, f, { q: 700, a: .25 }); if (id === 'ninera') for (const f of [130.8, 196.4]) tone(f, t, d, 'sawtooth', .06 * v, f, { q: 1100, a: .2, vib: .004, vf: 9 }); };
+const ZOS = { gajdy: 2.4, ninera: 2.6, harmonika: 2.4, ponozkofon: 4.5, saxofon: 2, husle: 1.7, trubka: 1.8, triangel: 1.4 }; // tichšie farby zosilnené, aby v kapele nezanikli
+export const nota = (id, midi, t, d, v, k) => { if (ok() && v > .02) HRA[id]?.(440 * 2 ** ((midi - 69) / 12), t, d, v * (ZOS[id] || 1), k); };
+export const stis = (x, s = 2.4) => { if (!ac) return; const t = ac.currentTime; musB.gain.setTargetAtTime((music.v && sound.v ? .34 : 0) * x, t, .3); clearTimeout(stis.t); stis.t = setTimeout(gate, s * 1000); };

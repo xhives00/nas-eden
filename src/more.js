@@ -19,6 +19,8 @@ export function createSea(X) {
   W.sync = () => { piers = [...DK]; for (const id in S.builds) { const b = S.builds[id]; if (b.t === 'molo' && b.p >= 100) piers.push(mk(b.x, b.z, b.r, id)); } };
   const loc = (p, x, z) => { const a = x - p.x, b = z - p.z; return [a * p.s + b * p.c, a * p.c - b * p.s]; };
   W.onPier = (x, z, y = 9) => { if (y < DECK - 1.1) return null; for (const p of piers) { const [u, v] = loc(p, x, z); if (u > -2.7 && u < 8.75 && Math.abs(v) < 1.42) return Math.max(height(x, z), u < -1.5 ? lerp(height(x, z), DECK, clamp((u + 2.7) / 1.2, 0, 1)) : DECK); } return null; };
+  // ako ďaleko je hráč od dosiek móla (mólo je dlhé, stred stavby je až na brehu)
+  W.odMola = (b, x, z) => { const s = Math.sin(b.r), c = Math.cos(b.r), a = x - b.x, e = z - b.z, u = a * s + e * c, v = a * c - e * s; return Math.hypot(u - clamp(u, -2.7, 8.75), v - clamp(v, -1.42, 1.42)); };
   W.berth = berth; W.freePier = () => piers.filter(p => !p.isle && !Object.values(S.builds).some(b => b.t === 'lod' && Math.hypot(b.x - berth(p)[0], b.z - berth(p)[1]) < 3)).sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z))[0];
   // zaparkované lode
   W.onBoats = v => { S.boats = v || {}; for (const [k, m] of boats) if (!S.boats[k]) { scene.remove(m); boats.delete(k); } for (const k in S.boats) { let m = boats.get(k); if (!m) { m = dom('lod', X.low)[0]; m.scale.setScalar(BOAT); scene.add(m); boats.set(k, m); } const b = S.boats[k]; m.position.set(b.x, 0, b.z); m.rotation.y = b.r; } };
