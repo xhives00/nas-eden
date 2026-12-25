@@ -28,7 +28,7 @@ export const ISLE = ISLES[0];
 // D ploché oblaky [x, z, polomer, výška], M dúhové mosty medzi nimi [odkiaľ, kam]
 export const OBLAK = { id: 'obl', n: 'Oblačné mesto', i: '☁️', b: 11, x: -760, z: 0, r: 75, H: [], L: [], d: 'Bývajú tu škriatkovia s krídlami a všetci majú pre teba nejakú úlohu.' }, naObl = x => x < -600;
 // Trampolínový ostrov leží za hranicou sveta: loďou ani letom sa tam nedá, doletí tam len ten, kto podľa Skákacej mapy správne namieri delo (src/trampoliny.js)
-export const SKOK = { id: 'skok', n: 'Trampolínový ostrov', a: 'Trampolínový ostrov', i: '🤸', b: 13, x: 680, z: 56, r: 42, H: [], L: [], d: 'Kto skáče z trampolíny na trampolínu, letí stále vyššie.' }, naSkok = x => x > 560 && x < FARX;
+export const SKOK = { id: 'skok', n: 'Trampolínový ostrov', a: 'Trampolínový ostrov', i: '🤸', b: 13, x: 680, z: 56, r: 75, H: [], L: [], d: 'Kto skáče z trampolíny na trampolínu, letí stále vyššie.' }, naSkok = x => x > 560 && x < FARX;
 export const OBL = { D: [[0, 0, 22, 1], [34, -8, 10, 3.2], [-34, -6, 11, 2.6], [20, 34, 9.5, 4.4], [-23, 33, 9.5, 5.2], [2, -42, 8.5, 9.4], [8, -27.5, 5.6, 5.4]], M: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [2, 4]] };
 OBL.K = OBL.M.map(([a, b]) => { const [x, z, r, y] = OBL.D[a], [u, v, s, w] = OBL.D[b], L = Math.hypot(u - x, v - z), dx = (u - x) / L, dz = (v - z) / L; return { x: x + dx * (r - 2.6), z: z + dz * (r - 2.6), dx, dz, L: L - r - s + 5.2, a: y - .1, b: w - .1 }; });
 const oblH = (a, b) => {
