@@ -9,7 +9,7 @@ export const ITEMS = {
   ponozka: ['Stratená ponožka', '🧦'], caj: ['Ponožkový čaj', '🍵'],
   kukurica: ['Kukurica', '🌽'], popkorn: ['Popkorn', '🍿'], mrkva: ['Mrkva', '🥕'], muffin: ['Mrkvový muffin', '🧁'], plast: ['Medový plást', '🐝'], med: ['Med', '🍯']
 };
-// need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
+// obj = treba už mať objavený aspoň jeden ostrov; need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
 export const BUILDS = {
   pila: { n: 'Píla', i: '🪚', r: 3, d: 'Z dreva reže dosky.', need: { drevo: 6, kamen: 4 }, make: [[{ drevo: 1 }, { dosky: 2 }]] },
   kamenar: { n: 'Kamenárstvo', i: '⛏️', r: 3, after: 'pila', d: 'Z kameňa robí rovné kvádre.', need: { dosky: 6, kamen: 6 }, make: [[{ kamen: 2 }, { kvadre: 1 }], [{ zlatak: 2 }, { zlkvadre: 1 }]] },
@@ -60,7 +60,7 @@ export const BUILDS = {
   opice: { n: 'Opičia posádka', i: '🐒', r: 4, after: 'molo', isle: 'pir', d: 'Kapitánovi zjedli všetky banány. Teraz hľadajú prácu.', need: { banan: 6, drevo: 10, dosky: 6 }, pen: ['opica', { banan: 1 }, { kokos: 2 }] },
   cajnik: { n: 'Čajovňa U krivej ponožky', i: '🫖', r: 3, after: 'molo', isle: 'skr', d: 'Varí ponožkový čaj. Kto ho vypije, na minútu je z neho škriatok.', need: { ponozka: 6, tehly: 4, voda: 4 }, make: [[{ ponozka: 1, voda: 1, ovocie: 1 }, { caj: 1 }]] },
   turbodrom: { n: 'Turbodrom', i: '🐌', r: 4, after: 'molo', isle: 'skr', d: 'Najrýchlejšie slimáky na svete. Kto im namontoval turbo, to nikto nevie.', need: { ponozka: 4, dosky: 8, slama: 6 }, pen: ['turbo', { ovocie: 1 }, { ponozka: 1 }] },
-  delo: { n: 'Konfetové delo', i: '🎊', r: 2.4, after: 'molo', d: 'Fúkne ťa s kopou konfiet na ktorýkoľvek objavený ostrov alebo domov. Pristaneš ako do perín. Opice si za obsluhu pýtajú banány.', need: { kvadre: 6, dosky: 8, vlna: 2, banan: 2 } },
+  delo: { n: 'Konfetové delo', i: '🎊', r: 3, after: 'molo', obj: 1, d: 'Fúkne ťa s kopou konfiet na ktorýkoľvek objavený ostrov alebo domov. Pristaneš ako do perín. Opice si za obsluhu pýtajú banány.', need: { kvadre: 6, dosky: 8, vlna: 2, banan: 2 } },
   zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Srdce záhrady. Zvolávajú sa v ňom hostiny, na trón si môže sadnúť kráľ a každý deň je tu nová truhlica.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } }
 };
 // ako sú stavby roztriedené v okne „Čo postavíme?“; stavby z ostrovov sa pridajú samy podľa toho, na ktorý patria

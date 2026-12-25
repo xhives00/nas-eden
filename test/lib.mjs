@@ -11,6 +11,6 @@ export async function start(names) {
   const shot = async (p, f) => { await p.evaluate(() => __g.ren.render(__g.scene, __g.cam)); await p.screenshot({ path: `test/shots/${f}.jpg`, type: 'jpeg', quality: 80, timeout: 30000 }); };
   return { P, run, shot, stop: async () => { await b.close(); srv.close(); } };
 }
-// celý dúhový rebrík, aby sa dalo ísť do oblakov; a hotová lodenica, aby vlna z mora nevracala
+// celá dúhová tyč, aby sa dalo ísť do oblakov; a hotová lodenica, aby vlna z mora nevracala
 export const rebrik = p => p.evaluate(() => __g.net.set(`game/players/${__g.net.uid}/duha`, { ostrov: 1, lad: 1, cuk: 1, hrib: 1, pir: 1, skr: 1, drh: 1, stoji: 1 }));
 export const lodenica = p => p.evaluate(() => __g.net.set('game/builds/lodenica', { t: 'molo', x: -20.28, z: 145.58, r: -.138, p: 100 }));

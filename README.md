@@ -36,7 +36,7 @@ Stavby: `node test/budovy.mjs pila,mlyn` nakreslí ich zblízka do `test/shots/b
 
 Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a sob Rudko pre dvoch. Let, prisadanie a zosadanie je v `src/lietavci.js`, úloha so zvončekmi, kašou a obručami v `src/rudko.js`. Skúšky: `N=5 node test/let.mjs` (päť hráčov na drakovi), `node test/rudko.mjs` (celá úloha), `node test/tvar.mjs cina 5` a `node test/tvar.mjs sob 2` (zblízka), `VYS=1 Q='?q=1' node test/rych.mjs` (záhrada z výšky).
 
-Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhovým rebríkom z námestia. Rebrík sa ukáže až tomu, kto nazbieral všetkých sedem priečok (`src/duha.js`, uložené v `players/<uid>/duha`, skúša `node test/duha.mjs`). Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
+Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč sa tam vyvezie po teleskopickej dúhovej tyči z námestia, okolo ktorej sa pri tom krúti. Tyč sa vysunie až tomu, kto nazbieral všetkých sedem dielov (`src/duha.js`, uložené v `players/<uid>/duha`, skúša `node test/duha.mjs`, obrázky robí `test/tyc-foto.mjs`). Diely sú na mape označené obláčikom s dúhou, a to až keď stojí lodenica a hráč si vezme úlohu z tabule. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
 
 Trampolínový ostrov (`src/trampoliny.js`, miesto `SKOK` v `src/zem.js`) je posledné miesto v hre a leží za hranicou sveta, takže sa tam nedá doplávať ani doletieť. V hviezdnom obchodíku v oblakoch sa za 12 ⭐ kúpi Skákacia mapa, s ňou sa dá konfetové delo mieriť ručne. Kto trafí krížik, priletí na ostrov a delo si cestu zapamätá, kto nie, toho delfín vráti k delu. Rekordy a mapa sú v `players/<uid>/skok`. Skúšky: `node test/skok.mjs`, `node test/skok-cpu.mjs`, `JAZ=en node test/skok-jazyk.mjs`.
 
@@ -58,7 +58,7 @@ Vzácne farby zvierat: rebríček, šance a schopnosti sú v `src/data.js` (`REB
 
 Dračia hora je v `src/drachora.js`, tvar vrchu a chodníka v `src/zem.js` (`HORA`, `hora`, `chodnik`). Postup hráča je v `players/<id>/dho`: `s` skúška 0 až 6, `l` lampáše, `g` kolá na gongoch, `p` perly, `h` hniezdo, `c` farba draka, `t` rekord. Vlastný drak je jazda `drk:<farba>` a dostane sa zápisom `inv/l_jadrak`. Skúša ju `node test/drachora.mjs [od] [po]`, celý priechod po skúškach 0 1, 1 2 až 6 7.
 
-Postup v hre: záhrada, po ôsmich stavbách lodenica (`po: 8` v `src/data.js`) aj s loďkou, potom ostrovy a priečky dúhového rebríka, nakoniec Oblačné mesto. Kým lodenica nestojí, z mora každého vráti vlna (`src/priboj.js`), rieky a jazerá sú voľné. Skúša to `node test/lodenica.mjs`.
+Postup v hre: záhrada, po ôsmich stavbách lodenica (`po: 8` v `src/data.js`) aj s loďkou, potom ostrovy a diely dúhovej tyče, nakoniec Oblačné mesto. Konfetové delo sa dá postaviť, až keď niekto objaví prvý ostrov (`obj: 1` v `src/data.js`). Hráča postupom vedie osem úloh z tabule na námestí (`src/ulohy.js`): stav je v `players/<uid>/ul/<úloha>` (1 vzatá, 2 splnená, 3 odmena vyzdvihnutá), skúša ich `node test/ulohy.mjs`. Kým lodenica nestojí, z mora každého vráti vlna (`src/priboj.js`), rieky a jazerá sú voľné. Skúša to `node test/lodenica.mjs`.
 
 ## Jazyky
 
