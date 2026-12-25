@@ -10,6 +10,8 @@ import * as hradby from './hradby.js';
 const X = ARENA, W = 15, D = 11; // polovica šírky a hĺbky arény
 // Nová hra = záznam tu, jej pravidlá v step(), vzhľad v open() a draw().
 const RING = new T.RingGeometry(.72, 1.02, 28).rotateX(-Math.PI / 2), RINGM = new T.MeshBasicMaterial({ color: '#ffc400', transparent: true, opacity: .85, depthWrite: false }); RING.userData.keep = true;
+// dĺžku kola si vyberá zakladateľ (1 až 5 minút, bez voľby 2); secs v zozname platí len pre hry založené staršou otvorenou stránkou
+export const MINUTY = [1, 2, 3, 4, 5], dlzka = m => Math.min(300, Math.max(30, +m.secs || GAMES[m.game]?.secs || 120)), kol = m => Math.max(4, Math.round(dlzka(m) / 11));
 export const GAMES = {
   hradby: { n: 'Hruhrady', i: '🏰', team: true, secs: 210, d: 'Z tvojho hradu chodia škriatkovia búchať na bránu druhého tímu a z ich hradu na tvoju. Čaruj prútikom na škriatkov, na hrad aj na súperov: trafený súper sa na pár sekúnd omráči. Uhýbaj! Koláč uprostred privolá obra.' },
   varenie: { n: 'Kuchynský cirkus', i: '🍕', team: true, secs: 200, d: 'Nos suroviny do svojej pece v správnom poradí a hotové jedlo dones zákazníkovi. Vyhráva tím, ktorý nakŕmi viac hladošov.' },
@@ -17,7 +19,7 @@ export const GAMES = {
   darceky: { n: 'Santov splašený sane-expres', i: '🎁', team: true, secs: 200, d: 'Zo saní padajú darčeky. Dones do každého domčeka presne to, čo si želá v bublinke.' },
   snehuliak: { n: 'Snehuliak na pretek', i: '☃️', team: true, secs: 200, d: 'Nos na svoje miesto časti v správnom poradí: tri gule, mrkvu, klobúk a šál. Za hotového sú 3 body navyše.' },
   sliepky: { n: 'Kto pustil sliepky?!', i: '🐔', team: true, secs: 180, d: 'Sliepky pred tebou utekajú. Zažeň ich do ohrádky svojho tímu. Zlatá je za tri body.' },
-  preteky: { n: 'Vaňa Grand Prix', i: '🛁', team: false, secs: 220, d: '20 kôl okolo jazierka na smiešnych vozidlách. Raketa zrýchli, banán potkne.' },
+  preteky: { n: 'Vaňa Grand Prix', i: '🛁', team: false, secs: 220, d: 'Preteky okolo jazierka na smiešnych vozidlách. Čím dlhšie kolo, tým viac okruhov. Raketa zrýchli, banán potkne.' },
   schovka: { n: 'Kde je ker?', i: '🙈', team: false, secs: 200, d: 'Keď stojíš, zmeníš sa na ker, sud či darček. Hľadač musí uhádnuť, čo dýcha. Nájdení mu pomáhajú. Keď sú nájdení všetci, hľadá niekto ďalší.' },
   hviezdy: { n: 'Hopsa hviezdička', i: '🌟', team: false, secs: 180, d: 'Z neba padajú hviezdy. Nazbieraj ich najviac. Dúhová je za tri a bodliak jednu zoberie.' },
   zemiak: { n: 'Horúci zemiak', i: '🥔', team: false, secs: 200, d: 'Kto má na hlave horúci zemiak, musí sa rýchlo niekoho dotknúť. Keď spraví puk, držiteľ stráca bod.' }
@@ -142,11 +144,11 @@ export class Mini {
     }
     if (m.game === 'preteky') {
       if (now > this.next) { this.next = now + 2600; const a = Math.random() * 6.28, k = 1.18 + Math.random() * .5, i = s.n++, o = { i, x: +(X + Math.cos(a) * 7.6 * k).toFixed(1), z: +(Math.sin(a) * 4.6 * k).toFixed(1), t: now + 400 }; if (Math.random() < .5) { s.rok['r' + i] = o; const L = Object.keys(s.rok); if (L.length > 4) delete s.rok[L[0]]; } else { s.ban['j' + i] = o; const L = Object.keys(s.ban); if (L.length > 6) delete s.ban[L[0]]; } }
-      for (const id of ids) { const p = pos[id], a = Math.atan2(p[1] / 5.5, (p[0] - X) / 9), g = this.ang[id] ??= { a, s: (s.score['k' + id] || 0) * 6.2832 }; let d = a - g.a; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; g.a = a; g.s += d; const l = Math.max(0, Math.floor(g.s / 6.2832)); if (l > s.score['k' + id]) { s.score['k' + id] = l; fx('pop'); if (l >= LAPS) return this.win(m, s); } for (const k in s.rok) if (now > s.rok[k].t && dist(p, [s.rok[k].x, s.rok[k].z]) < 1.5) { s.bst[id] = now + 2200; delete s.rok[k]; fx('jump'); }
+      for (const id of ids) { const p = pos[id], a = Math.atan2(p[1] / 5.5, (p[0] - X) / 9), g = this.ang[id] ??= { a, s: (s.score['k' + id] || 0) * 6.2832 }; let d = a - g.a; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; g.a = a; g.s += d; const l = Math.max(0, Math.floor(g.s / 6.2832)); if (l > s.score['k' + id]) { s.score['k' + id] = l; fx('pop'); if (l >= kol(m)) return this.win(m, s); } for (const k in s.rok) if (now > s.rok[k].t && dist(p, [s.rok[k].x, s.rok[k].z]) < 1.5) { s.bst[id] = now + 2200; delete s.rok[k]; fx('jump'); }
         if (s.bots[id]) { const r = a + .5, k = 1.25 + (+id.slice(3) % 3) * .15; go[id] = [X + Math.cos(r) * 8 * k, Math.sin(r) * 5 * k]; } }
     }
     if (m.game === 'schovka') {
-      let hid = ids.filter(i => !s.seek[i]); if (hid.length > 1 && !ids.some(i => s.seek[i])) { const L = hid.filter(i => !s.bots[i]); s.seek[(L.length ? L : hid)[0]] = true; hid = ids.filter(i => !s.seek[i]); } if (now > s.eye) { for (const k in this.shots || {}) { const b = this.shots[k]; if (b.k !== 'cat' || this.seen.has(k)) continue; this.seen.add(k); if (!s.seek[b.id]) continue; const f = hid.find(i => dist(pos[i], [b.x, b.z]) < 1.9); if (f) { s.seek[f] = true; s.score['k' + b.id] += 5; fx('magic'); } else fx('no'); } if (now > this.next) { this.next = now + 4000; hid.forEach(i => s.score['k' + i]++); } if (!hid.length) { if (m.start + GAMES.schovka.secs * 1000 - now < 40000) return this.win(m, s); const H = ids.filter(i => !s.bots[i]); let L = H.filter(i => !s.done?.[i]); if (!L.length) { s.done = {}; L = H; } const q = L[Math.floor(Math.random() * L.length)]; if (!q) return this.win(m, s); (s.done ??= {})[q] = true; s.seek = { [q]: true }; s.eye = now + 10000; s.rd = (s.rd || 1) + 1; this.hb = null; fx('win'); } }
+      let hid = ids.filter(i => !s.seek[i]); if (hid.length > 1 && !ids.some(i => s.seek[i])) { const L = hid.filter(i => !s.bots[i]); s.seek[(L.length ? L : hid)[0]] = true; hid = ids.filter(i => !s.seek[i]); } if (now > s.eye) { for (const k in this.shots || {}) { const b = this.shots[k]; if (b.k !== 'cat' || this.seen.has(k)) continue; this.seen.add(k); if (!s.seek[b.id]) continue; const f = hid.find(i => dist(pos[i], [b.x, b.z]) < 1.9); if (f) { s.seek[f] = true; s.score['k' + b.id] += 5; fx('magic'); } else fx('no'); } if (now > this.next) { this.next = now + 4000; hid.forEach(i => s.score['k' + i]++); } if (!hid.length) { if (m.start + dlzka(m) * 1000 - now < 40000) return this.win(m, s); const H = ids.filter(i => !s.bots[i]); let L = H.filter(i => !s.done?.[i]); if (!L.length) { s.done = {}; L = H; } const q = L[Math.floor(Math.random() * L.length)]; if (!q) return this.win(m, s); (s.done ??= {})[q] = true; s.seek = { [q]: true }; s.eye = now + 10000; s.rd = (s.rd || 1) + 1; this.hb = null; fx('win'); } }
       else for (const id in s.bots) go[id] = this.hb?.[id] ?? ((this.hb ??= {})[id] = [rx(), rz(-7, 8)]);
     }
     if (m.game === 'hviezdy') {
@@ -167,7 +169,7 @@ export class Mini {
     }
     if (m.game === 'hradby' && hradby.step(this, m, s, pos, ids, dt, now, go, fx)) return this.win(m, s);
     for (const id in go) { if ((s.frz?.[id] || 0) > now) continue; const b = s.bots[id], dx = go[id][0] - b.x, dz = go[id][1] - b.z, d = Math.hypot(dx, dz), v = { darceky: 3.6, snehuliak: 3.4, sliepky: 3.8, preteky: 7.6, schovka: 5, varenie: 3.4, gulovacka: 3.8, hradby: 3.6, hviezdy: 4, zemiak: 4.6 }[m.game]; if (d > .3) { const [x, z] = inside(b.x + dx / d * Math.min(d, v * dt), b.z + dz / d * Math.min(d, v * dt), m.game); b.x = +x.toFixed(2); b.z = +z.toFixed(2); } }
-    if (now > m.start + GAMES[m.game].secs * 1000) return this.win(m, s); return null;
+    if (now > m.start + dlzka(m) * 1000) return this.win(m, s); return null;
   }
   win(m, s) { if (!GAMES[m.game].team) for (const k in s.score) if (!m.players[k.slice(1)]) delete s.score[k]; const b = Math.max(...Object.values(s.score)); return Object.keys(s.score).filter(k => s.score[k] === b).map(k => k.slice(1)); }
 }

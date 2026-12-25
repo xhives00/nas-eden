@@ -1,0 +1,3 @@
+// Zmaže vlastné servery, na ktorých sa sto dní nehralo (hra desať dní predtým upozorňuje). Volá to straz.mjs každú hodinu.
+import { uprac } from '../src/kody.js';
+export const upracServery = (DB, token) => uprac({ now: Date.now(), citaj: async p => { const r = await fetch(`${DB}/${p}.json?auth=${token}`, { signal: AbortSignal.timeout(20000) }); return r.ok ? r.json() : undefined; }, zapis: async o => { const r = await fetch(`${DB}/.json?auth=${token}`, { method: 'PATCH', body: JSON.stringify(o), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('upratovanie ' + r.status); } });

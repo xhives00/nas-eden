@@ -17,6 +17,10 @@
 
 `straz/straz.mjs` beží každú hodinu cez GitHub Actions. Skontroluje, či stránka beží a či je v nej presne nasadený súbor, sčíta hráčov a stavby a upozorní na nezvyčajné skoky. Ukladá len súčty, do vetvy `statistika` (`stav.json`, `hodiny.json`, `dni.json`). Hru vypne hodnota `cfg/on = false` v databáze (voliteľne `cfg/msg` s oznamom), jedného hráča záznam `ban/<uid>`.
 
+Vlastné servery (`src/kody.js`): štvormiestny kód bez samohlások a zameniteľných znakov, najviac dva na hráča a 300 spolu, oboje stráži databáza. Kód sa nedá vypísať, dá sa len opýtať na konkrétny. Keď sa na serveri 90 dní nehrá, výber servera začne upozorňovať a po 100 dňoch ho hodinové stráženie zmaže (`straz/uprac.mjs`). Viac serverov povolí jednému hráčovi záznam `lim/<číslo hráča> = "5"` (text, najviac "9"). Skúšky: `node test/kody.mjs` nasucho, v emulátore `node test/kody-pravidla.mjs` (podvody) a `node test/emu-kody.mjs` (päť hráčov a koľko dát hranie prenesie).
+
+Minihry sa nesmú zaseknúť: zakladateľ posiela tep (`hostStep` v `src/game.js`), keď zmĺkne, hru prevezme prihlásený hráč alebo sa do 16 sekúnd zruší. Dĺžku kola (1 až 5 minút, základ 2) si vyberá zakladateľ. Skúša to `node test/cakaren.mjs a` a `b`.
+
 ## Hudobné nástroje
 
 Každý nástroj má v `src/kusy.js` vlastnú známu melódiu a povahu. Kto sa pridá k hrajúcemu, dostane sprievod k jeho melódii (`noty` v `src/nastroje.js`). Hrajú skutočné nahrávky zo `static/zvuky/`, ktoré sa sťahujú až pri hraní (`src/nahravky.js`); keď sa nestiahnu, zaznie náhradný zvuk zo `src/zvuky.js`. Súbory vyrába `node nahravky.mjs` zo zvukovej banky FluidR3 GM (Frank Wen, CC BY 3.0). Hlasitosť a ukážky kontroluje `node test/hudba.mjs`.

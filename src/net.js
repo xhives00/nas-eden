@@ -14,7 +14,7 @@ export async function localNet() {
   const gone = []; addEventListener('pagehide', () => gone.forEach(p => write(p, null)));
   const n = {
     demo: true, uid, email: '', now: () => Date.now(), on: (p, f) => { const s = { p, f }; subs.push(s); f(copy(get(D, p))); return () => subs.splice(subs.indexOf(s), 1); },
-    set: async (p, v) => write(p, v), update: async (p, o) => { for (const k in o) put(p + '/' + k, o[k]); fire(p); ch?.postMessage([p, copy(o), uid, 1]); save(); }, inc: async (p, by) => write(p, (get(D, p) || 0) + by),
+    set: async (p, v) => write(p, v), update: async (p, o) => { for (const k in o) put(p + '/' + k, o[k]); fire(p); ch?.postMessage([p, copy(o), uid, 1]); save(); }, inc: async (p, by) => write(p, (get(D, p) || 0) + by), multi: async o => { for (const k in o) write(k, o[k]); },
     tx: async (p, f) => { const v = f(JSON.parse(JSON.stringify(get(D, p) ?? null))); if (v === undefined) return false; write(p, v); return true; }, id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gone: p => gone.push(p), forget: p => { const i = gone.indexOf(p); if (i >= 0) gone.splice(i, 1); }
   }; return n;
 }
@@ -29,6 +29,8 @@ export async function fireNet(cfg, needLogin, bezUctu) {
   const clean = v => v == null ? null : JSON.parse(JSON.stringify(v)), quiet = q => q.catch(e => console.warn(e.message));
   return {
     demo: false, uid: user.uid, email: user.email, now: () => Date.now() + off, on: (p, f, no) => D.onValue(r(p), s => f(s.val()), e => no ? no() : console.warn(p, e.message)), write: (p, v) => D.set(r(p), clean(v)), set: (p, v) => quiet(D.set(r(p), clean(v))), update: (p, o) => quiet(D.update(r(p), clean(o))), inc: (p, by) => quiet(D.set(r(p), D.increment(by))),
+    // viac miest naraz (buď všetko, alebo nič); spi: v schovanej karte sa spojenie pustí, aby neuberalo miesto ostatným
+    multi: o => D.update(D.ref(db), clean(o)), spi: a => a ? D.goOffline(db) : D.goOnline(db),
     tx: async (p, f) => { try { return (await D.runTransaction(r(p), f, { applyLocally: false })).committed; } catch (e) { console.warn(e.message); return false; } },
     id: () => D.push(r('game/x')).key, gone: (p, back) => { goneSet.set(p, back); D.onDisconnect(r(p)).remove(); }, forget: p => { goneSet.delete(p); D.onDisconnect(r(p)).cancel(); }, out: () => A.signOut(auth).then(() => location.reload()),
     // verejná verzia: prenos postavičky cez Google a zmazanie všetkého, čo o hráčovi vieme
