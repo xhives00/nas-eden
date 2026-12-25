@@ -13,7 +13,7 @@ export const VEREJNE = {
   databaseURL: 'https://bupici-hra-default-rtdb.europe-west1.firebasedatabase.app',
   projectId: 'bupici-hra',
   appId: '1:824595980070:web:2c1811e3c660ff0a606be7',
-  kody: false, // vlastné servery s kódom: zapnúť až po nahratí nových pravidiel databázy
+  kody: true, // vlastné servery s kódom; false ich vypne a výber je ako predtým (tri spoločné)
   google: false, // prenos postavičky cez Google: najprv ho treba zapnúť v konzole Firebase, potom tu dať true
 };
 export const CONFIG = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__ ? VEREJNE : DOMA;

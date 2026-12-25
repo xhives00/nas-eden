@@ -1,0 +1,7 @@
+// vlny počuť len pri pobreží, vo vnútri ostrovov, na šírom mori, v oblakoch a vo výške nie; node test/vlny.mjs
+import { start } from './lib.mjs'; const { P: [a], run, stop } = await start(['a']); let zle = 0; const S = (f, x) => a.evaluate(f, x), ok = (n, v, x = '') => { console.log(v ? 'ok ' : 'ZLE', n, x); if (!v) zle++; }; await run(.5); await S(() => { const f = __g.X.ambient; __g.X.ambient = l => { window.hl = l; f(l); }; });
+const v = async (x, z, y) => { await S(([x, z, y]) => { const g = __g.S; g.x = x; g.z = z; g.y = y ?? Math.max(0, __g.X.height(x, z)); g.vy = 0; g.pad = 0; }, [x, z, y]); await run(.5); return S(() => window.hl); };
+const O = await S(() => __g.X.world.isles.map(I => [I.id, I.x, I.z, I.r])); for (const [x, z] of [[-6, 2], [60, 40], [-70, -60], [40, -100], [-100, 50], [100, -60]]) { const q = await v(x, z); ok(`v strede ${x},${z}`, !q.more && !q.pena && q.vietor === undefined, JSON.stringify(q)); }
+{ const q = await v(0, 147); ok('na pláži áno', q.more > .6, JSON.stringify(q)); const w = await v(0, 134); ok('kúsok od pláže už nie', !w.more, JSON.stringify(w)); }
+for (const [id, x, z, r] of O) { if (x < -600 || !r || Math.hypot(x, z) < 10) continue; const m = await v(x, z), p = await v(x + r - 8, z); ok(`${id}: v strede ticho, na pláži vlny`, !m.more && p.more > .6, `${m.more} ${p.more.toFixed(2)}`); }
+ok('v oblakoch ticho', !(await v(-760, 9)).more); ok('vo výške ticho', !(await v(0, 147, 40)).more); console.log(zle ? `ZLE ${zle}` : 'VŠETKO OK'); await stop(); process.exit(zle ? 1 : 0);

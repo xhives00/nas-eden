@@ -17,7 +17,9 @@
 
 `straz/straz.mjs` beží každú hodinu cez GitHub Actions. Skontroluje, či stránka beží a či je v nej presne nasadený súbor, sčíta hráčov a stavby a upozorní na nezvyčajné skoky. Ukladá len súčty, do vetvy `statistika` (`stav.json`, `hodiny.json`, `dni.json`). Hru vypne hodnota `cfg/on = false` v databáze (voliteľne `cfg/msg` s oznamom), jedného hráča záznam `ban/<uid>`.
 
-Vlastné servery (`src/kody.js`): štvormiestny kód bez samohlások a zameniteľných znakov, najviac dva na hráča a 300 spolu, oboje stráži databáza. Kód sa nedá vypísať, dá sa len opýtať na konkrétny. Keď sa na serveri 90 dní nehrá, výber servera začne upozorňovať a po 100 dňoch ho hodinové stráženie zmaže (`straz/uprac.mjs`). Viac serverov povolí jednému hráčovi záznam `lim/<číslo hráča> = "5"` (text, najviac "9"). Skúšky: `node test/kody.mjs` nasucho, v emulátore `node test/kody-pravidla.mjs` (podvody) a `node test/emu-kody.mjs` (päť hráčov a koľko dát hranie prenesie).
+Úvod verejnej hry (`vyber` v `src/verejne.js`) ponúka posledný server, zadanie kódu a založenie servera, kým ich hráč nemá plný počet. Tri spoločné servery sa ukazujú len tomu, kto na nich už hral. `kody: false` v `src/config.js` vráti starý výber.
+
+Vlastné servery (`src/kody.js`): štvormiestny kód bez samohlások a zameniteľných znakov, najviac dva na hráča a 1000 spolu, oboje stráži databáza. Kód sa nedá vypísať, dá sa len opýtať na konkrétny. Keď sa na serveri 90 dní nehrá, výber servera začne upozorňovať a po 100 dňoch ho hodinové stráženie zmaže (`straz/uprac.mjs`). Viac serverov povolí jednému hráčovi záznam `lim/<číslo hráča> = "5"` (text, najviac "9"). Skúšky: `node test/kody.mjs` nasucho, v emulátore `node test/kody-pravidla.mjs` (podvody) a `node test/emu-kody.mjs` (päť hráčov a koľko dát hranie prenesie).
 
 Minihry sa nesmú zaseknúť: zakladateľ posiela tep (`hostStep` v `src/game.js`), keď zmĺkne, hru prevezme prihlásený hráč alebo sa do 16 sekúnd zruší. Dĺžku kola (1 až 5 minút, základ 2) si vyberá zakladateľ. Skúša to `node test/cakaren.mjs a` a `b`.
 
