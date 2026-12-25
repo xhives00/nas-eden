@@ -1,6 +1,6 @@
 // Verejná verzia hry: hrá sa bez účtu, svet je spoločný, suroviny a poklady má každý vlastné.
 // V databáze: u/<hráč>/{p, store} vidí len hráč sám, srv/<1..3>/… je spoločný svet, stat/ sú súčty bez údajov o ľuďoch, cfg/ je vypínač.
-import { meno, veta } from './mena.js';
+import { meno, veta } from './mena.js'; import { zalohuj, zabudni, obnov } from './zaloha.js';
 export const VEREJNA = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__, MIEST = 10, STAVIEB = 30, SPOLU = 140;
 const HOD = 36e5, KEY = 'bupici-server', VIDNO = ['name', 'animal', 'color', 'hat', 'buddy', 'wear', 'sobt'], ZLE = /[<>&"'`\\]/;
 export const SRVV = { 1: ['🌷', 'Tulipán'], 2: ['🌻', 'Slnečnica'], 3: ['🍀', 'Štvorlístok'] };
@@ -12,14 +12,16 @@ export function verejne(net, z, napisy, { stop, full }) {
   // z cudzieho záznamu vidno len meno a vzhľad, z môjho všetko
   const ukaz = () => { if (slot < 0 || !hrame || !moje?.name) return; const o = {}; for (const k of VIDNO) if (moje[k] !== undefined) o[k] = moje[k]; const j = JSON.stringify(o); if (j === vid) return; vid = j; net.set(W + 'pub/' + uid, o); };
   q.on = (p, f, no) => { if (p !== 'game/players') return net.on(map(p), v => f(p === 'game/store' ? v : sito(v, napisy)), no); let a = 0, b = 0; const von = () => a && b && f({ ...pub, ...(moje ? { [uid]: moje } : {}) }); net.on(`u/${uid}/p`, v => { moje = v; a = 1; ukaz(); von(); }); net.on(W + 'pub', v => { pub = sito(v || {}, napisy); delete pub[uid]; b = 1; von(); }); };
+  // kópia postavičky v zariadení: raz za minútu a pri odchode
+  let sklad = null, zal = 0; net.on(`u/${uid}/store`, v => sklad = v); q.zabudni = zabudni; const odloz = () => zalohuj(uid, moje, sklad, net.now()); addEventListener('pagehide', odloz);
   // miesto na serveri: je ich desať, bez miesta pravidlá databázy nepustia žiadny zápis do sveta
   const vezmi = async n => { let ok = false; const t = net.now(); return await net.tx(`${W}slot/${n}`, s => { ok = !s || s.u === uid || s.t < t - 9e4; return ok ? { u: uid, t } : undefined; }) && ok; };
   q.sadni = async () => { for (let i = 0; i < MIEST; i++) { const n = slot >= 0 ? (slot + i) % MIEST : i; if (await vezmi(n)) { slot = n; await net.set(W + 'in/' + uid, String(n)); return true; } } slot = -1; return false; };
   // po výpadku internetu: miesto zaber znova (moje mohol medzitým dostať niekto iný), dovtedy sa poloha neposiela
   const drz = () => net.gone(`${W}slot/${slot}`, znova), znova = async () => { if (!hrame) return; ziva = false; const st = slot; if (!await q.sadni()) return full(); if (st !== slot) net.forget(`${W}slot/${st}`); drz(); ziva = true; vid = ''; ukaz(); q.spat?.(); }, zije = async () => { if (slot >= 0 && ziva && !await vezmi(slot).catch(() => true)) znova(); };
   net.on('.info/connected', v => { if (v === false && hrame) ziva = false; });
-  q.hraj = async () => { if (!await q.sadni()) return false; hrame = true; ziva = true; drz(); net.gone(W + 'in/' + uid); net.gone(W + 'pub/' + uid); clearInterval(tep); tep = setInterval(zije, 3e4); ukaz(); return true; };
-  addEventListener('visibilitychange', () => { if (!document.hidden && hrame) zije(); });
+  q.hraj = async () => { if (!await q.sadni()) return false; hrame = true; ziva = true; drz(); net.gone(W + 'in/' + uid); net.gone(W + 'pub/' + uid); clearInterval(tep); tep = setInterval(zije, 3e4); clearInterval(zal); zal = setInterval(odloz, 6e4); ukaz(); return true; };
+  addEventListener('visibilitychange', () => { if (document.hidden) odloz(); else if (hrame) zije(); });
   // stavby: každý hráč má najviac 30 čísel, takže nikto nezastavia celú záhradu
   q.moja = id => id.startsWith(uid + '_'); q.bid = B => { if (Object.keys(B).length >= SPOLU) return ['Záhrada je plná stavieb. Skús iný server 🌻']; for (let i = 0; i < STAVIEB; i++) if (!B[uid + '_' + i]) return [null, uid + '_' + i]; return [`Máš už ${STAVIEB} stavieb. Najprv nejakú svoju zbúraj 🙂`]; };
   // opustené stavby po troch dňoch zmiznú (keď je plno, skôr); moje sa pri každej návšteve obnovia
@@ -34,9 +36,9 @@ export function verejne(net, z, napisy, { stop, full }) {
 export function vyber(net, { box, pic, esc, tap, start }) {
   let s; try { s = sessionStorage[KEY]; delete sessionStorage[KEY]; } catch { } const url = location.search.match(/[?&]z=([123])/)?.[1]; let last; try { last = localStorage[KEY]; } catch { }
   return new Promise(ok => {
-    const N = {}, off = []; let ja = null, zam = 0; const pocet = z => N[z] ? Object.values(N[z]).filter(q => q?.t > net.now() - 9e4).length : -1;
+    const kopia = obnov(net), N = {}, off = []; let ja = null, zam = 0; const pocet = z => N[z] ? Object.values(N[z]).filter(q => q?.t > net.now() - 9e4).length : -1;
     let bolo = ''; const draw = () => { const h = Object.entries(SRVV).map(([z, [i, n]]) => { const k = pocet(z); return `<button data-z="${z}" class="${last === z ? 'on' : ''}" ${k >= MIEST ? 'disabled' : ''}><strong>${i} ${n}</strong><span class="me">${k >= MIEST ? '🔒 <b>Plno, skús iný</b>' : k > 0 ? `🟢 <b>${k === 1 ? 'hrá 1 hráč' : k < 5 ? `hrajú ${k} hráči` : `hrá ${k} hráčov`}</b>` : '<b>Buď tu prvý!</b>'}</span><small>najviac ${MIEST} hráčov</small></button>`; }).join(''); if (h !== bolo) box.querySelector('.two').innerHTML = bolo = h; box.querySelector('#ja').innerHTML = ja?.name ? `${pic('a', ja.animal, '🐾')} <b>${esc(ja.name)}</b>` : ''; };
-    const chod = async z => { if (zam) return; zam = 1; tap?.(); const n = start(z); if (!await n.hraj()) { zam = 0; const m = box.querySelector('#ja'); m.textContent = 'Tento server je práve plný, skús iný 🙂'; return; } off.forEach(f => f?.()); clearInterval(iv); try { localStorage[KEY] = z; } catch { } box.onclick = null; box.style.display = 'none'; ok([z, n]); };
+    const chod = async z => { if (zam) return; zam = 1; tap?.(); await kopia; const n = start(z); if (!await n.hraj()) { zam = 0; const m = box.querySelector('#ja'); m.textContent = 'Tento server je práve plný, skús iný 🙂'; return; } off.forEach(f => f?.()); clearInterval(iv); try { localStorage[KEY] = z; } catch { } box.onclick = null; box.style.display = 'none'; ok([z, n]); };
     for (const z in SRVV) off.push(net.on(`srv/${z}/slot`, v => { N[z] = v || {}; if (!zam) draw(); })); off.push(net.on(`u/${net.uid}/p`, v => { ja = v; if (!zam) draw(); })); const iv = setInterval(() => zam || draw(), 5000); if (url || SRVV[s]) return void chod(url || s); draw(); box.style.display = 'flex'; box.onclick = e => { const z = e.target.closest('[data-z]'); if (z && !z.disabled) chod(z.dataset.z); };
   });
 }

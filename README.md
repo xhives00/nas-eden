@@ -9,6 +9,10 @@
 - Rybky sú v `src/rybky.js`, lovenie v `src/lov.js`, loď, móla a voľné zvieratá v `src/more.js`, poklad, delo a trampolíny v `src/ostrovy.js`, tvar ostrovov v `src/zem.js`, hudba a zvuky v `src/zvuky.js`.
 - Skúšobný režim správcu (🛠️ alebo kláves P) je v `src/cheat.js`.
 
+## Kópia postavičky vo verejnej hre
+
+`src/zaloha.js` raz za minútu a pri odchode odloží postavičku, suroviny a poklady do prehliadača hráča. Keď sa v databáze stratia, pri ďalšom vstupe sa vrátia samé. Nie sú v nej stavby v spoločnej záhrade. Skúša to `test/zaloha.mjs` v emulátore aj s pravidlami databázy.
+
 ## Stráženie verejnej hry
 
 `straz/straz.mjs` beží každú hodinu cez GitHub Actions. Skontroluje, či stránka beží a či je v nej presne nasadený súbor, sčíta hráčov a stavby a upozorní na nezvyčajné skoky. Ukladá len súčty, do vetvy `statistika` (`stav.json`, `hodiny.json`, `dni.json`). Hru vypne hodnota `cfg/on = false` v databáze (voliteľne `cfg/msg` s oznamom), jedného hráča záznam `ban/<uid>`.
