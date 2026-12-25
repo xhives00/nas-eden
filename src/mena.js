@@ -1,5 +1,5 @@
-// Mená a vety pre verejnú verziu: vyberajú sa, nepíšu. Cudzie meno alebo veta mimo zoznamu sa u ostatných nikdy nezobrazí.
-import { JAZYK, __L } from './jazyk.js';
+// Mená a vety pre verejnú verziu. Meno je zo zoznamu alebo vlastné, ktoré prejde filtrom (slova.js); vety sú len zo zoznamu. Čo neprejde, sa u ostatných nikdy nezobrazí.
+import { JAZYK, __L } from './jazyk.js'; import { vhodne } from './slova.js';
 export const BOT = ['Knedlík', 'Pišta', 'Žuvačka', 'Gombík', 'Bublina'];
 const M = 'Veselý Rýchly Smelý Huňatý Ospalý Hladný Bystrý Tichý Šikovný Usmiaty Snehový Mlsný Ušatý Strapatý Žiarivý Dúhový Hravý Statočný Pružný Zvedavý Kockatý Mäkký Malý Veľký Letný Zimný Sladký Divoký Zlatý Čudný'.split(' '), F = M.map(m => m.replace(/ý$/, 'á').replace(/y$/, 'a'));
 const CH = 'Bupík Zajko Macko Ježko Kocúrik Psík Mráčik Koláčik Škriatok Dráčik Tučniak Bobor Krtko Vrabček Motýľ Slimáčik Hríbik Kamienok Gombík Perníček Banánik Orieštek Havko Šušeň Chrobáčik Krokodíl Lenivec Kaktus Rohlíček Balónik'.split(' '), DI = 'Líška Sovička Včielka Lienka Žabka Jahôdka Hviezda Vločka Kvapka Perinka Čučka Veverička Ovečka Kačička Rybka Žirafa Koza Mrkva Tekvička Palacinka Ponožka Čerešňa Myška Lama'.split(' ');
@@ -10,6 +10,6 @@ let TAM = null, SPAT = null; export const zobraz = n => JAZYK === 'sk' ? n : (TA
 export const noveMeno = () => zobraz(Math.random() < .55 ? any(M) + ' ' + any(CH) : any(F) + ' ' + any(DI));
 export const dobre = q => { const n = kanon(q); const [a, b, c] = typeof n === 'string' ? n.split(' ') : []; return c === undefined && (SM.has(a) && SCH.has(b) || SF.has(a) && SDI.has(b)); };
 const BOTI = new Set(BOT.map(n => '🤖 ' + n));
-export const meno = n => dobre(n) || BOTI.has(n) ? n : 'Bupík';
+export const meno = n => dobre(n) || BOTI.has(n) || vhodne(n) ? n : 'Bupík';
 export const FRAZY = ['Ahoj! 👋', 'Poď so mnou!', 'Pomôžeš mi?', 'Ideme stavať! 🔨', 'Hráme spolu? 🎲', 'Ďakujem! 💛', 'Super! 🎉', 'Počkaj ma!', 'Kde si?', 'Poďme do oblakov! ☁️', 'Pozor, škriatok! 🧝', 'Ideme na more! ⛵', 'Haha! 😄', 'Prepáč! 🙈', 'Áno!', 'Nie!', 'Som hladný 🍰', 'Dobrú noc! 🌙'];
 const SFR = new Set(FRAZY); export const veta = t => typeof t !== 'string' ? '' : SFR.has(t) ? t : (t.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu) || []).slice(0, 4).join('');

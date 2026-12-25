@@ -7,7 +7,8 @@
 - Novú minihru pridáš v `src/mini.js`.
 - Rozloženie sveta je v `src/zem.js`. Keď sa zmení, zvýš `SVET` v `src/game.js`: stavby, ktoré by stáli vo vode, sa samy presunú na najbližšie voľné miesto.
 - Rybky sú v `src/rybky.js`, lovenie v `src/lov.js`, loď, lodenica (v kóde a v databáze `molo`) a voľné zvieratá v `src/more.js`, poklad, delo a trampolíny v `src/ostrovy.js`, tvar ostrovov v `src/zem.js`, hudba a zvuky v `src/zvuky.js`.
-- Skúšobný režim správcu (🛠️ alebo kláves P) je v `src/cheat.js`.
+- Režim správcu (🛠️ alebo kláves P) je v `src/cheat.js`. V domácej hre ho má účet z `admin`, vo verejnej ten, koho číslo hráča je v databáze pod `spravca/<číslo> = true` (zapisuje sa len ručne v konzole). Správca verejnej hry smie na každom serveri meniť počasie všetkým (`pocasie`, platí pol hodiny), búrať, premenovať server, poslať hráča preč (`von`) a zakázať mu hru (`ban/<číslo>`). Vlastné počasie správcu je `world.adm`, rozkaz kráľa `world.sky`. Skúšky: `node test/spravca.mjs`, `node test/spravca-verejna.mjs`, v emulátore `node test/spravca-pravidla.mjs` a `node test/emu-spravca.mjs`.
+- Vlastné mená postáv a serverov prechádzajú filtrom v `src/slova.js` pri zadaní aj pri zobrazení, vo verejnej hre teda nepomôže ani upravený prehliadač. Nové slovo sa pridáva tam, skúša to `node test/slova.mjs` (zakázané slová sú v `test/slova-zle.txt` zakódované).
 
 ## Kópia postavičky vo verejnej hre
 
@@ -19,7 +20,7 @@
 
 Úvod verejnej hry (`vyber` v `src/verejne.js`) ponúka posledný server, zadanie kódu a založenie servera, kým ich hráč nemá plný počet. Tri spoločné servery sa ukazujú len tomu, kto na nich už hral. `kody: false` v `src/config.js` vráti starý výber.
 
-Vlastné servery (`src/kody.js`): štvormiestny kód bez samohlások a zameniteľných znakov, najviac dva na hráča a 1000 spolu, oboje stráži databáza. Kód sa nedá vypísať, dá sa len opýtať na konkrétny. Keď sa na serveri 90 dní nehrá, výber servera začne upozorňovať a po 100 dňoch ho hodinové stráženie zmaže (`straz/uprac.mjs`). Viac serverov povolí jednému hráčovi záznam `lim/<číslo hráča> = "5"` (text, najviac "9"). Skúšky: `node test/kody.mjs` nasucho, v emulátore `node test/kody-pravidla.mjs` (podvody) a `node test/emu-kody.mjs` (päť hráčov a koľko dát hranie prenesie).
+Vlastné servery (`src/kody.js`): štvormiestny kód bez samohlások a zameniteľných znakov, najviac dva na hráča a 1000 spolu, oboje stráži databáza. Kód sa nedá vypísať, dá sa len opýtať na konkrétny. Názov je v `kod/<kód>/n`: číslo zo zoznamu `MENA`, alebo vlastný ako `číslo obrázka:text`; majiteľ ho zmení cez 🔑. Keď sa na serveri 90 dní nehrá, výber servera začne upozorňovať a po 100 dňoch ho hodinové stráženie zmaže (`straz/uprac.mjs`). Viac serverov povolí jednému hráčovi záznam `lim/<číslo hráča> = "5"` (text, najviac "9"). Skúšky: `node test/kody.mjs` nasucho, v emulátore `node test/kody-pravidla.mjs` (podvody) a `node test/emu-kody.mjs` (päť hráčov a koľko dát hranie prenesie).
 
 Minihry sa nesmú zaseknúť: zakladateľ posiela tep (`hostStep` v `src/game.js`), keď zmĺkne, hru prevezme prihlásený hráč alebo sa do 16 sekúnd zruší. Dĺžku kola (1 až 5 minút, základ 2) si vyberá zakladateľ. Skúša to `node test/cakaren.mjs a` a `b`.
 

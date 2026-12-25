@@ -1,0 +1,14 @@
+// filter mien: čo má prejsť a čo nie; node test/slova.mjs
+import { skarede, uprav, vhodne } from '../src/slova.js'; import * as M from '../src/mena.js'; import { MENA } from '../src/kody.js'; import fs from 'fs';
+let zle = 0; const ok = (n, v) => { if (!v) { zle++; console.log('ZLE', n); } };
+const b = s => Buffer.from(s, 'base64').toString('utf8').split('|');
+// škaredé slová sú zakódované, aby nesvietili v teste
+const ZLE = b(fs.readFileSync('test/slova-zle.txt', 'utf8').trim());
+for (const t of ZLE) ok('prešlo: ' + t, skarede(t));
+const DOBRE = 'Zajko|Zuzka|Pišta|Šimon|Špicatý Ježko|Sekunda|Opica|Opička|Opičí kráľ|Kopica|Srandista|Sranda|Vankúš|Bratislava|Kokos|Kokosák|Kakadu|Kakaovník|Rita|Britney|Marika|Peter Pan|Ivana|Kubko a Maťko|Fíha|Fučko|Fučík|Karolína|Anička 2015|Dominik|Anastázia|Kurňa|Kuracie krídelko|Kurča|Kura|Kuriatko|Pikaču|Picasso|Piškótka|Pišťalka|Smrdko|Smrad|Smrek|Prdík|Sova|Suknička|Súkenník|Kozička|Krava Milka|Osol|Somárik|Ovečka|Vtáčik|Pero|Marsch|Barsch|Assassin|Classic|Dickens|Hanka|Hurá|Hurikán|Jebudka|Cukrík|Cucoriedka|Cukor|Cikcak|Cibuľa|Cipísek|Cicuška|Cica|Mačička Cica|Rytier|Ryťko|Rytmus|Kritik|Debilná|Idol|Blesk|Blboun|Mrkvička|Šuriho|Šukri|Šúľanec|Šulo|Penisťan|Séria|Serenáda|Sergej|Slivka|Šľapka|Hovorca|Hovädzina|Analýza|Banán|Kaktus|Kaktusák|Doktor|Traktor|Cigara|Zidane|Židlička|Nazaret|Negatív|Vikingovia|Naša lúka|Tajná skrýša|Hrad u Zuzky|Les víl|Jahôdkovo|U nás doma|Svet 4 sestier|Kunigunda|Kundrát|Sekundička|Hajko|Magnólia|Kapitán Fuk|Asterix|Nahliadni|Nahuja|Skapinkovo|Drozd|Tit|Titanik|Uršuľa|Spastik|Scheherezáda|Švihák|Svinka|Zabíjačka|Schwanzer|Pina|Dana Scully|Kiki|Pipi|Pipina|Bobo|Dodo|Mišo-Pišo|Ľubo|Ňufáčik|Ôsmak|Dračica|Kurz|Kurva'.split('|');
+const NEVADI = new Set(['Debilná', 'Blboun', 'Penisťan', 'Šľapka', 'Kapitán Fuk', 'Spastik', 'Kurva', 'Nahuja']); // tieto majú alebo smú neprejsť
+for (const t of DOBRE) if (!NEVADI.has(t)) ok('zbytočne zakázané: ' + t, !skarede(t)); ok('kontrola kontroly', skarede('Kurva') && skarede('Debilná'));
+for (let i = 0; i < 4000; i++) { const n = M.noveMeno(); if (!M.dobre(n) || skarede(n)) { ok('meno zo zoznamu: ' + n, false); break; } } for (const [, n] of MENA) ok('server zo zoznamu: ' + n, vhodne(n));
+ok('úprava', uprav('  <b>Zu"zka</b>  @gmail.com ') === 'bZuzkab gmailcom' && uprav('0905123456') === '0905' && uprav('a'.repeat(50)).length === 20 && uprav('Žofka--X') === 'Žofka-X'); ok('vhodné', vhodne('Žofka 7') && !vhodne('7') && !vhodne('Zuzka!') && !vhodne('Admin') && !vhodne('Spr4vca hry') && !vhodne('Привет') && !vhodne(5) && !vhodne(null));
+ok('zobrazenie', M.meno('Žofka 7') === 'Žofka 7' && M.meno('<img>') === 'Bupík' && M.meno('Debil') === 'Bupík' && M.meno('🤖 Knedlík') === '🤖 Knedlík' && M.meno('Veselý Zajko') === 'Veselý Zajko');
+console.log(zle ? `ZLE ${zle}` : `VŠETKO OK (${ZLE.length} zlých, ${DOBRE.length} dobrých)`); process.exit(zle ? 1 : 0);
