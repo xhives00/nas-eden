@@ -1,0 +1,5 @@
+// Prehľad verejnej hry pre správcu: node prehlad/build.mjs [emu] vytvorí prehlad.html a prehlad.js v docs-verejna/ (emu: v test/emu-prehlad/, proti emulátoru).
+import { build } from 'esbuild'; import fs from 'fs'; import { createHash } from 'crypto';
+const emu = process.argv[2] === 'emu', kam = emu ? 'test/emu-prehlad' : 'docs-verejna', plugins = emu ? [{ name: 'emu', setup(b) { b.onLoad({ filter: /src\/config\.js$/ }, () => ({ contents: "export const VEREJNE={apiKey:'x',projectId:'demo-eden',databaseURL:'http://127.0.0.1:9000?ns=demo-eden-default-rtdb',emu:1,sucty:'/sucty/'}" })); } }] : [];
+const js = (await build({ entryPoints: ['prehlad/prehlad.js'], bundle: true, minify: true, format: 'esm', target: 'es2021', write: false, plugins })).outputFiles[0].text;
+fs.mkdirSync(kam, { recursive: true }); fs.writeFileSync(`${kam}/prehlad.js`, js); fs.writeFileSync(`${kam}/prehlad.html`, fs.readFileSync('prehlad/prehlad.html', 'utf8').replace('<!--JS-->', `<script type="module" src="prehlad.js?${createHash('sha1').update(js).digest('hex').slice(0, 8)}"></script>`));

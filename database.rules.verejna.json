@@ -59,6 +59,12 @@
     ".read": "auth != null && auth.uid === $uid"
    }
   },
+  "spravca": {
+   ".write": false,
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid"
+   }
+  },
   "kod": {
    "$k": {
     ".read": "auth != null",
@@ -127,7 +133,7 @@
    }
   },
   "taj": {
-   ".read": false,
+   ".read": "auth != null && root.child('spravca').child(auth.uid).val() === true",
    "$m": {
     ".read": "auth != null && root.child('mie').child($m).child('p').val() < now - 8640000000",
     ".write": "auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (newData.exists() ? !root.child('kod').child(newData.val()).exists() && newData.parent().parent().child('kod').child(newData.val()).child('u').val() === auth.uid && newData.parent().parent().child('kod').child(newData.val()).child('m').val() === $m && newData.parent().parent().child('mie').child($m).child('t').val() === newData.parent().parent().child('kod').child(newData.val()).child('t').val() : !newData.parent().parent().child('mie').child($m).exists())",
