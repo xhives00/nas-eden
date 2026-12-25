@@ -2,7 +2,7 @@ import * as T from 'three';
 import { litM, dom } from './domy.js';
 import { blob, rim, E, P } from './blob.js';
 import { TREES, TS, ROCKS, DECO, JUMP } from './priroda.js';
-import { SIZE, ARENA, FARX, ISLE, ISLES, SPAWN, SQUARE, CRATER, ICE, ICE2, LAKES, BRIDGES, NODE, vn, riverX, desert, isleAt, isleById, height, season, seasonAt, biome, deck, snowy, TALL, OBEC, hora, odChodnika } from './zem.js';
+import { ostrovcek, SIZE, ARENA, FARX, ISLE, ISLES, SPAWN, SQUARE, CRATER, ICE, ICE2, LAKES, BRIDGES, NODE, vn, riverX, desert, isleAt, isleById, height, season, seasonAt, biome, deck, snowy, TALL, OBEC, hora, odChodnika } from './zem.js';
 import { clamp, lerp, smooth, rng, hash, geo, mat, mesh, sfx } from './util.js';
 import { createDazd } from './dazd.js';
 export { SIZE, ARENA, FARX, ISLE, SPAWN, SQUARE, LAKES, BRIDGES, NODE, riverX, height, season, seasonAt, biome } from './zem.js';
@@ -41,7 +41,7 @@ export function createWorld(scene, low) {
   const tiles = [], regions = [];
   const land = (cx, cz, NT) => {
     const N = NT * TILE, L = N + 1, H = new Float32Array(L * L), cs = new Float32Array(L * L * 3), bi = new Float32Array(L * L * 2), ht = new Float32Array(L * L * 4), dp = new Uint8Array(L * L), c = swatch[1], X = i => cx + (i - N / 2) * STEP, Z = j => cz + (j - N / 2) * STEP;
-    for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) H[j * L + i] = height(X(i), Z(j));
+    for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) H[j * L + i] = ostrovcek(X(i), Z(j)) ? -2.4 : height(X(i), Z(j)); // ostrovčeky majú vlastnú, jemnejšiu zem
     for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) { const a = j * L + i, x = X(i), z = Z(j), h = H[a]; dp[a] = clamp((h + 2.4) / 3.4, 0, 1) * 255; if (h < -2.3) { ht[a * 4 + 3] = 8 + h; continue; } const [sand, snow] = paint(x, z, h, c); cs[a * 3] = c.r; cs[a * 3 + 1] = c.g; cs[a * 3 + 2] = c.b; bi[a * 2] = sand; bi[a * 2 + 1] = snow;
       const isle = isleAt(x, z), au = isle ? 0 : season(x, z)[2], ds = Math.hypot(x - SPAWN[0], z - SPAWN[1]), den = smooth(.8, 1.15, h) * (1 - snow) * (1 - (isle ? 0 : desert(x, z))) * (1 - au * .45) * smooth(4.6, 6.2, ds) * (isle?.id === 'drh' ? h < 23 ? smooth(1.6, 2.4, odChodnika(x, z)) * (1 - smooth(.2, .5, hora(x - isle.x, z - isle.z)[1])) : 0 : 1 - smooth(7, 11, h) * (isle ? 1 : .2)) * (isle ? { cuk: .55, pir: .6, skr: .4 }[isle.id] || 1 : 1) * (.55 + .6 * vn(x * .13 + 5, z * .13 + 31)); ht.set([c.r, c.g, c.b, Math.round(clamp(den, 0, 1) * 15) * 32 + Math.min(h, 23.9) + 8], a * 4); }
     for (let tj = 0; tj < NT; tj++) for (let ti = 0; ti < NT; ti++) {

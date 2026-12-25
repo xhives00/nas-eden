@@ -47,6 +47,20 @@ export const kraj = (x, z) => { if (!Number.isFinite(x + z)) return [...SPAWN]; 
 export const isleAt = (x, z, m = 14) => { if (x * x + z * z < 48400) return null; if (x < -600) return OBLAK; for (const I of ISLES) { const a = x - I.x, b = z - I.z; if (a * a + b * b < (I.r + m) * (I.r + m)) return I; } return null; };
 export const onIsle = (x, z) => !!isleAt(x, z), isleById = id => ISLES.find(I => I.id === id);
 export const onIce = (x, z) => [ICE, ICE2].some(I => Math.hypot(x - I[0], z - I[1]) < I[2] * .88), snowy = b => b === 3 || b === 6;
+// Malé ostrovčeky na šírom mori: H kopce [x, z, šírka, výška] od stredu, každý má vlastnú záhadu (src/ostrovceky.js)
+export const OSTROVCEKY = [
+  { id: 'palma', n: 'Ostrovček jednej palmy', i: '🌴', x: 80, z: 200, r: 11, H: [[-1, -1, 8, .8]], d: 'Na piesku je krížik. Že by tam niekto niečo zakopal?' },
+  { id: 'majak', n: 'Starý maják', i: '🗼', x: 170, z: 90, r: 11, H: [[0, 0, 7, 1.6]], d: 'Už dávno nesvieti. Skús ho rozsvietiť!' },
+  { id: 'koryt', n: 'Korytnačí ostrov', i: '🐢', x: -65, z: 210, r: 11, H: [[0, 0, 10, 2.8]], d: 'Moment, tento ostrov dýcha!' },
+  { id: 'vrak', n: 'Vrak lode Buchta', i: '⚓', x: -155, z: 350, r: 13, H: [], d: 'Truhlicu kapitána Buchtu stráži krab Klepeto.' },
+  { id: 'perla', n: 'Ostrov obrej mušle', i: '🦪', x: 235, z: -65, r: 10, H: [], d: 'Mušľa zíva a v papuľke jej niečo svieti.' },
+  { id: 'jasky', n: 'Krištáľová jaskyňa', i: '💎', x: -175, z: -246, r: 11, H: [[0, -3, 9, 1.2]], d: 'Krištály zvonia, keď sa ich dotkneš.' },
+  { id: 'hlavy', n: 'Spievajúce hlavy', i: '🗿', x: 396, z: -50, r: 12, H: [[0, -2, 9, .7]], d: 'Tri kamenné hlavy čakajú, kto si s nimi zaspieva.' },
+  { id: 'kupele', n: 'Kapybarie kúpele', i: '♨️', x: -40, z: -200, r: 11, H: [], d: 'Horúci prameň uprostred mora. Kapybary už sedia vnútri.' },
+  { id: 'sopka', n: 'Bublinková sopka', i: '🫧', x: 385, z: -200, r: 13, H: [], d: 'Namiesto lávy chrlí bubliny. A občas aj návštevníkov.' }
+];
+export const ostrovcek = (x, z, m = 0) => { if (x < -600 || x * x + z * z < 28000) return null; for (const I of OSTROVCEKY) { const a = x - I.x, b = z - I.z, r = I.r + m; if (a < r && a > -r && b < r && b > -r && a * a + b * b < r * r) return I; } return null; };
+const vyskaO = (I, x, z) => { const a = x - I.x, b = z - I.z, q = Math.hypot(a, b); let h = 1 + (vn(x * .3, z * .3) - .5) * .35; for (const [i, j, s, k] of I.H) { const d = Math.hypot(a - i, b - j) / s; if (d < 1) h += k * (1 - smooth(0, 1, d)); } if (I.id === 'sopka') h += 4 * (1 - smooth(1.6, 7, q)) - .6 * (1 - smooth(1, 1.7, q)); if (I.id === 'kupele') h = lerp(.2, h, smooth(3, 3.7, q)); return lerp(h, -2.4, smooth(I.r - 5, I.r, q + (I.id === 'koryt' ? 0 : (vn(x * .2, z * .2) - .5) * 3))); };
 export function height(x, z) {
   if (x > FARX) return 0; if (x < -600) return oblH(x - OBLAK.x, z - OBLAK.z);
   const I = isleAt(x, z, 20); if (I) {
@@ -56,7 +70,7 @@ export function height(x, z) {
     if (I.ice) { const d = Math.hypot(x - ICE2[0], z - ICE2[1]); if (d < ICE2[2] * 1.3) h = lerp(.7, h, smooth(ICE2[2] * .85, ICE2[2] * 1.3, d)); }
     return lerp(h, -2.4, smooth(I.r - 13, I.r, q + (vn(x * .09, z * .09) - .5) * 10));
   }
-  const r = Math.hypot(x, z); if (r > SIZE + 6) return -2.4;
+  const r = Math.hypot(x, z); if (r > SIZE + 6) { const o = ostrovcek(x, z); return o ? vyskaO(o, x, z) : -2.4; }
   let h = 1.5 + (vn(x * .05 + 9, z * .05 + 5) - .5) * 2.2 + (vn(x * .16, z * .16) - .5) * .35;
   const D = desert(x, z); if (D) h += D * (.9 + Math.sin(x * .15 + Math.sin(z * .08) * 2.2 + z * .05) * .9);
   for (const [i, j, s, k] of HILLS) { const d = Math.hypot(x - i, z - j) / s; if (d < 1) h += k * (1 - smooth(0, 1, d)); }
@@ -70,6 +84,7 @@ export function height(x, z) {
 export const season = (x, z) => { const I = isleAt(x, z); if (I || x > 200) return I?.b === 6 ? [0, 0, 0, 1] : [0, 1, 0, 0]; const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
 export const seasonAt = (x, z) => { const w = season(x, z); return w.indexOf(Math.max(...w)); };
 // 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov, 11 Oblačné mesto, 12 Dračia hora
+export const suchoBlizko = (x, z, m) => isleAt(x, z, m) || ostrovcek(x, z, m); // veľký ostrov alebo ostrovček do m metrov od brehu
 export const biome = (x, z) => isleAt(x, z)?.b ?? (desert(x, z) > .5 ? 4 : seasonAt(x, z));
 export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove', 'na Ostrove škriatkov', 'v oblakoch', 'na Dračej hore'];
 // Mostíky cez potok: stred, smer naprieč vodou, polovica dĺžky a výška brehov.

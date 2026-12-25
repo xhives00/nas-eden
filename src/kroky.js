@@ -1,7 +1,7 @@
 // Kroky a drobnosti okolo: stopy, prach, lístie, špliechanie a poletovanie podľa miesta.
-import { height, biome, onIce, riverX, SIZE, LAKES, FARX, isleAt, snowy, TALL, ISLES, naObl } from './zem.js';
+import { height, biome, onIce, riverX, SIZE, LAKES, FARX, isleAt, snowy, TALL, ISLES, OSTROVCEKY, naObl } from './zem.js';
 // vlny počuť len pri brehu: naplno pri vode, 11 m do vnútra ostrova a 22 m na mori už nič, a nie vo výške
-export const vlny = (x, z, y = 0) => { if (naObl(x) || x > FARX || y > 16) return 0; let e = SIZE - Math.hypot(x, z); for (const I of ISLES) e = Math.max(e, I.r - Math.hypot(x - I.x, z - I.z)); const c = e - 8, k = 1 - (c > 0 ? c / 11 : -c / 22); return k > 0 ? Math.min(1, k * 1.3) ** 1.5 * Math.min(1, (16 - y) / 8) : 0; };
+export const vlny = (x, z, y = 0) => { if (naObl(x) || x > FARX || y > 16) return 0; let e = SIZE - Math.hypot(x, z); for (const I of ISLES) e = Math.max(e, I.r - Math.hypot(x - I.x, z - I.z)); for (const I of OSTROVCEKY) e = Math.max(e, I.r - Math.hypot(x - I.x, z - I.z)); const c = e - 8, k = 1 - (c > 0 ? c / 11 : -c / 22); return k > 0 ? Math.min(1, k * 1.3) ** 1.5 * Math.min(1, (16 - y) / 8) : 0; };
 export const LEAF = [['#ffb7cf', '#ff9fc0', '#ffdbe6', '#a5cf58'], ['#7ac867', '#9be085', '#5fae55'], ['#f39a4b', '#ffb75c', '#e8604a', '#f6c24a'], ['#ffffff', '#eaf4ff', '#dcebfa'], ['#8fbf62', '#b9a55a'], ['#55bd7c', '#6bcd8c', '#ffd45e'], ['#ffffff', '#eaf4ff', '#cfeaff'], ['#ffb0d8', '#ffe2f1', '#a6dcff', '#ffe27a'], ['#ff8fd0', '#7ff0e0', '#ffe27a', '#a98bf2'], ['#7ecb5a', '#98dc6e', '#ffe566'], ['#b9d85a', '#ffcf4d', '#ff8fb1', '#8fd0e8'], ['#ffffff', '#ffe27a', '#ffd0e6', '#cfe6ff'], ['#e8604a', '#ffb0c8', '#8fd0a0', '#ffd84a']];
 const SANDC = '#c39a55', SNOWC = '#6f9ccc', WET = '#a98a5c';
 export function createSteps(X) {

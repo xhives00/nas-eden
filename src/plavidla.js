@@ -1,5 +1,5 @@
 // Škriatkovské plavidlá: pohyblivé plochy na mori. Krúžia podľa spoločného času, takže ich všetci vidia na tom istom mieste, a dá sa na ne naskočiť.
-import * as T from 'three'; import { mesh, hi, free, label, clamp, lerp } from './util.js'; import { ISLES, isleAt, SIZE, FARX, height } from './zem.js'; import { Dav } from './skriatok.js';
+import * as T from 'three'; import { mesh, hi, free, label, clamp, lerp } from './util.js'; import { ISLES, suchoBlizko, SIZE, FARX, height } from './zem.js'; import { Dav } from './skriatok.js';
 const R = Math.random, TAU = Math.PI * 2, two = f => [...f(1), ...f(-1)], ring = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * TAU, i)).flat(), rr = (a, b) => a + R() * (b - a), any = a => a[Math.floor(R() * a.length)];
 // uzavretá trasa s rovnomernou rýchlosťou: body → tabuľka podľa prejdenej dĺžky
 export function trasa(B, v) {
@@ -64,7 +64,7 @@ export function createFleet(X) {
   // záchrana: kto spadol ďaleko od brehu, toho vylovia späť na palubu alebo ho delfín hodí na pevninu
   let hod = null; const zachran = dt => {
     if (hod) { if (!play() || S.ride?.boat) { hod = null; return; } hod.t = Math.min(1, hod.t + dt / hod.d); const c = hod.id ? svet(T0.get(hod.id), 0, 0) : hod.c, y1 = hod.id ? 2.2 : height(...c) + .5; S.x = lerp(hod.a, c[0], hod.t); S.z = lerp(hod.b, c[1], hod.t); S.y = lerp(.3, y1, hod.t) + Math.sin(hod.t * Math.PI) * 7; S.vy = -.01; if (hod.t >= 1) { W.on = hod.id || null; hod = null; } return; }
-    if (!W.vo || S.act !== 'swim') return; const far = Math.hypot(S.x, S.z) > SIZE + 5 && !isleAt(S.x, S.z, 8); if (!far) { W.vo = .01; return; } if (W.blizko(S.x, S.z, 11)) return; if ((W.vo += dt) < 2.2) return; W.vo = 0; let id = null, m = 55; for (const [k, p] of T0) { const d = dist(p[0], p[1]); if (d < m) { m = d; id = k; } }
+    if (!W.vo || S.act !== 'swim') return; const far = Math.hypot(S.x, S.z) > SIZE + 5 && !suchoBlizko(S.x, S.z, 8); if (!far) { W.vo = .01; return; } if (W.blizko(S.x, S.z, 11)) return; if ((W.vo += dt) < 2.2) return; W.vo = 0; let id = null, m = 55; for (const [k, p] of T0) { const d = dist(p[0], p[1]); if (d < m) { m = d; id = k; } }
     const a = S.x, b = S.z; if (id) { hod = { t: 0, d: 1.5, a, b, id }; toast('🥅 Škriatkovia ťa vylovili sieťkou na motýle. Vitaj späť na palube!'); } else { let c = [S.x / Math.hypot(S.x, S.z) * 148, S.z / Math.hypot(S.x, S.z) * 148], q = Math.hypot(S.x, S.z) - 148, st = [0, 0]; for (const I of ISLES) { const e = Math.hypot(S.x - I.x, S.z - I.z); if (e - I.r < q) { q = e - I.r; st = [I.x, I.z]; c = [I.x + (S.x - I.x) / e * (I.r - 7), I.z + (S.z - I.z) / e * (I.r - 7)]; } } for (let i = 0; i < 12 && height(...c) < .4; i++) c = [lerp(c[0], st[0], .06), lerp(c[1], st[1], .06)]; hod = { t: 0, d: 1.9, a, b, c }; toast('🐬 Delfín ťa hodil na breh. Jupííí!'); sfx.delfin(1); }
     S.vy = -.01; S.y = .3; sfx.boing(1); fx.splash(a, b, 16, 4); if (S.ride?.kind) X.getOff();
   }; W.hod = () => !!hod;
