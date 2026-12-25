@@ -7,7 +7,7 @@ const DOMA = {
   appId: '1:27691622835:web:cc4afb3ee5ea4a32c82bc6',
 };
 // verejná hra má vlastný projekt, aby sa rodinnej záhrady nedotkla
-const VEREJNE = {
+export const VEREJNE = {
   apiKey: 'AIzaSyC-l1gCJBJ0Mp54r4bm7awt8Ts5u1DHeWs',
   authDomain: 'bupici-hra.firebaseapp.com',
   databaseURL: 'https://bupici-hra-default-rtdb.europe-west1.firebasedatabase.app',

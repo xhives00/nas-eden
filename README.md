@@ -9,6 +9,10 @@
 - Rybky sú v `src/rybky.js`, lovenie v `src/lov.js`, loď, móla a voľné zvieratá v `src/more.js`, poklad, delo a trampolíny v `src/ostrovy.js`, tvar ostrovov v `src/zem.js`, hudba a zvuky v `src/zvuky.js`.
 - Skúšobný režim správcu (🛠️ alebo kláves P) je v `src/cheat.js`.
 
+## Stráženie verejnej hry
+
+`straz/straz.mjs` beží každú hodinu cez GitHub Actions. Skontroluje, či stránka beží a či je v nej presne nasadený súbor, sčíta hráčov a stavby a upozorní na nezvyčajné skoky. Ukladá len súčty, do vetvy `statistika` (`stav.json`, `hodiny.json`, `dni.json`). Hru vypne hodnota `cfg/on = false` v databáze (voliteľne `cfg/msg` s oznamom), jedného hráča záznam `ban/<uid>`.
+
 ## Skúšky
 
 `node build.mjs emu` a potom napríklad `Q='?q=1' node test/hraj.mjs 5` (roboti odohrajú celý postup), `test/kolo.mjs varenie,preteky` (celé kolá minihier), `test/n2.mjs` (plavba na ostrov), `test/n9.mjs plavba` (ostrovy; aj `skok`, `poklad`, `delo`, `dobroty`, `stavby`, `zvery`), `test/isl.mjs lad,cuk` (obrázky ostrovov), `test/ruiny.mjs` (pozostatky; aj `naopak`, `tanec`, `caj` pre Ostrov škriatkov), `test/skr.mjs disko` (škriatkovia; aj `prosba`, `lod`), `test/more.mjs` (vodné zvieratá), `test/srv.mjs` (dva servery), `test/n10.mjs` (nič nevhodné pre deti), `test/kat.mjs` (okno stavieb), `test/prenos.mjs` (presun stavieb), `test/profil.mjs` (kde sa míňa čas procesora).

@@ -1,0 +1,27 @@
+name: Stráženie verejnej hry
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['straz/**', '.github/workflows/straz.yml']
+permissions:
+  contents: write
+concurrency: straz
+jobs:
+  straz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Doterajšie súčty
+        run: git fetch -q origin statistika && git worktree add -q statistika origin/statistika || mkdir -p statistika
+      - run: node straz/straz.mjs statistika
+      - name: Uložiť do vetvy statistika (jediný commit, nech história nerastie)
+        run: |
+          cd statistika && rm -rf .git && git init -q -b statistika && git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Štatistika $(date -u +%FT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" statistika
