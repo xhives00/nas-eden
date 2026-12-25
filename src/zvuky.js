@@ -58,7 +58,7 @@ export const sfx = {
 let beds; const BED = { more: ['lowpass', 620, .5, .11, 420], pena: ['bandpass', 2600, .6, .11, 900], vietor: ['bandpass', 420, 1.6, .07, 210], potok: ['bandpass', 1050, .8, .9, 160], dazd: ['highpass', 2600, .4, .3, 200] };
 export function ambient(lv) { // cieľové hlasitosti 0–1
   if (!ac) return; if (!beds) { beds = {}; let i = 0; for (const k in BED) { const [type, f, Q, lf, dp] = BED[k], n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), sw = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), l2 = ac.createGain(); n.buffer = nb; n.loop = true; n.playbackRate.value = [.5, .8, .6, .9, 1][i]; b.type = type; b.frequency.value = f; b.Q.value = Q; g.gain.value = 0; l.frequency.value = lf; lg.gain.value = dp; l2.gain.value = k === 'potok' || k === 'dazd' ? .12 : .42; sw.gain.value = .55; l.connect(lg).connect(b.frequency); l.connect(l2).connect(sw.gain); n.connect(b).connect(sw).connect(g).connect(ambB); n.start(0, i * .3); l.start(); beds[k] = g; i++; } }
-  for (const k in BED) beds[k].gain.setTargetAtTime((lv[k] || 0) * { more: .3, pena: .12, vietor: .2, potok: .1, dazd: .07 }[k], ac.currentTime, .6);
+  for (const k in BED) beds[k].gain.setTargetAtTime((lv[k] || 0) * { more: .13, pena: .05, vietor: .2, potok: .1, dazd: .07 }[k], ac.currentTime, .6);
 }
 // ---------------- hudba: každé miesto má vlastnú pesničku ----------------
 // mel: jeden znak je osminka, číslica/písmeno = stupeň stupnice, - drží tón, . ticho; ch: základ akordu na takt
@@ -115,7 +115,7 @@ let nx = 3, nx2 = 6; const VOICE = { sliepka: 1, ovecka: 1, koza: 1, prasa: 1, k
 export function director(dt, c) {
   if (!ok()) return; const any = L => L[Math.floor(R() * L.length)];
   if ((nx -= dt) < 0) { nx = rr(4, 10) * (c.arena ? 2 : 1); const P = []; if (!c.arena) {
-    if (c.more > .25) P.push(['cajka', .5 * c.more + .15], ['cajka', .3]); if (c.lod) P.push(['delfin', .5], ['velryba', .4], ['cajka', .5]); if (c.voda > .4) P.push(c.noc > .5 || R() < .4 ? ['zaba', .45] : ['drip', .7]);
+    if (c.more > .25) P.push(['cajka', .3 * c.more + .08]); if (c.lod) P.push(['delfin', .5], ['velryba', .4], ['cajka', .5]); if (c.voda > .4) P.push(c.noc > .5 || R() < .4 ? ['zaba', .45] : ['drip', .7]);
     if (c.noc > .5) P.push(['sova', .5], ['cvrcek', .8], ['cvrcek', .6]); else if (c.b === 0) P.push(['chirp', 1], ['slavik', 1], ['vcela', .6]); else if (c.b === 1) P.push(['slavik', .9], ['kukucka', .7], ['cvrcek', .4]); else if (c.b === 2) P.push(['datel', .7], ['rustle', .3], ['kukucka', .4]); else if (c.b === 3) P.push(['zvoncek', .5], ['brr', .3]); else if (c.b === 4) P.push(['piskanie', .25], ['cvrcek', .3]); else if (c.b === 5) P.push(['papagaj', .5], ['papagaj', .35], ['slavik', .6]); else if (c.b === 6) P.push(['zvoncek', .45], ['brr', .25], ['zvoncek', .3]); else if (c.b === 7) P.push(['zvoncek', .3], ['vcela', .5], ['slavik', .7], ['chichot', .2]); else if (c.b === 8) P.push(['sova', .4], ['cvrcek', .7], ['zaba', .35], ['zvoncek', .2]); else if (c.b === 9) P.push(['cajka', .45], ['papagaj', .35], ['piskanie', .25]); else if (c.b === 10) P.push(['chichot', .45], ['hm', .35], ['piskanie', .3], ['zaba', .25]);
     if (P.length) { const [k, v] = any(P); sfx[k](v * rr(1.1, 1.8)); } } }
   if ((nx2 -= dt) < 0) { nx2 = rr(3.5, 8); const near = (c.zver || []).filter(z => z[1] < 15 && VOICE[z[0]]); if (near.length) { const [k, d] = any(near); sfx[k](1.8 * clamp(1 - d / 18, .1, .9)); } }
