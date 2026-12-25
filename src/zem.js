@@ -31,6 +31,8 @@ const HILLS = [[-36, -34, 26, 13], [-10, -52, 16, 7], [44, 36, 18, 8], [50, -42,
 export const ICE2 = [ISLES[1].x + ISLES[1].ice[0], ISLES[1].z + ISLES[1].ice[1], ISLES[1].ice[2]]; export const CRATER = [ISLE.x - 14, ISLE.z - 16];
 export const desert = (x, z) => { const d = Math.hypot(x - 96, z - 74); return d > 66 ? 0 : 1 - smooth(34, 48, d + (vn(x * .06 + 50, z * .06 + 20) - .5) * 20); };
 // ktorý ostrov je na tomto mieste (m = koľko metrov okolo brehu ešte rátame); blízko záhrady odpovie hneď
+// najbližšie miesto vo svete: za hranicou je už len prázdno (rovnaká hranica platí pre lode aj lietanie)
+export const kraj = (x, z) => { if (!Number.isFinite(x + z)) return [...SPAWN]; if (x < -600) { const a = x + 760, d = Math.hypot(a, z); return d > 96 ? [a / d * 96 - 760, z / d * 96] : [x, z]; } const a = (x - 41) / 415, b = (z - 56) / 365, q = a ** 4 + b ** 4; if (q <= 1) return [x, z]; const k = .997 / q ** .25; return [41 + a * k * 415, 56 + b * k * 365]; };
 export const isleAt = (x, z, m = 14) => { if (x * x + z * z < 48400) return null; if (x < -600) return OBLAK; for (const I of ISLES) { const a = x - I.x, b = z - I.z; if (a * a + b * b < (I.r + m) * (I.r + m)) return I; } return null; };
 export const onIsle = (x, z) => !!isleAt(x, z), isleById = id => ISLES.find(I => I.id === id);
 export const onIce = (x, z) => [ICE, ICE2].some(I => Math.hypot(x - I[0], z - I[1]) < I[2] * .88), snowy = b => b === 3 || b === 6;

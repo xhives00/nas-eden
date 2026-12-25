@@ -9,7 +9,8 @@ export function setup(c) {
   sfxB = g(.36, out); musB = g(.5, out); ambB = g(1, out); { const d = ac.createDelay(1), f = ac.createBiquadFilter(), b = ac.createGain(), w = ac.createGain(); d.delayTime.value = .31; f.type = 'lowpass'; f.frequency.value = 1900; b.gain.value = .34; w.gain.value = .3; d.connect(f); f.connect(b); b.connect(d); f.connect(w); w.connect(musB); echo = d; }
   nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } beds = null; gate();
 }
-export function wakeAudio() { try { if (!ac) setup(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== 'running') ac.resume(); } catch { } }
+// na iPhone má hra znieť aj s vypnutým zvonením
+export function wakeAudio() { try { if (navigator.audioSession && !ac) navigator.audioSession.type = 'playback'; } catch { } try { if (!ac) setup(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== 'running') ac.resume(); } catch { } }
 const ok = () => ac && sound.v, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const env = (g, s, a, d, v) => { g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v, s + a); g.gain.exponentialRampToValueAtTime(.0001, s + d); };
 // tón: výška, začiatok, dĺžka, tvar, sila, cieľová výška; o: a nábeh, vib chvenie, q filter, bus
