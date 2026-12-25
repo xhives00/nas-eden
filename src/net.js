@@ -7,9 +7,9 @@ export async function localNet() {
   try { ch = new BroadcastChannel(KEY); } catch { }
   const put = (p, v) => { const k = p.split('/'), l = k.pop(); let o = D; for (const q of k) { if (typeof o[q] !== 'object' || !o[q]) { if (v == null) return; o[q] = {}; } o = o[q]; } if (v == null) delete o[l]; else o[l] = typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; };
   const fire = p => subs.forEach(s => (p === s.p || p.startsWith(s.p + '/') || s.p.startsWith(p + '/')) && s.f(copy(get(D, s.p))));
-  const write = (p, v) => { put(p, v); fire(p); ch?.postMessage([p, v ?? null, uid]); save(); }, save = () => { clearTimeout(timer); timer = setTimeout(() => { const { pos, match, ...r } = D.game || {}; if (r.s2) { const { pos, match, ...q } = r.s2; r.s2 = q; } ls.set(KEY, JSON.stringify({ game: r })); }, 300); };
-  for (const g of [D.game, D.game?.s2]) if (g) delete g.pos, delete g.match;
-  if (ch) ch.onmessage = e => { const [p, v, from, many] = e.data; if (p === '?') { for (const G of ['game/', 'game/s2/']) { const m = get(D, G + 'pos/' + uid); if (m) ch.postMessage([G + 'pos/' + uid, m, uid]); const q = get(D, G + 'players/' + uid); if (q?.name) ch.postMessage([G + 'players/' + uid, q, uid]); const x = get(D, G + 'match'); if (x && (x.host === uid || x.host === from)) ch.postMessage([G + 'match', x, uid]); } return; } if (many) for (const k in v) put(p + '/' + k, v[k]); else put(p, v); fire(p); };
+  const write = (p, v) => { put(p, v); fire(p); ch?.postMessage([p, v ?? null, uid]); save(); }, save = () => { clearTimeout(timer); timer = setTimeout(() => { const { pos, match, ...r } = D.game || {}; for (const s of ['s2', 's3']) if (r[s]) { const { pos, match, ...q } = r[s]; r[s] = q; } ls.set(KEY, JSON.stringify({ game: r })); }, 300); };
+  for (const g of [D.game, D.game?.s2, D.game?.s3]) if (g) delete g.pos, delete g.match;
+  if (ch) ch.onmessage = e => { const [p, v, from, many] = e.data; if (p === '?') { for (const G of ['game/', 'game/s2/', 'game/s3/']) { const m = get(D, G + 'pos/' + uid); if (m) ch.postMessage([G + 'pos/' + uid, m, uid]); const q = get(D, G + 'players/' + uid); if (q?.name) ch.postMessage([G + 'players/' + uid, q, uid]); const x = get(D, G + 'match'); if (x && (x.host === uid || x.host === from)) ch.postMessage([G + 'match', x, uid]); } return; } if (many) for (const k in v) put(p + '/' + k, v[k]); else put(p, v); fire(p); };
   ch?.postMessage(['?', 0, uid]);
   const gone = []; addEventListener('pagehide', () => gone.forEach(p => write(p, null)));
   const n = {

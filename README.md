@@ -1,4 +1,4 @@
-# Náš Eden
+# Boopíci
 
 3D hra do prehliadača. Zdroj je v `src/`, `npm run build` vytvorí hotovú stránku v `docs/`.
 
