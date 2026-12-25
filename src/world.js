@@ -2,7 +2,7 @@ import * as T from 'three';
 import { litM, dom } from './domy.js';
 import { blob, rim, E, P } from './blob.js';
 import { TREES, TS, ROCKS, DECO, JUMP } from './priroda.js';
-import { SKOK, ostrovcek, SIZE, ARENA, FARX, ISLE, ISLES, SPAWN, SQUARE, CRATER, ICE, ICE2, LAKES, BRIDGES, NODE, vn, riverX, desert, isleAt, isleById, height, season, seasonAt, biome, deck, snowy, TALL, OBEC, hora, odChodnika } from './zem.js';
+import { farbaDrahy } from './drahy.js'; import { SKOK, ostrovcek, SIZE, ARENA, FARX, ISLE, ISLES, SPAWN, SQUARE, CRATER, ICE, ICE2, LAKES, BRIDGES, NODE, vn, riverX, desert, isleAt, isleById, height, season, seasonAt, biome, deck, snowy, TALL, OBEC, hora, odChodnika } from './zem.js';
 import { clamp, lerp, smooth, rng, hash, geo, mat, mesh, sfx } from './util.js';
 import { createDazd } from './dazd.js';
 export { SIZE, ARENA, FARX, ISLE, SPAWN, SQUARE, LAKES, BRIDGES, NODE, riverX, height, season, seasonAt, biome } from './zem.js';
@@ -19,7 +19,7 @@ export const KRUHY = ['#ffd9bd', '#ffc9dd', '#ffeab0', '#c9efc4', '#c4e3ff', '#f
 function isleInk(I, x, z, h, c, q, n) {
   const K = INK[I.id], m = vn(x * .07 + 9, z * .07 + 71); c.set(K[0]).lerp(q.set(K[1]), n).lerp(q.set(K[2]), smooth(.56, .74, m) * .85); if (I.id === 'skr') c.lerp(QUILT[Math.floor(hash(Math.floor((x - I.x + .7) / PATCH), Math.floor((z - I.z + .7) / PATCH)) * 7)], .86); if (h > K[4] - 2) c.lerp(q.set(K[3]), smooth(K[4] - 2, K[4] + 3, h) * .9); if (h < .85) c.lerp(q.set(K[5]), 1 - smooth(.4, .85, h)); if (h < -.2) c.lerp(q.set(K[6]), smooth(.2, 1.4, -h));
   if (I.id === 'drh') { const e = hora(x - I.x, z - I.z)[1], o = odChodnika(x, z); c.lerp(q.set(n > .5 ? '#aaa2bd' : '#928ca9').lerp(swatch2.set(Math.sin(h * 1.7 + n * 5) > .25 ? '#c4b3c4' : '#847d9e'), .42 + .3 * Math.abs(Math.sin(h * 1.7 + n * 5))).lerp(swatch2.set('#7db887'), smooth(.55, .75, m) * .75), smooth(.3, .75, e + (n - .5) * .3)); if (h > .8) c.lerp(q.set(n > .5 ? '#ecd9ae' : '#dfc893'), 1 - smooth(1.1, 1.9, o)); }
-  if (I === SKOK && h > .7) { const d = Math.hypot(x - I.x, z - I.z), k = clamp(Math.floor((33 - d) / 5.2), 0, 5), e = (33 - d) / 5.2 - k; c.lerp(q.set(KRUHY[k]).lerp(swatch2.set('#ffffff'), k && e < .16 ? .8 : 0), smooth(.75, 1.05, h) * .95); }
+  if (I === SKOK && h > .7) { const d = Math.hypot(x - I.x, z - I.z), k = clamp(Math.floor((33 - d) / 5.2), 0, 5), e = (33 - d) / 5.2 - k; c.lerp(q.set(KRUHY[k]).lerp(swatch2.set('#ffffff'), k && e < .16 ? .8 : 0), smooth(.75, 1.05, h) * .95); const f = d > 32 && farbaDrahy(x - I.x, z - I.z); if (f) { c.lerp(q.set(f[0]), f[1] * .85); c.lerp(q.set(f[2]), f[3] * .7); } }
   for (const [i, j, s] of I.L) { const d = Math.hypot(x - I.x - i, z - I.z - j); if (d < s * 1.15) c.lerp(q.set(K[7]), 1 - smooth(s * .9, s * 1.15, d)); } if (I.ice) { const d = Math.hypot(x - ICE2[0], z - ICE2[1]) / ICE2[2]; if (d < 1.05) c.lerp(q.set(n > .5 ? '#a9dcf7' : '#c6ebfd'), 1 - smooth(.86, 1.05, d)); }
   return [1 - smooth(.45, .85, h), I.ice ? smooth(.6, 1, h) : 0];
 }
@@ -57,7 +57,7 @@ export function createWorld(scene, low) {
   const tileIx = new T.BufferAttribute(new Uint16Array(TILE * TILE * 6), 1); { let k = 0; const M = TILE + 1; for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) { const a = j * M + i, b = a + 1, c = a + M, d = c + 1; tileIx.array.set((i + j) % 2 ? [a, c, b, b, c, d] : [a, c, d, a, d, b], k); k += 6; } }
   regions.push(land(0, 0, 8), land(ISLE.x, ISLE.z, 4)); let reg = regions[0]; regions[1].isle = ISLE;
   // nové ostrovy sa vyrábajú po kúskoch až počas hry, aby sa štart nepredĺžil; kto k niektorému pláva, dostane ho prednostne
-  const later = [...ISLES.slice(1), SKOK].map(I => ({ I, f: () => { const q = land(I.x, I.z, 3); q.isle = I; regions.push(q); } }));
+  const later = [...ISLES.slice(1), SKOK].map(I => ({ I, f: () => { const q = land(I.x, I.z, I === SKOK ? 4 : 3); q.isle = I; regions.push(q); } }));
   const bed = new T.Mesh(new T.PlaneGeometry(1500, 1500).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: '#86bfc0' })); bed.position.y = -2.45; root.add(bed);
   const GR = low ? 1500 : 4200, RR = low ? 26 : 34, gb = new T.InstancedBufferGeometry(), gi = new Float32Array(GR * 4), gv = [], gt = []; for (const [a, h, o] of [[0, .42, 0], [2.1, .34, .05], [4.2, .37, -.04]]) { const c = Math.cos(a), s = Math.sin(a), w = .045, bx = c * .05 + o, bz = s * .05; gv.push(bx - s * w, 0, bz + c * w, bx + s * w, 0, bz - c * w, bx + c * .14, h, bz + s * .14); gt.push(0, 0, 1); } for (let i = 0; i < GR; i++) { gi[i * 4] = hash(i, 11); gi[i * 4 + 1] = hash(i, 23); gi[i * 4 + 2] = hash(i, 37); gi[i * 4 + 3] = hash(i, 41); } gb.setAttribute('position', new T.Float32BufferAttribute(gv, 3)); gb.setAttribute('tip', new T.Float32BufferAttribute(gt, 1)); gb.setAttribute('o', new T.InstancedBufferAttribute(gi, 4)); gb.instanceCount = GR;
   const gu = { ctr: { value: new T.Vector3() }, hm: { value: reg.tx }, hc: { value: new T.Vector3(reg.cx, reg.cz, reg.half) }, hl: { value: reg.L - 1 }, B: { value: Array.from({ length: 24 }, () => new T.Vector3(999, 999, 0)) }, lit: { value: new T.Color('#fff') }, fogC: { value: new T.Color() }, fogN: { value: 50 }, fogF: { value: 170 }, t: { value: 0 }, fo: { value: new T.Vector3() } }; W.grassU = gu;
