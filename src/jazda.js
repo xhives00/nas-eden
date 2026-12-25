@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { clamp, smooth, geo, mat } from './util.js';
 import { skin, skinned, mix } from './body.js';
-import { petGeo } from './critters.js';
+import { petGeo } from './critters.js'; import { jeKov, kovMat, kovKosti, leskni } from './kov.js';
 import { blob, C } from './blob.js';
 // L nohy [x, z, výška bedra, hrúbka, počet], H hlava [y, z otočného bodu, smer roviny y, z], T chvost [y, z, odkiaľ], W krídla [x, y, z, dĺžka, farby], sc veľkosť pri jazdení, sz kde sa sedí
 export const RIG = {
@@ -40,7 +40,7 @@ export function weigh(g, kind) {
   g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); return g;
 }
 // deka so sedlom, ktorá presne sadne na chrbát: polomer trupu sa odmeria z modelu
-const saddles = new Map(); const TRIM = ['#ffd84a', '#ffffff', '#ffffff', '#ffe066', '#ffffff', '#ff9ecb'], CLOTH = ['#e8504f', '#d9484a', '#8a5bd6', '#2f3b86', '#ff6fa6', '#2fa58a'];
+const saddles = new Map(); const TRIM = ['#ffd84a', '#ffffff', '#ffffff', '#ffe066', '#ffffff', '#ff9ecb', '#ffffff', '#ffd84a', '#ffe9a0'], CLOTH = ['#e8504f', '#d9484a', '#8a5bd6', '#2f3b86', '#ff6fa6', '#2fa58a', '#4f7fd0', '#e8413f', '#7a4fd0'];
 function saddle(kind, v, g) {
   const key = kind + v; let q = saddles.get(key); if (q) return q; const R = RIG[kind], p = g.attributes.position, si = g.attributes.skinIndex, zs = R.sz, w = kind === 'sliepka' || kind === 'pav' || kind === 'papagaj' ? .13 : .2; let top = 0, lo = 9;
   for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < .07 && Math.abs(p.getZ(i) - zs) < .09) { if (!si.getX(i)) top = Math.max(top, p.getY(i)); lo = Math.min(lo, p.getY(i)); }
@@ -51,8 +51,8 @@ function saddle(kind, v, g) {
   const s = geo([['s', mix('#8a5236', CLOTH[v], .2), 0, y + .035, zs, wide * .95, .05, w * .82], ['s', '#6f4029', 0, y + .075, zs + w * .82, wide * .55, .065, .05], ['s', '#6f4029', 0, y + .085, zs - w * .86, wide * .85, .075, .05]]); s.userData.keep = b.userData.keep = true; q = { b, s, y: y + .05, z: zs }; saddles.set(key, q); return q;
 }
 // roztiahnuté krídla: vysunú sa pri behu a vo vzduchu
-const FEATH = [['#fffaf2', '#f1d9b8', '#e8c49a'], ['#2fa58a', '#57c9a0', '#ffd84a'], ['#3f7fe0', '#4aa8f0', '#ffd84a'], ['#ffb86b', '#ffd59a', '#ff9f5a']], VARC = [null, ['#ffcf4d', '#ffe9a0', '#fff6d0'], ['#ff8a8a', '#fff08a', '#8ac8ff'], ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#ffffff'], ['#8fe3c8', '#d3fff0', '#ffffff']], wings = new Map();
-const wingGeo = (i, v) => { const k = i + 'w' + v; let q = wings.get(k); if (!q) { const [a, b, c] = VARC[v] || FEATH[i], f = (x, z, r, l, col) => C(.12, 0, 0, .07, x * l, 0, z * l, r, { c: col, k: .05, fl: 0 }); q = [1, -1].map(s => { const g = blob([C(0, 0, 0, .075, .42, .015, .06, .085, { c: a, k: .08 }), f(1, .02, .085, 1, b), f(.95, -.2, .09, .98, c), f(.82, -.36, .095, .95, b), f(.62, -.48, .1, .9, c), f(.38, -.5, .1, .8, b), C(.12, .03, .03, .09, .5, .04, 0, .1, { c: a, k: .06 })], { cell: .05 }).geo, p = g.attributes.position, ix = g.index.array; g.deleteAttribute('fur'); for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) * .55 + Math.sin(Math.min(1, p.getX(j)) * Math.PI) * .07); if (s < 0) { for (let j = 0; j < p.count; j++) p.setX(j, -p.getX(j)); for (let j = 0; j < ix.length; j += 3) { const t = ix[j]; ix[j] = ix[j + 1]; ix[j + 1] = t; } } g.computeVertexNormals(); g.userData.keep = true; return g; }); wings.set(k, q); } return q; };
+const FEATH = [['#fffaf2', '#f1d9b8', '#e8c49a'], ['#2fa58a', '#57c9a0', '#ffd84a'], ['#3f7fe0', '#4aa8f0', '#ffd84a'], ['#ffb86b', '#ffd59a', '#ff9f5a']], VARC = [null, ['#ffc53a', '#ffe08c', '#f2ab2e'], ['#ff8a8a', '#fff08a', '#8ac8ff'], ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#ffffff'], ['#8fe3c8', '#d3fff0', '#ffffff'], ['#d3dae6', '#eef2f9', '#b2bccd'], ['#e6edf6', '#fbfdff', '#c3d0e2'], ['#bfeaff', '#ecfbff', '#a9d4ff']], wings = new Map();
+const wingGeo = (i, v) => { const k = i + 'w' + v; let q = wings.get(k); if (!q) { const [a, b, c] = VARC[v] || FEATH[i], f = (x, z, r, l, col) => C(.12, 0, 0, .07, x * l, 0, z * l, r, { c: col, k: .05, fl: 0 }); q = [1, -1].map(s => { const g = blob([C(0, 0, 0, .075, .42, .015, .06, .085, { c: a, k: .08 }), f(1, .02, .085, 1, b), f(.95, -.2, .09, .98, c), f(.82, -.36, .095, .95, b), f(.62, -.48, .1, .9, c), f(.38, -.5, .1, .8, b), C(.12, .03, .03, .09, .5, .04, 0, .1, { c: a, k: .06 })], { cell: .05 }).geo, p = g.attributes.position, ix = g.index.array; g.deleteAttribute('fur'); for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) * .55 + Math.sin(Math.min(1, p.getX(j)) * Math.PI) * .07); if (s < 0) { for (let j = 0; j < p.count; j++) p.setX(j, -p.getX(j)); for (let j = 0; j < ix.length; j += 3) { const t = ix[j]; ix[j] = ix[j + 1]; ix[j + 1] = t; } } g.computeVertexNormals(); if (jeKov(v)) leskni(g); g.userData.keep = true; return g; }); wings.set(k, q); } return q; };
 // žiara červeného nosa
 let zM; const ziara = () => { if (!zM) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,90,90,.9)'); g.addColorStop(.4, 'rgba(255,60,70,.35)'); g.addColorStop(1, 'rgba(255,60,70,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); zM = new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthWrite: false, transparent: true, opacity: .6 }); } return zM; };
 const clothM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), PI2 = Math.PI * 2, mix1 = (a, b, t) => a + (b - a) * t;
@@ -60,9 +60,9 @@ const WALK = [.25, .75, 0, .5], GALOP = [.5, .64, 0, .12];
 export class Zver {
   constructor(kind, v = 0, seed = 0, ride = false) {
     const R = this.R = RIG[kind], g = petGeo(kind, v, seed), J = joints(kind); this.kind = kind; this.g = new T.Group(); const B = this.B = J.map(() => new T.Bone()); J.forEach((j, i) => { const o = j[3] < 0 ? [0, 0, 0] : J[j[3]]; B[i].position.set(j[0] - o[0], j[1] - o[1], j[2] - o[2]); if (j[3] >= 0) B[j[3]].add(B[i]); }); this.y0 = B[0].position.y;
-    this.m = new T.SkinnedMesh(g, skinned); this.m.castShadow = true; g.boundingSphere || g.computeBoundingSphere(); this.m.boundingSphere = new T.Sphere(g.boundingSphere.center.clone(), g.boundingSphere.radius * 1.5); this.g.add(B[0], this.m); this.g.updateWorldMatrix(true, true); this.sk = new T.Skeleton(B); this.m.bind(this.sk);
+    this.m = new T.SkinnedMesh(g, jeKov(v) ? kovKosti(v) : skinned); this.m.castShadow = true; g.boundingSphere || g.computeBoundingSphere(); this.m.boundingSphere = new T.Sphere(g.boundingSphere.center.clone(), g.boundingSphere.radius * 1.5); this.g.add(B[0], this.m); this.g.updateWorldMatrix(true, true); this.sk = new T.Skeleton(B); this.m.bind(this.sk);
     this.legs = []; for (let i = 5; i < B.length; i += 2) this.legs.push([B[i], B[i + 1]]); this.sc = (ride ? R.sc : 1) * (v ? ride ? 1.08 : 1.18 : 1); this.g.scale.setScalar(this.sc); this.f = seed * 1.7 % 6; this.t = seed % 50; this.a = this.sq = this.gl = this.air = this.mv = this.gr = 0; this.by = this.pi = this.ro = 0; this.leg = (R.L ? R.L[2] : .3) * this.sc;
-    if (R.W) this.wg = wingGeo(R.W[4], v).map((q, i) => { const m = new T.Mesh(q, skin); m.castShadow = true; m.visible = false; B[3 + i].add(m); return m; });
+    if (R.W) this.wg = wingGeo(R.W[4], v).map((q, i) => { const m = new T.Mesh(q, jeKov(v) ? kovMat(v) : skin); m.castShadow = true; m.visible = false; B[3 + i].add(m); return m; });
     if (ride) { const s = saddle(kind, v, g), h = new T.Mesh(s.b, clothM), k = new T.Mesh(s.s, mat); h.castShadow = true; for (const m of [h, k]) { m.position.y = -this.y0; B[0].add(m); } this.seat = [s.y * this.sc, s.z * this.sc]; this.pv = this.y0 * this.sc; }
     if (R.nos) { const n = this.nos = new T.Sprite(ziara()); n.position.set(R.nos[0], R.nos[1] - R.H[0], R.nos[2] - R.H[1] + .04); B[1].add(n); }
   }

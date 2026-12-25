@@ -79,13 +79,21 @@ export const KIND = {
   tucniak: { n: 'Tučniak', i: '🐧', g: 1, v: 9, j: 8.5, d: 'Raketa vo vode aj na snehu' }, medvedik: { n: 'Medvedík', i: '🧸', g: 1, v: 10.5, j: 15, k: ['cukrik', 260], d: 'Pruží ako želé a sypú sa z neho cukríky' }, drak: { n: 'Dráčik', i: '🐉', g: 1, v: 12, j: 10.5, gl: 2.2, fly: 9, d: 'Vo vzduchu zamáva krídlami deväťkrát' }, opica: { n: 'Opica', i: '🐒', g: 0, v: 12.5, j: 12.5, k: ['banan', 260], d: 'Rýchla, skočná a vždy má banán' },
   turbo: { n: 'Turbo slimák', i: '🐌', g: 1, v: 14.5, j: 9.5, d: 'Najrýchlejší zo všetkých. Naozaj' }
 };
-const SP = [['Zlatá', 'Zlatý', 'Zlaté'], ['Dúhová', 'Dúhový', 'Dúhové'], ['Hviezdna', 'Hviezdny', 'Hviezdne'], ['Cukríková', 'Cukríkový', 'Cukríkové'], ['Mätová', 'Mätový', 'Mätové']];
+const SP = [['Zlatá', 'Zlatý', 'Zlaté'], ['Dúhová', 'Dúhový', 'Dúhové'], ['Hviezdna', 'Hviezdny', 'Hviezdne'], ['Cukríková', 'Cukríkový', 'Cukríkové'], ['Mätová', 'Mätový', 'Mätové'], ['Strieborná', 'Strieborný', 'Strieborné'], ['Chrómová', 'Chrómový', 'Chrómové'], ['Diamantová', 'Diamantový', 'Diamantové']];
 export const petName = (k, v = 0) => v ? SP[v - 1][KIND[k].g] + ' ' + KIND[k].n.toLowerCase() : KIND[k].n;
 const NOVE = ['tucniak', 'medvedik', 'drak', 'opica', 'turbo']; // vlastná predpona, aby na nich nespadla staršia otvorená verzia
 export const rideKey = (k, v = 0) => (k === 'liska' ? 'zver' : NOVE.includes(k) ? 'nov' : 'pet') + `:${k}:${v}`;
 // čo vie vzácne zviera navyše, keď sa na ňom jazdí
-export const PERK = ['', 'cestou nájde zlatý kameň', 'beží rýchlejšie a necháva za sebou dúhu', 'skáče ku hviezdam', 'cestou nájde ovocie', 'nikdy sa neunaví'];
-export const SPECIAL = ['Zlatá', 'Dúhová', 'Hviezdna', 'Cukríková', 'Mätová'];
+export const PERK = ['', 'cestou nájde zlaté kamene', 'beží rýchlejšie a necháva za sebou dúhu', 'skáče ku hviezdam', 'cestou nájde ovocie', 'nikdy sa neunaví', 'beží rýchlejšie a cestou nájde krištáľ', 'najväčší rýchlik zo všetkých', 'beží, skáče, nikdy sa neunaví a cestou nájde krištáľ aj zlato'];
+export const SPECIAL = ['Zlatá', 'Dúhová', 'Hviezdna', 'Cukríková', 'Mätová', 'Strieborná', 'Chrómová', 'Diamantová'];
+// to isté v číslach: v rýchlosť, j výskok, u únava, n čo sa cestou nájde
+export const VIE = { 1: { n: { zlatak: 2 } }, 2: { v: 1.2 }, 3: { j: 1.35 }, 4: { n: { ovocie: 1 } }, 5: { u: 0 }, 6: { v: 1.12, n: { krystal: 1 } }, 7: { v: 1.35 }, 8: { v: 1.25, j: 1.35, u: 0, n: { krystal: 1, zlatak: 1 } } };
+// farebná guľôčka do okien a rebríček vzácnosti od najbežnejšej po najvzácnejšiu: [podoba, koľko zo 100 vzácnych návštev, stupeň 1 až 5]
+export const GULA = ['#cbbdb0', 'linear-gradient(160deg,#fff3c4,#ffc53a 38%,#b97a12 56%,#ffe08c)', 'conic-gradient(#ff8a8a,#ffc078,#fff08a,#9be59b,#8ac8ff,#c3a2ff,#ff8a8a)', '#6f80ea', '#ff8fc0', '#6fd6b0', 'linear-gradient(160deg,#fff,#d3dae6 40%,#8f9aae 58%,#eef2f9)', 'linear-gradient(180deg,#5aa2f2,#fff 46%,#2c3450 52%,#c3cbdc)', 'conic-gradient(from 20deg,#fff,#a9e4ff,#e6d8ff,#fff,#b8f3e6,#ffd9f0,#a9d4ff,#fff)'];
+export const REBRIK = [[5, 28, 1], [4, 23, 1], [3, 17, 2], [2, 12, 2], [6, 8, 3], [1, 6, 3], [7, 4, 4], [8, 2, 5]], STUPEN = ['', 'Bežnejšia', 'Zriedkavá', 'Vzácna', 'Veľmi vzácna', 'Najvzácnejšia'];
+export const poradie = v => REBRIK.findIndex(q => q[0] === v);
+// príde vzácne zviera? mam = podoby, ktoré už na farme bývajú, tie sa neopakujú. Čím viac ich je, tým zriedkavejšia je ďalšia návšteva. 0 = nikto
+export const vzacna = (mam, sanca, R = Math.random) => { const L = REBRIK.filter(q => !mam.includes(q[0])), w = L.reduce((a, q) => a + q[1], 0); if (!w || R() >= sanca * Math.max(.35, w / 100)) return 0; let r = R() * w; for (const q of L) if ((r -= q[1]) < 0) return q[0]; return L[L.length - 1][0]; };
 // vodné zvieratá na plavbu po mori: v rýchlosť, j výskok, t čo vie, kde býva (ostrov a smer od móla v radiánoch)
 export const MORSKE = {
   delfin: { n: 'Delfín', i: '🐬', v: 20, j: 11.5, t: ['🐬', 'Zapískať'], at: ['ostrov', .8], d: 'Najrýchlejší v mori a skáče ponad vlny' },

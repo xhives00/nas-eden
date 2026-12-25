@@ -23,4 +23,6 @@ Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a 
 
 Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhou z námestia. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
 
+Vzácne farby zvierat: rebríček, šance a schopnosti sú v `src/data.js` (`REBRIK`, `VIE`, `PERK`, `vzacna`), kovový a diamantový odlesk v `src/kov.js`. Podoby 1 až 8 sa zapisujú ako `v` pri zvierati vo výbehu, druhá rovnaká k tomu istému druhu nepríde (`navsteva` v `game.js`). Skúša to `node test/vzacne.mjs` (časti `cisla` a `hra`).
+
 Dračia hora je v `src/drachora.js`, tvar vrchu a chodníka v `src/zem.js` (`HORA`, `hora`, `chodnik`). Postup hráča je v `players/<id>/dho`: `s` skúška 0 až 6, `l` lampáše, `g` kolá na gongoch, `p` perly, `h` hniezdo, `c` farba draka, `t` rekord. Vlastný drak je jazda `drk:<farba>` a dostane sa zápisom `inv/l_jadrak`. Skúša ju `node test/drachora.mjs [od] [po]`, celý priechod po skúškach 0 1, 1 2 až 6 7.

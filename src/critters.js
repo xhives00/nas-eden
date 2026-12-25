@@ -2,18 +2,19 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { geo, hi } from './util.js';
 import { E, C, P, blob, line } from './blob.js';
-import { eyeAt, skin, mix } from './body.js';
+import { eyeAt, skin, mix } from './body.js'; import { jeKov, kovMat, leskni } from './kov.js';
 import { weigh } from './jazda.js';
 // Mäkké figúrky bez kostí: spoločníci, zvieratá na farme a mäkké čiapky. Každý tvar sa vyrobí raz a potom sa opakovane používa.
 const K = '#3a3040', PK = '#ff9eb5', two = f => [...f(1), ...f(-1)], ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * Math.PI * 2 / n, i)).flat(), cache = new Map();
 function make(key, f, cell) {
   let g = cache.get(key); if (!g) {
-    const d = f(), B = blob(d.s, { cell: d.cell || cell }), S = B.surf, x = [...(d.x || []).map(p => p)], L = []; B.geo.deleteAttribute('fur');
+    const d = f(), B = blob(d.s, { cell: d.cell || cell }), S = B.surf, x = [...(d.x || []).map(p => p)], L = [], kv = d.kov; if (kv) B.geo.setAttribute('kov', B.geo.attributes.fur); B.geo.deleteAttribute('fur');
     if (d.eye) { const [ex, ey, w, h, white, iris] = d.eye; for (const s of [1, -1]) x.push(...eyeAt(S, ex, ey, s, w, h || w * 1.25, white, iris)); }
     if (d.nose) { const [y, r, c] = d.nose, p = S(0, y); x.push(['S', c || K, 0, y, p[2] + r * .15, r, r * .75, r * .7]); }
     if (d.smile) { const [y, w, r, x0 = 0] = d.smile; L.push(...line(S, [[x0 - w, y + w * .45], [x0 - w * .5, y + w * .08], [x0, y], [x0 + w * .5, y + w * .08], [x0 + w, y + w * .45]], r || .01, '#5a3b45')); }
     if (d.cheek) { const [cx, cy, r] = d.cheek; for (const s of [1, -1]) { const p = S(cx * s, cy); x.push(['m', PK, p[0], p[1], p[2] - r * .1, r, r * .7, r * .3]); } }
-    g = mergeGeometries([B.geo, ...L, ...(x.length ? [geo(/^p[a-z]/.test(key) ? x.map(p => [p[0] === 's' || p[0] === 'S' ? Math.max(p[5], p[6] ?? p[5]) < .16 ? 'l' : 'm' : p[0] === 'l' ? 'z' : p[0], ...p.slice(1)]) : hi(x))] : [])]); g.userData.keep = true; cache.set(key, g);
+    const drob = x => geo(/^p[a-z]/.test(key) ? x.map(p => [p[0] === 's' || p[0] === 'S' ? Math.max(p[5], p[6] ?? p[5]) < .16 ? 'l' : 'm' : p[0] === 'l' ? 'z' : p[0], ...p.slice(1)]) : hi(x)), jas = x.filter(p => kv?.has(p[1])), mat = x.filter(p => !kv?.has(p[1]));
+    g = mergeGeometries(kv ? [B.geo, ...[...L, ...(mat.length ? [drob(mat)] : [])].map(q => leskni(q, 0)), ...(jas.length ? [leskni(drob(jas))] : [])] : [B.geo, ...L, ...(x.length ? [drob(x)] : [])]); g.userData.keep = true; cache.set(key, g);
   }
   const m = new T.Mesh(g, skin); m.castShadow = true; return m;
 }
@@ -56,8 +57,8 @@ const HD = {
 };
 export const HATN = { zimna: ['Zimná čiapka', '🧶'], zabka: ['Žabia čiapka', '🐸'] };
 export const hatMesh = id => HD[id] ? make('h' + id, HD[id], .046) : null;
-// ---------------- zvieratá na farme: v = 0 obyčajné, 1–5 vzácne ----------------
-const RB = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'], SP = [null, ['#ffcf4d', '#ffe9a0'], RB, ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#fff'], ['#8fe3c8', '#d3fff0']];
+// ---------------- zvieratá na farme: v = 0 obyčajné, 1–8 vzácne (1, 6, 7 a 8 sú kovy a diamant, viď kov.js) ----------------
+const RB = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'], SP = [null, ['#ffc53a', '#ffe08c', '#f2ab2e'], RB, ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#fff'], ['#8fe3c8', '#d3fff0'], ['#d3dae6', '#eef2f9', '#b2bccd'], ['#e6edf6', '#fbfdff', '#c3d0e2'], ['#bfeaff', '#ecfbff', '#a9d4ff', '#d6ccff']];
 const BASE = { sliepka: ['#fffaf2', '#d9925c', '#f6e2c4', '#8d6a58'], ovecka: ['#fffdf8', '#f7eee0'], pav: ['#3f86dd'], koza: ['#fffaf2', '#cbb59e', '#8d8078'], prasa: ['#ffb3c7', '#ffc6b8', '#e79aa9'], krava: ['#fffaf2', '#d99a6c'], ponik: ['#c98d5a', '#f3e3cd', '#9b8578', '#e8c08d'], kapybara: ['#b98058', '#c9966a', '#a87350'], korytnacka: ['#7cc983', '#5fb39a', '#a5c95f'], papagaj: ['#ff5f5f', '#4aa8f0', '#5fc96b', '#ffc23d'], liska: ['#f08a45'], tucniak: ['#4a5478', '#5b6791', '#43496b'], medvedik: ['#ff6f7f', '#ffc23d', '#5fcf86', '#6fb0ff'], drak: ['#6fcf8a', '#a98bf2', '#ff9a7a', '#5fb8e8'], opica: ['#a9714b', '#8d5f45', '#c08a5c'], turbo: ['#e8504f', '#4a8fe8', '#8a5bd6', '#4fb86a'], sob: ['#b57a4c'] };
 const leg = (c, x, z, h, r, f) => [[x, z], [-x, z], [x, -z], [-x, -z]].flatMap(([a, b]) => [C(a, h, b, r * 1.15, a, r, b, r, { c, k: .07 }), E(a, r * .7, b + .01, r * 1.12, r * .75, r * 1.2, { c: f, k: .02 })]);
 const PD = {
@@ -81,7 +82,7 @@ const PD = {
   // sob Rudko: dlhý ako jazvečík, aby sa naň zmestili dvaja
   sob: c => { const w = '#fff1dc', p = '#d3a06a', d = '#5d4033'; return { s: [E(0, .84, -.06, .34, .33, .72, { c }), C(0, .96, .46, .2, 0, 1.3, .7, .165, { c, k: .12 }), E(0, .98, .62, .2, .27, .17, { c: w, k: .08 }), E(0, 1.5, .78, .23, .225, .25, { c, k: .06 }), E(0, 1.38, 1.01, .16, .135, .15, { c: '#ecd0ab', k: .08 }), P(0, .56, -.06, .22, .16, .6, { c: w, ed: .06 }), ...Array.from({ length: 5 }, (_, i) => P((i % 2 ? .17 : -.15) + i * .01, 1.12, -.5 + i * .17, .055, .07, .055, { c: '#e8c49a', ed: .03 })), ...two(s => [C(.17 * s, 1.63, .7, .065, .42 * s, 1.66, .6, .025, { c, k: .03, fl: .6 }), C(.1 * s, 1.7, .7, .05, .25 * s, 2.02, .56, .044, { c: p, k: .03 }), C(.25 * s, 2.02, .56, .044, .33 * s, 2.36, .66, .026, { c: p, k: .02 }), C(.2 * s, 1.92, .6, .038, .44 * s, 2.06, .74, .024, { c: p, k: .02 }), C(.27 * s, 2.1, .58, .036, .53 * s, 2.3, .5, .022, { c: p, k: .02 })]), C(0, 1.0, -.74, .1, 0, 1.1, -.88, .05, { c: w, k: .05 }), ...leg(c, .19, .46, .55, .088, d)], x: [['t', '#e8413f', 0, 1.13, .62, .215, .215, .22, -.65], ...[-1, 0, 1].map(i => ['m', '#ffcf4d', i * .13, 1.0 + Math.abs(i) * .04, .82 - Math.abs(i) * .05, .055]), ['s', '#ff3344', 0, 1.42, 1.17, .085], ['l', '#ffd0d4', .025, 1.455, 1.235, .025], ['s', '#2fa58a', 0, 1.18, -.44, .24, .06, .2], ['s', '#ffd84a', 0, 1.165, -.44, .27, .05, .23]], eye: [.145, 1.55, .056, .074], smile: [1.31, .06, .009], cheek: [.19, 1.43, .042] }; }
 };
-const petMesh = (kind, v, seed) => { const s = SP[v], bs = BASE[kind], c = s ? s[0] : bs[seed % bs.length], l = s ? s[1] : mix(c, '#fffdf6', .4), at = i => s ? s[i % s.length] : c; const m = make(`p${kind}${v}${c}`, () => PD[kind](c, l, at, !!s), ['krava', 'ponik', 'kapybara', 'drak', 'medvedik'].includes(kind) ? .066 : .054); weigh(m.geometry, kind); return m; };
+const petMesh = (kind, v, seed) => { const s = SP[v], bs = BASE[kind], c = s ? s[0] : bs[seed % bs.length], l = s ? s[1] : mix(c, '#fffdf6', .4), at = i => s ? s[i % s.length] : c; const m = make(`p${kind}${v}${c}`, () => { const d = PD[kind](c, l, at, !!s); if (jeKov(v)) { d.kov = new Set(s); for (const p of d.s) p[p.ed === undefined ? 'f' : 'ff'] = d.kov.has(p.c) ? 1 : v === 8 ? .12 : .3; } return d; }, ['krava', 'ponik', 'kapybara', 'drak', 'medvedik'].includes(kind) ? .066 : .054); weigh(m.geometry, kind); if (jeKov(v)) m.material = kovMat(v); return m; };
 export const petGeo = (kind, v = 0, seed = 0) => petMesh(kind, v, seed).geometry;
 export function petModel(kind, v = 0, seed = 0) { const m = petMesh(kind, v, seed); if (v) m.scale.setScalar(1.18); return m; }
 // ---------------- veci do minihier (kľúč je smajlík, ktorý sa posiela v hre) ----------------
