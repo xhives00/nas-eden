@@ -63,4 +63,8 @@ Zdroj aj databáza sú po slovensky. `build.mjs` obalí texty, ktoré sú v slov
 
 ## Účty a prehľad vo verejnej hre
 
-Prihlasovanie (`src/prihlas.js`) sa zapína cez `ucet: true` v `src/config.js`, zatiaľ je vypnuté. Prehľad svetov `prehlad.html` stavia `prehlad/build.mjs`; kódy svetov vidí len zariadenie zapísané v databáze v `spravca/`.
+Prihlasovanie (`src/prihlas.js`) zapína `ucet: true` v `src/config.js`. Kto hral pred jeho zavedením bez účtu, môže ho odložiť. Prehľad svetov `prehlad.html` stavia `prehlad/build.mjs`; kódy svetov vidí len zariadenie zapísané v databáze v `spravca/`.
+
+## Hlasy a zvuky
+
+Nič sa nesťahuje okrem nástrojov a dažďa. `src/hlasy.js` skladá hlasy (mrmlanie postáv, jupííí, smiech), `src/rec.js` rozhoduje, čo zaznie pri vete, smajlíku alebo trúbení, a ostatní hráči to počujú podľa vzdialenosti. Skúšky: `node test/hlasy.mjs` (hlasitosť a ukážky), `node test/zvuky-hra.mjs`.

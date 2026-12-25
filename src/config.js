@@ -14,7 +14,7 @@ export const VEREJNE = {
   projectId: 'bupici-hra',
   appId: '1:824595980070:web:2c1811e3c660ff0a606be7',
   kody: true, // vlastné servery s kódom; false ich vypne a výber je ako predtým (tri spoločné)
-  ucet: false, // povinný účet cez mail alebo Google (src/prihlas.js); najprv zapnúť oba spôsoby v konzole Firebase, potom tu dať true a google tiež na true
-  google: false, // prenos postavičky cez Google: najprv ho treba zapnúť v konzole Firebase, potom tu dať true
+  ucet: true, // povinný účet cez mail alebo Google (src/prihlas.js); najprv zapnúť oba spôsoby v konzole Firebase, potom tu dať true a google tiež na true
+  google: true, // prenos postavičky cez Google: najprv ho treba zapnúť v konzole Firebase, potom tu dať true
 };
 export const CONFIG = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__ ? VEREJNE : DOMA;
