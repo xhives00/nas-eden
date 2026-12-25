@@ -1,0 +1,22 @@
+// Pravidlá databázy verejnej hry: node pravidla.mjs vytvorí database.rules.verejna.json.
+// Zapisovať do sveta smie len ten, kto drží jedno z desiatich miest na serveri. Cudzie stavby nikto nezbúra, kým nie sú 12 hodín opustené.
+import fs from 'fs';
+const ON = "auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists()", SRV = "root.child('srv').child($z)", IN = `${SRV}.child('in').child(auth.uid)`, TU = `${ON} && ${IN}.exists() && ${SRV}.child('slot').child(${IN}.val()).child('u').val() === auth.uid`, MOJE = "auth != null && auth.uid === $uid";
+const HODNOTA = 'newData.isNumber() || newData.isBoolean() || newData.isString() && newData.val().length <= 60', cislo = (a = -2000, b = 2000) => ({ '.validate': `newData.isNumber() && newData.val() >= ${a} && newData.val() <= ${b}` }), text = n => ({ '.validate': `newData.isString() && newData.val().length <= ${n}` }), NIC = { '.validate': false };
+// čokoľvek drobné: čísla, áno/nie a krátke texty, najviac do danej hĺbky
+const drobne = (h, i = 0) => h ? { '.validate': `newData.hasChildren() || ${HODNOTA}`, ['$k' + i]: { ...drobne(h - 1, i + 1) } } : { '.validate': HODNOTA };
+const vnutri = h => { const o = drobne(h); return Object.fromEntries(Object.entries(o).filter(([k]) => k !== '.validate')); };
+const DENNE = '/^(n|u|t|pc|mob|h[0-9][0-9]?|g_[a-z0-9]+)$/', SVET = '/^(nodes|match|party|gob|caught|chest|stats|wish|prosba|disko|host|kral|rozkaz|boats|fox)$/';
+const rules = {
+  cfg: { '.read': true, '.write': false }, ban: { '.read': false, '.write': false },
+  stat: { '.read': true, d: { $d: { '.validate': '$d.matches(/^20[0-9][0-9][0-9][0-9][0-9][0-9]$/)', $k: { '.write': ON + ' && newData.exists()', '.validate': `$k.matches(${DENNE}) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1` } } } },
+  u: { $uid: { '.read': MOJE, '.write': `${MOJE} && (!newData.exists() || ${ON})`, p: vnutri(5), store: { $vec: { '.validate': '$vec.length <= 20 && newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000' } }, $ine: NIC } },
+  srv: { $z: { '.read': 'auth != null && $z.matches(/^[123]$/)', '.validate': '$z.matches(/^[123]$/)',
+    slot: { $n: { '.write': "auth != null && (!newData.exists() ? data.child('u').val() === auth.uid : " + `${ON} && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 90000))`, '.validate': "$n.matches(/^[0-9]$/) && newData.hasChildren(['u', 't'])", u: { '.validate': 'newData.val() === auth.uid' }, t: { '.validate': 'newData.isNumber() && newData.val() <= now + 10000' }, $ine: NIC } },
+    in: { $uid: { '.write': MOJE, '.validate': `newData.isString() && newData.val().matches(/^[0-9]$/) && newData.parent().parent().child('slot').child(newData.val()).child('u').val() === auth.uid` } },
+    pub: { $uid: { '.write': `${MOJE} && (!newData.exists() || ${TU})`, '.validate': "newData.hasChildren(['name', 'animal'])", name: text(26), animal: text(16), color: text(9), hat: text(16), buddy: text(16), wear: text(16), sobt: cislo(0, 1e13), $ine: NIC } },
+    pos: { $uid: { '.write': `${MOJE} && (!newData.exists() || ${TU})`, '.validate': "newData.hasChildren(['x', 'z', 'y'])", x: cislo(), y: cislo(), z: cislo(), r: cislo(), s: cislo(), a: text(12), k: text(48), ...vnutri(3) } },
+    builds: { $id: { '.write': `${TU} && (newData.exists() ? data.exists() || $id.beginsWith(auth.uid + '_') && $id.length <= auth.uid.length + 3 : $id.beginsWith(auth.uid + '_') || data.child('u').val() < now - 43200000)`, '.validate': "newData.hasChildren(['t', 'x', 'z', 'p', 'u']) && (!data.exists() || newData.child('t').val() === data.child('t').val() && newData.child('x').val() === data.child('x').val() && newData.child('z').val() === data.child('z').val())", t: { '.validate': 'newData.isString() && newData.val().matches(/^[a-zA-Z0-9_]+$/) && newData.val().length <= 20' }, x: cislo(-700, 700), z: cislo(-700, 700), r: cislo(), p: cislo(0, 150), u: { '.validate': 'newData.isNumber() && newData.val() <= now + 10000' }, by: text(26), txt: text(60), ...vnutri(4) } },
+    $vec: { '.write': `$vec.matches(${SVET}) && ${TU}`, '.validate': `$vec.matches(${SVET})`, ...vnutri(6) } } }
+};
+fs.writeFileSync('database.rules.verejna.json', JSON.stringify({ rules: { '.read': false, '.write': false, ...rules } }, null, 1)); console.log('pravidlá', fs.statSync('database.rules.verejna.json').size);

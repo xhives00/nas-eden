@@ -4,3 +4,6 @@ test/emu.html
 /dist-demo.html
 /index.html
 *-debug.log
+/docs-verejna/
+/dist-verejna.html
+/test/emu*.html

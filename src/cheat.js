@@ -2,7 +2,7 @@
 import { nahodne } from './sibal.js'; import { SPAWN, ICE, ISLE, ISLES, LAKES, CRATER, FARX, biome, BIOME } from './zem.js';
 export function createCheat(X) {
   const { S, toast, sfx, sheet } = X, $ = s => document.querySelector(s), W = {}, KEY = 'eden-spravca'; let T = { skok: 1 }; try { T = { ...T, ...JSON.parse(localStorage[KEY] || '{}') }; } catch { }
-  const may = () => !!(S.admin || X.net?.demo), save = () => { try { localStorage[KEY] = JSON.stringify(T); } catch { } W.apply(); };
+  const may = () => !!(S.admin || !X.verejna && X.net?.demo), save = () => { try { localStorage[KEY] = JSON.stringify(T); } catch { } W.apply(); };
   W.may = may; W.apply = () => { const m = may() && T.zap !== 0; S.cheat = m; S.air = m && T.skok; S.fast = m && T.rychlo; S.lucky = m && T.rybar; S.free = m && T.zadarmo; X.world.clock = m && T.cas ? { den: .3, rano: .97, vecer: .8, noc: .91 }[T.cas] : undefined; X.world.sky = m && T.pocasie || undefined; $('#stat').style.display = m && T.info ? 'block' : 'none'; $('#bA').style.display = may() ? '' : 'none'; document.documentElement.classList.toggle('adm', may()); };
   const TOG = [['skok', '🦘 Skákať aj vo vzduchu', 'Každé stlačenie skoku ťa vyhodí vyššie'], ['rychlo', '⚡ Super rýchlosť', 'Beh, jazda aj loď'], ['zadarmo', '🆓 Stavať zadarmo a hneď', 'Netreba suroviny ani predošlú stavbu'], ['rybar', '🍀 Rybárske šťastie', 'Berú vzácne ryby'], ['info', '📊 Ukázať čísla', 'Plynulosť, poloha a kreslenie']];
   const go = (x, z, t) => { if (S.x > FARX) { toast('Najprv odíď z minihry'); return; } S.ride = null; S.auto = null; S.x = x; S.z = z; S.y = Math.max(0, X.height(x, z)) + 6; S.vy = -.01; X.sfx.magic(); X.burst(x, S.y, z, 16, 5); if (t) toast('📍 ' + t); X.sea?.found?.(); }; W.go = go;
