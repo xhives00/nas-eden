@@ -59,7 +59,7 @@
     ".validate": "$z.matches(/^[123]$/)",
     "slot": {
      "$n": {
-      ".write": "auth != null && (!newData.exists() ? data.child('u').val() === auth.uid : auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 90000))",
+      ".write": "auth != null && (!newData.exists() ? !data.exists() || data.child('u').val() === auth.uid : auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 90000))",
       ".validate": "$n.matches(/^[0-9]$/) && newData.hasChildren(['u', 't'])",
       "u": {
        ".validate": "newData.val() === auth.uid"
