@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { geo } from './util.js';
+import { geo } from './util.js'; import { SKINY, vzor, kovy } from './skiny.js';
 import { E, C, P, blob, face, line, patch, rim } from './blob.js';
 export const skin = rim(new T.MeshLambertMaterial({ vertexColors: true })), skinned = rim(new T.MeshLambertMaterial({ vertexColors: true })); // druhý je pre postavy s kosťami, aby sa pri kreslení neprepínal program
 const K = '#3a3040', PINK = '#ffb3c4', NOSE = '#5a3b45', WHITE = '#fffaf2';
@@ -64,6 +64,7 @@ const WX = {
   kozmo: ['Kozmonautský oblek', '🧑‍🚀', { s: [...top('#f4f6fb', 1, .06), ...[[1, L1], [-1, L2]].map(([s, b]) => C(.22 * s, .38, .02, .225, .24 * s, .2, .03, .215, { c: '#f4f6fb', b, k: .03, f: 0 })), ...gol('#ff9b5a', .4), pas('#ff9b5a', .5), ...cuff('#ff9b5a')], x: [['b', '#5b6fc7', 0, .74, .49, .26, .18, .05], ['l', '#ff5f5f', -.07, .77, .525, .025], ['l', '#7fe39a', 0, .77, .525, .025], ['l', '#ffe066', .07, .77, .525, .025], ['b', '#fff', 0, .7, .52, .16, .04, .02], ['b', '#cfd6e6', 0, .78, -.54, .56, .6, .28], ...flip(s => [['c', '#ff9b5a', .17 * s, .8, -.72, .09, .5, .09]])] }],
   zlsveter: ['Zlatý sveter', '✨', { s: [...top('#ffcf4d'), ...gol('#fff0b8'), band(.38, .045, '#e6a92e'), band(.8, .022, '#fff0b8'), band(.6, .022, '#fff0b8'), ...cuff('#fff0b8')], x: [['o', '#fff', 0, .7, .47, .1, .13, .04], ['o', '#bfe9ff', 0, .7, .485, .07, .09, .04], ['o', '#fff', .22, .88, .4, .04], ['o', '#fff', -.24, .5, .43, .04]] }],
   duhplast: ['Dúhový plášť', '🌈', { cape: ['duha', '#fff'], x: [['S', '#fff', 0, .94, .45, .09, .06, .045], ['S', '#fff', .08, .92, .44, .06, .045, .04], ['S', '#fff', -.08, .92, .44, .06, .045, .04]] }],
+  pirkabat: ['Pirátsky kabát', '🏴‍☠️', { s: [...top('#b3304a', 1, .05), E(0, .5, .02, .57, .3, .53, { c: '#b3304a', b: BO, k: .05, f: 0 }), P(0, .72, .45, .17, .34, .3, { c: '#fffaf2', on: BO, ed: .014, ff: 0 }), ...[.6, .72, .84].map(y => P(0, y, .45, .165, .022, .3, { c: '#5b7fd6', on: BO, ed: .01, ff: 0 })), pas('#3a3040', .5), ...gol('#fffaf2'), ...cuff('#ffcf4d')], x: [['b', '#ffcf4d', 0, .5, .56, .2, .17, .05], ['b', '#3a3040', 0, .5, .58, .1, .08, .04], ...flip(s => [.86, .72, .6].map(y => ['S', '#ffcf4d', .25 * s, y, .43, .04, .04, .025])), ...flip(s => [['S', '#ffcf4d', .42 * s, 1.02, .04, .13, .05, .13]])] }],
   kimono: ['Dračie kimono', '🥋', { s: [...top('#e8483f', 1, .05), E(0, .5, .02, .57, .3, .53, { c: '#e8483f', b: BO, k: .05, f: 0 }), ...flip(s => [C(.26 * s, 1, .22, .05, -.04 * s, .62, .47, .05, { c: '#ffcf4d', b: BO, k: .015, f: 0 })]), pas('#2f3f7a', .56), pas('#2f3f7a', .5), ...cuff('#ffcf4d')], x: [['S', '#ffcf4d', 0, .54, .55, .1, .09, .05], ['b', '#2f3f7a', .1, .38, .56, .08, .24, .03, 0, 0, .2], ['b', '#2f3f7a', -.08, .38, .56, .08, .24, .03, 0, 0, -.2], ['o', '#ffcf4d', .26, .76, .42, .06, .06, .03]] }],
   kralplast: ['Kráľovský plášť', '👑', { s: ringZ(14, .44, .95, (x, y, z, a, i) => E(x, y, z, .13, .1, .12, { c: '#fffaf2', b: BO, k: .03, f: .3 })), cape: ['#a8324a', '#fffaf2'], x: [...ringT(7, i => { const a = -1.5 + i * .5; return ['l', K, Math.sin(a) * .53, .93 + i % 2 * .05, Math.cos(a) * .5, .028, .04, .025]; }), ['o', '#ffcf4d', 0, .84, .5, .09, .11, .05], ['S', '#5ec8ff', 0, .84, .53, .05, .06, .03]] }],
   frak: ['Dirigentský frak', '🎼', { s: [...top('#3d3a52', 1, .04), P(0, .72, .45, .15, .34, .3, { c: '#fffaf2', on: BO, ed: .014, ff: 0 }), ...flip(s => [C(.12 * s, .46, -.44, .1, .16 * s, .22, -.56, .06, { c: '#3d3a52', b: BO, k: .05, f: 0 })]), ...cuff('#fffaf2')], x: [['S', '#e8413f', .1, .93, .45, .1, .07, .045, 0, .3, .25], ['S', '#e8413f', -.1, .93, .45, .1, .07, .045, 0, -.3, -.25], ['S', '#b92c33', 0, .93, .475, .04, .05, .035], ...[.78, .66, .54].map(y => ['l', '#ffcf4d', 0, y, .47, .024]), ['S', '#ff6fa3', .28, .84, .37, .05]] }],
@@ -86,7 +87,9 @@ export function eyeAt(S, x0, y0, s, W, H, white, iris = '#8a5a3c') {
 const cache = new Map();
 // Postaví (alebo vytiahne z pamäti) telo zvieratka danej farby. fine = jemnejšia sieť do výberu postavičky.
 export function body(id, c, wear = 'nic', fine = false) {
-  const wr = (WR[wear] || WR.nic)[2], key = id + c + wear + (fine ? 1 : 0); let q = cache.get(key); if (q) return q;
+  const skin = SKINY[c]; if (skin) return telo(id, skin.c, wear, fine, c, skin); return telo(id, c, wear, fine); }
+function telo(id, c, wear, fine, sid = '', skin = null) {
+  const wr = (WR[wear] || WR.nic)[2], key = id + (sid || c) + wear + (fine ? 1 : 0); let q = cache.get(key); if (q) return q;
   const a = A[id] || A.zajko, l = mix(c, '#fffdf6', .68), d = mix(c, '#54303c', .34), hw = a.hw || .68, hh = a.hh || .56, hy = a.hy || 1.42, ch = a.ch || .3, foot = a.foot || (a.fur === 0 ? c : mix(c, l, .45)), hand = a.hand || c, arm = a.arm || c, leg = a.leg || c;
   const ex = a.eye || { x: .28, y: hy + .02, big: 1.08 }, ny = a.noseY || hy - .08, bare = { ff: 0, on: HE, ed: .02 };
   const list = [
@@ -96,7 +99,7 @@ export function body(id, c, wear = 'nic', fine = false) {
     P(0, .6, .42, .33, .39, .32, { c: a.belly || l, on: BO, ed: .05 }), ...a.s(c, l, d), ...(wr.s || []).map(p => ({ ...p, cl: 1 })),
     ...flip(s => [P(ex.x * s, ex.y, .5, .15 * ex.big, .18 * ex.big, .4, bare), P(ex.x * s, ex.y + .25, .5, .1, .035, .4, bare), ...(id === 'krava' || id === 'sova' || id === 'tucniak' ? [] : [P(.46 * s, hy - .18, .5, .125, .085, .5, { on: HE, ed: .06, c: mix(c, '#ff6f92', id === 'panda' || id === 'zajko' ? .3 : .5) })])]), P(0, ny, .6, .1 * (a.ns || 1), .08 * (a.ns || 1), .4, bare), P(0, ny - .17, .6, a.mouth === 'wide' ? .4 : .17, .07, .4, bare)
   ];
-  const B = blob(list, { cell: fine ? .042 : wr.s?.length ? .053 : .06, bones: NB }), S = B.surf, extra = [], hair = a.fur === 0 ? 0 : a.furK || 1; { const f = B.geo.attributes.fur; for (let i = 0; i < f.count; i++) f.array[i] *= hair; }
+  const B = blob(list, { cell: fine ? .042 : wr.s?.length ? .053 : .06, bones: NB }), S = B.surf, extra = [], hair = a.fur === 0 || skin?.kov ? 0 : a.furK || 1, lesk = skin && vzor(B.geo, skin, [c, l, d, foot, hand, arm, leg, mix(c, l, .5), mix(c, d, .5)]); { const f = B.geo.attributes.fur; for (let i = 0; i < f.count; i++) f.array[i] *= hair; }
   const white = ex.sc && 1.42 || a.sclera, eyes = [], iris = a.iris || '#8a5a3c';
   for (const s of [1, -1]) {
     eyes.push(...eyeAt(S, ex.x, ex.y, s, .112 * ex.big, .145 * ex.big, white, iris));
@@ -115,8 +118,8 @@ export function body(id, c, wear = 'nic', fine = false) {
   const tip = new T.Color(mix(l, '#ffffff', .4)); for (const h of [0, 1]) { const g = sp.filter(r => r.h === h).map(r => { const n = r.n, L = r.p[6], m = new T.Matrix4().compose(new T.Vector3(r.p[2], r.p[3], r.p[4]), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(n[0], n[1] - .15, n[2] - .45).normalize()), new T.Vector3(1, 1, 1)); const k = geo([['q', r.p[1], 0, 0, 0, .042, L * 1.25, .042]]), P0 = k.attributes.position, C0 = k.attributes.color; for (let i = 0; i < P0.count; i++) if (P0.getY(i) > 0) C0.setXYZ(i, tip.r, tip.g, tip.b); k.applyMatrix4(m); return k; }); if (g.length) parts.push(bone(mergeGeometries(g), h ? HE : BO)); }
   // otvorené ústa pre radosť
   const my = { w: 1.13, v: 1.08, wide: 1.2, low: 1.03, low2: 1.06 }[a.mouth]; let open = null; if (my) { const mw = a.mouth === 'wide' ? .24 : .115, mh = a.mouth === 'wide' ? .15 : .12, D = u => Math.sqrt(1 - u * u); open = mergeGeometries([patch(S, 0, my + .035, mw, u => [-D(u) * mh, .012], '#7a2f45', .016, 14, 5), patch(S, 0, my - mh * .32, mw * .62, u => [-D(u) * mh * .5, D(u) * mh * .3], '#ff8fa3', .022, 10, 4)]); }
-  const g = mergeGeometries(parts); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1.3, 0), 2.4);
-  q = { g, soft: B.geo, eyes: geo(eyes), open, eyeY: ex.y, ear: a.ear, tail: a.tail, hatY: a.hat?.[0] || hy + hh, hatZ: a.hat?.[1] || 0, hatS: hw / .635, flop: a.flop, hair, spots: a, wing: a.wing }; for (const k of ['g', 'soft', 'eyes', 'open']) if (q[k]) q[k].userData.keep = true; cache.set(key, q); return q;
+  const g = mergeGeometries(parts); if (skin?.kov) kovy(g, lesk); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1.3, 0), 2.4);
+  q = { g, kov: skin?.kov || 0, soft: B.geo, eyes: geo(eyes), open, eyeY: ex.y, ear: a.ear, tail: a.tail, hatY: a.hat?.[0] || hy + hh, hatZ: a.hat?.[1] || 0, hatS: hw / .635, flop: a.flop, hair, spots: a, wing: a.wing }; for (const k of ['g', 'soft', 'eyes', 'open']) if (q[k]) q[k].userData.keep = true; cache.set(key, q); return q;
 }
 // kožúšok: tenké vrstvy nad telom, z ktorých ostanú len chĺpky
 const SH = 7; export const furMat = new T.MeshLambertMaterial({ vertexColors: true });

@@ -12,7 +12,7 @@ const MODY = {
   more: () => r('w', 'plavba') + r('_', 'vyskočíš z vody') + r('X', 'zosadneš'),
   kombajn: () => r('w', 'jazda, žne samo') + r('_', 'vyletí, dá sa stále dokola') + r('X', 'zosadneš') + OKO,
   sarkan: () => r('_', 'pustíš sa a zletíš na dáždniku') + OKO,
-  dazdnik: z => r('w', 'smer') + r('_', z ? 'otvoríš dáždnik' : 'zavrieš dáždnik a padáš prudko dolu') + OKO,
+  dazdnik: (z, m) => r('w', 'smer') + (m && !z ? r('E', '<b>drž: motor ťa zdvíha</b>') : '') + r('_', z ? 'otvoríš dáždnik' : 'zavrieš dáždnik a padáš prudko dolu') + OKO,
   lov: () => r('_', 'ťukaj a drž, podľa rybky') + r('X', 'koniec lovenia'),
   stavba: () => r('w', 'choď tam, kde má stáť') + r('R', 'otočiť') + r('Enter', 'postaviť') + r('Esc', 'zrušiť'),
   hra: () => r('w', 'pohyb') + r('_', 'skok') + r('E', 'akcia, dá sa aj podržať'),
@@ -20,7 +20,7 @@ const MODY = {
   rozhodca: () => r('w', 'pohyb') + r('_', 'spustíš dážď') + r('E', 'žartíky')
 };
 export const ZOZNAM = () => MODY.chodza() + r('B', 'stavby') + r('I', 'batoh') + r('H', 'spoločné hry') + r('T', 'povedať niečo') + r('M', 'mapa') + r('N', 'nastavenia') + r('R', 'zavolať posledné zvieratko') + r('F', 'loviť ryby') + r('Esc', 'zavrieť okno');
-export function createKeys({ S, onPet, leta, sea, arena, ref, ghost, sfx }) {
+export function createKeys({ S, onPet, leta, sea, arena, ref, ghost, sfx, motor }) {
   const W = {}, H = document.documentElement; let kb = !matchMedia('(pointer:coarse)').matches, was = '', skryte = false; try { skryte = !!localStorage[KEY]; } catch { }
   const box = $('#kl'), set = on => { if (on === kb && H.classList.contains('kb') === on) return; kb = on; H.classList.toggle('kb', on); };
   for (const q in TL) $(q).dataset.k = TL[q]; set(kb); W.dotyk = () => !kb;
@@ -28,6 +28,6 @@ export function createKeys({ S, onPet, leta, sea, arena, ref, ghost, sfx }) {
   addEventListener('pointerdown', e => set(e.pointerType === 'mouse'), true); addEventListener('keydown', e => { if (e.code && e.code !== 'Unidentified' && !/INPUT|TEXTAREA/.test(e.target.tagName)) set(true); }, true);
   const mod = () => { if (ghost()) return 'stavba'; if (S.fish) return 'lov'; if (arena()) return ref() ? 'rozhodca' : S.match?.game === 'hradby' ? 'hradby' : 'hra'; const l = leta.on(); if (l) return l === 'ja' ? 'let' : 'pas'; if (S.sark) return 'sarkan'; if (S.ride?.komb) return 'kombajn'; if (sea.sailing()) return S.ride.sea ? 'more' : S.ride.d ? 'pas' : 'lod'; if (onPet()) return 'jazda'; return S.vy !== 0 && (S.pad || S.padZ) ? 'dazdnik' : 'chodza'; };
   $('#kl button').onclick = () => { sfx.tap(); skryte = !skryte; try { if (skryte) localStorage[KEY] = 1; else delete localStorage[KEY]; } catch { } was = ''; W.tick(); };
-  W.tick = () => { if (!kb || S.mode !== 'play') return; const m = mod(), K = onPet(), k = skryte ? '-' : m + (K?.fly ? 1 : 0) + (m === 'dazdnik' && S.padZ ? 'z' : ''); if (k === was) return; was = k; box.classList.toggle('mini', skryte); $('#kl div').innerHTML = skryte ? '' : MODY[m](m === 'dazdnik' ? S.padZ : K || {}); if (!skryte && m !== 'chodza') { box.classList.remove('nove'); void box.offsetWidth; box.classList.add('nove'); } };
+  W.tick = () => { if (!kb || S.mode !== 'play') return; const m = mod(), K = onPet(), k = skryte ? '-' : m + (K?.fly ? 1 : 0) + (m === 'dazdnik' ? (S.padZ ? 'z' : motor() ? 'm' : '') : ''); if (k === was) return; was = k; box.classList.toggle('mini', skryte); $('#kl div').innerHTML = skryte ? '' : MODY[m](m === 'dazdnik' ? S.padZ : K || {}, motor()); if (!skryte && m !== 'chodza') { box.classList.remove('nove'); void box.offsetWidth; box.classList.add('nove'); } };
   return W;
 }
