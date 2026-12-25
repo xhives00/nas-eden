@@ -22,3 +22,5 @@ Stavby: `node test/budovy.mjs pila,mlyn` nakreslí ich zblízka do `test/shots/b
 Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a sob Rudko pre dvoch. Let, prisadanie a zosadanie je v `src/lietavci.js`, úloha so zvončekmi, kašou a obručami v `src/rudko.js`. Skúšky: `N=5 node test/let.mjs` (päť hráčov na drakovi), `node test/rudko.mjs` (celá úloha), `node test/tvar.mjs cina 5` a `node test/tvar.mjs sob 2` (zblízka), `VYS=1 Q='?q=1' node test/rych.mjs` (záhrada z výšky).
 
 Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhou z námestia. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
+
+Dračia hora je v `src/drachora.js`, tvar vrchu a chodníka v `src/zem.js` (`HORA`, `hora`, `chodnik`). Postup hráča je v `players/<id>/dho`: `s` skúška 0 až 6, `l` lampáše, `g` kolá na gongoch, `p` perly, `h` hniezdo, `c` farba draka, `t` rekord. Vlastný drak je jazda `drk:<farba>` a dostane sa zápisom `inv/l_jadrak`. Skúša ju `node test/drachora.mjs [od] [po]`, celý priechod po skúškach 0 1, 1 2 až 6 7.

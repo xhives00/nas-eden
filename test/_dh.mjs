@@ -1,0 +1,4 @@
+import { start } from '/root/hra/test/lib.mjs'; const { P: [a], run, shot, stop } = await start(['a']); const S = (f, x) => a.evaluate(f, x);
+const V = JSON.parse(process.argv[2]); await run(.4); await S(() => { const L = __g.world.later; const i = L.findIndex(q => q.I?.id === 'drh'); L.splice(i, 1)[0].f(); for (const k of ['hora', 'tree9', 'tree3', 'bambus', 'tree24', 'tree25', 'krystal']) { const j = L.findIndex(q => q.k === k); if (j >= 0) L.splice(j, 1)[0].f(); } document.querySelector('#ui').style.opacity = 0; });
+for (const [n, x, z, yaw, pitch, dist, y] of V) { await S(([x, z, yaw, pitch, dist, y]) => { const s = __g.S; s.x = -268 + x; s.z = -12 + z; s.y = y ?? __g.X.height(s.x, s.z); s.vy = 0; s.yaw = yaw; s.pitch = pitch; s.dist = dist; __g.world.wantAll?.(); }, [x, z, yaw, pitch, dist, y]); for (let i = 0; i < 6; i++) { await run(.5); } if (y) await S(y => { __g.S.y = y; }, y); await run(.05); await shot(a, n); }
+await stop();

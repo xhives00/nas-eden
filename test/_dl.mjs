@@ -1,0 +1,5 @@
+import { start } from './lib.mjs'; import fs from 'fs'; const { P: [a], run, stop } = await start(['a']); const S = (f, x) => a.evaluate(f, x);
+await run(.3); await S(() => { __g.net.set(`game/players/${__g.net.uid}/dho`, { s: 6, c: 1 }); __g.net.set(`game/players/${__g.net.uid}/inv/l_jadrak`, true); __g.S.x = -262; __g.S.z = -12; }); await run(.4);
+const src = fs.readFileSync('test/drachora.mjs', 'utf8'), m = src.match(/const pilot = \(\) => S\((.*)\);\n/)[1]; await S(eval(m)); await S(() => __g.hora.start()); const T = [];
+for (let n = 0; n < 75; n++) { await run(1); const r = await S(() => { const P = __g.hora.trat(); if (!P) return null; const i = +(/Obruč (\d+)/.exec(__g.hora.hint())?.[1] || 1) - 1, q = P[i], s = __g.S; return [i + 1, Math.round(Math.hypot(q[0] - s.x, q[2] - s.z)), +(q[1] - s.y - 1.2).toFixed(1), Math.round(__g.height(s.x, s.z)), +s.sp.toFixed(1)]; }); if (!r) break; T.push(r.join('/')); }
+console.log('obruč/vzdialenosť/výška chýba/terén/rýchlosť\n' + T.join('  ')); console.log(await S(() => JSON.stringify(__g.S.players[__g.net.uid].dho))); await stop();

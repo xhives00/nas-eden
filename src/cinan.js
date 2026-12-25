@@ -1,4 +1,4 @@
-// Čínsky drak pre piatich: jedno mäkké telo na dlhej reťazi kostí, ktorá sa vlní za hlavou ako šarkan.
+// Čínsky drak (z pagody pre piatich, vlastný z Dračej hory pre troch): jedno mäkké telo na dlhej reťazi kostí, ktorá sa vlní za hlavou ako šarkan.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, geo, hi, smooth } from './util.js';
@@ -13,6 +13,14 @@ const SAD = ['#3f8fe0', '#43b581', '#9a62e0', '#ff7fae', '#2fb5c4'];
 const LEGP = [[1, 1.45], [-1, 1.45], [1, 10.4], [-1, 10.4]]; // strana a článok, pri ktorom noha vyrastá
 const spine = z => { if (z >= Z[0]) return [[0, 1]]; for (let i = 1; i < Z.length; i++) if (z >= Z[i]) { const t = smooth(0, 1, (z - Z[i]) / (Z[i - 1] - Z[i])); return [[i - 1, t], [i, 1 - t]]; } return [[Z.length - 1, 1]]; };
 let made = {};
+// farby vlastných drakov: [názov, telo, hriva]; 'd' je dračí duch
+export const DFARBY = [['Nefritový', '#2fb583', '#ffe08a'], ['Oblohový', '#3f97ea', '#d9f3ff'], ['Fialový', '#8f62e0', '#ffc2ec'], ['Ružový', '#ff7fb0', '#fff0b8'], ['Perleťový', '#f3ecff', '#a9c8ff'], ['Polnočný', '#454a8c', '#ffd35c']], DUCH = ['Dračí duch', '#bfe4ff', '#ffffff'];
+// prefarbí sa len to, čo je na pôvodnom drakovi červené a oranžové; vlastný drak má tri sedadlá
+function ofarbi(low, f) {
+  const k = low + '|' + f; if (made[k]) return made[k]; const z = shape(low), [, telo, hriva] = f === 'd' ? DUCH : DFARBY[f] || DFARBY[0], g = new T.BufferGeometry(); for (const q in z.attributes) g.setAttribute(q, z.attributes[q]);
+  const c = z.attributes.color.clone(), q = new T.Color(), a = {}, A = new T.Color(telo), B = new T.Color(hriva), la = new T.Color(R).getHSL({}, T.SRGBColorSpace).l; for (let i = 0; i < c.count; i++) { q.setRGB(c.getX(i), c.getY(i), c.getZ(i)); q.getHSL(a, T.SRGBColorSpace); const h = a.h > .5 ? a.h - 1 : a.h; if (a.s < .45 || Math.abs(h) > .12) continue; if (h < .035 && a.l < .72) { const s = a.l / la; q.copy(A).convertLinearToSRGB().multiplyScalar(Math.min(1.16, .3 + .7 * s)).convertSRGBToLinear(); } else if (h >= .035 && a.l < .72) q.lerp(B, .85); else continue; if (f === 'd') q.multiplyScalar(1.18); c.setXYZ(i, q.r, q.g, q.b); }
+  g.setAttribute('color', c); const [s0, s3, po] = z.userData.sed, od = f === 'd' ? s0 : s3, I = z.index.array, J = new I.constructor(I.length - (po - od)); J.set(I.subarray(0, od)); J.set(I.subarray(po), od); g.setIndex(new T.BufferAttribute(J, 1)); g.userData.keep = true; return made[k] = g;
+}
 function shape(low) {
   if (made[low]) return made[low]; const cell = low ? .125 : .088, parts = [], add = (g, w) => { g.deleteAttribute('fur'); const p = g.attributes.position, n = p.count, si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) w(p.getX(i), p.getY(i), p.getZ(i)).forEach(([b, k], j) => { si[i * 4 + j] = b; sw[i * 4 + j] = k; }); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); parts.push(g); return g; }, small = L => geo(low ? L : hi(L)), one = b => () => [[b, 1]];
   // telo s hrivou po chrbte; pri sedadlách je chrbát hladký
@@ -21,7 +29,7 @@ function shape(low) {
   // šupiny a zlaté brucho sa domaľujú priamo na telo
   { const p = b.attributes.position, c = b.attributes.color, cr = new T.Color(R), hl = new T.Color(R2), dk = new T.Color('#b9262c'), go = new T.Color(G), g2 = new T.Color(G2), q = new T.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = rad(z), h = Math.hypot(x, y); if (h > r + .07 || z < -11.7) continue; const a = Math.atan2(x, y), be = smooth(2.02, 2.16, Math.abs(a)); const u = a * r / .27, row = z / .3, ro = Math.floor(row), f = row - ro, w = Math.abs(((u + (ro % 2 ? .5 : 0)) % 1 + 1) % 1 - .5) * 2, sc = f + w * w * .45; q.copy(cr).lerp(hl, smooth(.35, .95, sc)).lerp(dk, smooth(1, 1.25, sc) * .75 + (1 - smooth(0, .18, f)) * .0); if (be > 0) { const s = Math.abs((z / .34 % 1 + 1) % 1 - .5) * 2; q.lerp(go.clone().lerp(g2, smooth(.2, .9, s)), be); } c.setXYZ(i, q.r, q.g, q.b); } }
   // sedadlá: farebný vankúš so zlatým lemom
-  add(small(MID.flatMap((m, i) => { const z = -m * D, r = rad(z); return [['s', G, 0, r - .06, z, .46, .15, .5], ['s', SAD[i], 0, r + .015, z, .4, .15, .43], ['s', G, 0, r + .15, z, .07, .05, .07], ['s', SAD[i], 0, r + .1, z - .42, .3, .2, .1], ...two(s => [['l', G, .47 * s, r - .3, z, .07, .12, .07], ['c', SAD[i], .43 * s, r - .12, z, .05, .3, .4, 0, 0, .3 * s]])]; })), (x, y, z) => spine(z));
+  const vankus = (m, i) => { const z = -m * D, r = rad(z); return [['s', G, 0, r - .06, z, .46, .15, .5], ['s', SAD[i], 0, r + .015, z, .4, .15, .43], ['s', G, 0, r + .15, z, .07, .05, .07], ['s', SAD[i], 0, r + .1, z - .42, .3, .2, .1], ...two(s => [['l', G, .47 * s, r - .3, z, .07, .12, .07], ['c', SAD[i], .43 * s, r - .12, z, .05, .3, .4, 0, 0, .3 * s]])]; }, iS = parts.length; add(small(MID.slice(0, 3).flatMap(vankus)), (x, y, z) => spine(z)); add(small(MID.slice(3).flatMap((m, i) => vankus(m, i + 3))), (x, y, z) => spine(z));
   // hlava
   const H = 2.55, big = (g, w) => { g.translate(0, 0, -H); g.scale(HS, HS, HS); g.translate(0, 0, H); return add(g, w); }, h = (l) => l.map(p => ({ ...p, z: p.z + H })), hx = l => l.map(p => [p[0], p[1], p[2], p[3], p[4] + H, ...p.slice(5)]);
   big(blob(h([E(0, .12, 0, .62, .56, .6, { c: R }), E(0, -.04, .66, .46, .32, .46, { c: R, k: .16 }), ...two(s => [E(.19 * s, .14, 1.0, .15, .13, .14, { c: R2, k: .07 }), E(.36 * s, -.12, .62, .2, .17, .3, { c: R, k: .1 }), C(.18 * s, .58, .34, .085, .56 * s, .72, .12, .035, { c: O, k: .05 }), C(.24 * s, .5, -.1, .085, .4 * s, 1.02, -.34, .07, { c: G2, k: .04 }), C(.4 * s, 1.02, -.34, .07, .36 * s, 1.36, -.66, .035, { c: G2, k: .03 }), C(.37 * s, .9, -.28, .06, .66 * s, 1.14, -.16, .03, { c: G2, k: .03 }), C(.5 * s, .3, -.2, .12, .92 * s, .42, -.42, .04, { c: R2, k: .06, fl: .5 })]), ...rep(11, i => { const a = -2.35 + i * .47; return [C(Math.sin(a) * .44, .1 + Math.cos(a) * .42, -.2, .16, Math.sin(a) * .86, .1 + Math.cos(a) * .78, -.66 - (i % 2) * .16, .035, { c: i % 2 ? G : O, k: .06 })]; }), P(0, -.26, .72, .44, .13, .5, { c: G }), P(0, .3, .5, .1, .3, .5, { c: O, ed: .05 })]), { cell: low ? .1 : .07 }).geo, one(0));
@@ -34,15 +42,15 @@ function shape(low) {
   // nôžky so zlatými pazúrikmi
   LEGP.forEach(([s, n], i) => add(blob([C(.3 * s, -.16, -n * D, .21, .56 * s, -.44, -n * D + .06, .15, { c: R }), C(.56 * s, -.44, -n * D + .06, .15, .6 * s, -.66, -n * D + .26, .13, { c: R, k: .05 }), C(.52 * s, -.36, -n * D - .06, .08, .72 * s, -.3, -n * D - .34, .02, { c: O, k: .04 }), ...[-1, 0, 1].map(q => C((.6 + q * .1) * s, -.7, -n * D + .32, .065, (.6 + q * .19) * s, -.74, -n * D + .52, .035, { c: G, k: .02 }))], { cell: low ? .1 : .065 }).geo, one(LEG + i)));
   for (const g of parts) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'skinIndex', 'skinWeight'].includes(k)) g.deleteAttribute(k);
-  const g = mergeGeometries(parts); g.userData.keep = true; return made[low] = g;
+  const g = mergeGeometries(parts), po = n => parts.slice(0, n).reduce((a, q) => a + q.index.count, 0); g.userData.keep = true; g.userData.sed = [po(iS), po(iS + 1), po(iS + 2)]; return made[low] = g;
 }
 const v = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), f = v(), r = v(), u = v(), a = v(), b = v(), m = new T.Matrix4(), mr = new T.Matrix4(), e = new T.Euler();
 const inv = Array.from({ length: ALL }, (_, i) => i); // pokojová poloha kostí
 const rest = i => i < B0 + N ? [0, 0, Z[i]] : i < FUZ ? [LEGP[i - LEG][0] * .3, -.16, -LEGP[i - LEG][1] * D] : i < JAW ? [(i === FUZ ? 1 : -1) * .3 * HS, -.02, Z[0] + .98 * HS] : [0, -.24 * HS, Z[0] + .2 * HS];
 export class Cinan {
-  constructor(low = false) {
+  constructor(low = false, farba) {
     this.g = new T.Group(); this.B = inv.map(() => { const q = new T.Bone(); q.matrixAutoUpdate = q.matrixWorldAutoUpdate = false; return q; }); this.sk = new T.Skeleton(this.B, inv.map(i => { const [x, y, z] = rest(i); return new T.Matrix4().makeTranslation(-x, -y, -z); }));
-    this.m = new T.SkinnedMesh(shape(low ? 1 : 0), skinned); this.m.castShadow = true; this.m.boundingSphere = new T.Sphere(new T.Vector3(0, 1, -3), 15); this.g.add(this.m); this.m.bind(this.sk, new T.Matrix4());
+    this.m = new T.SkinnedMesh(farba === undefined ? shape(low ? 1 : 0) : ofarbi(low ? 1 : 0, farba), skinned); this.m.castShadow = true; this.m.boundingSphere = new T.Sphere(new T.Vector3(0, 1, -3), 15); this.g.add(this.m); this.m.bind(this.sk, new T.Matrix4());
     this.p = Array.from({ length: N }, v); this.q = Array.from({ length: N }, v); this.o = v(); this.sc = 1; this.seat = [RY + .56, 0]; this.pv = RY; this.t = Math.random() * 9; this.f = 0; this.by = this.pi = this.ro = this.air = this.gl = this.mv = this.sq = this.tr = this.yr = this.vy = 0; this.r0 = null; this.cina = 1;
   }
   // s rýchlosť, o.vy zvislá rýchlosť; poloha a otočenie sa čítajú z postavičky, na ktorej drak visí

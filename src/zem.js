@@ -8,8 +8,19 @@ export const ISLES = [
   { id: 'cuk', n: 'Cukrový ostrov', i: '🍭', b: 7, x: -250, z: 165, r: 48, H: [[-16, 15, 18, 7], [19, 18, 14, 5], [-14, -22, 12, 4]], L: [[5, -4, 9]], d: 'Želé, na ktorom sa skáče, čokoládové jazero a medvedíky.' },
   { id: 'hrib', n: 'Hríbikový ostrov', i: '🍄', b: 8, x: 245, z: -175, r: 50, H: [[18, -14, 20, 9], [15, 21, 14, 5], [-16, -22, 14, 6]], L: [[-5, 5, 8]], d: 'Vždy je tu súmrak, hríby svietia a dráčiky sa dajú osedlať.' },
   { id: 'pir', n: 'Pirátsky ostrov', i: '⚓', b: 9, x: 60, z: 300, r: 46, H: [[11, 11, 18, 8], [-17, 9, 12, 4]], L: [], d: 'Stroskotaná loď, opice a zakopaný poklad pre každého.' },
-  { id: 'skr', n: 'Ostrov škriatkov', i: '🧝', b: 10, x: 325, z: 30, r: 46, H: [[-13, -17, 17, 7], [20, 14, 13, 5], [16, -20, 11, 4]], L: [[-12, 16, 7.5]], d: 'Všetko je tu naopak. Ponožky rastú na stromoch, dážď padá hore a niekto sa ti zakráda za chrbtom.' }
+  { id: 'skr', n: 'Ostrov škriatkov', i: '🧝', b: 10, x: 325, z: 30, r: 46, H: [[-13, -17, 17, 7], [20, 14, 13, 5], [16, -20, 11, 4]], L: [[-12, 16, 7.5]], d: 'Všetko je tu naopak. Ponožky rastú na stromoch, dážď padá hore a niekto sa ti zakráda za chrbtom.' },
+  { id: 'drh', n: 'Dračia hora', a: 'Dračiu horu', i: '🐉', b: 12, x: -268, z: -12, r: 58, H: [], L: [], d: 'Na vrchole spí dračí duch. Kto splní jeho skúšky, dostane vlastného draka.' }
 ];
+// Dračia hora: jeden vysoký vrch, okolo ktorého sa dvakrát otočí chodník. Bod chodníka s (0 pri móle, 2 na vrchole) → [x, z, výška, uhol]
+export const HORA = { x: -268, z: -12, a: Math.atan2(12, 268), R: 41, r: 9.5, T: 2, d: 1.9, v: 22.5, w: 2.4 };
+export const chodnik = s => { const a = HORA.a + s * Math.PI * 2, r = HORA.R - (HORA.R - HORA.r) * s / HORA.T; return [HORA.x + Math.cos(a) * r, HORA.z + Math.sin(a) * r, HORA.d + (HORA.v - HORA.d) * s / HORA.T, a]; };
+// výška hory a či sme na rovnom (0 chodník a vrchol, 1 uprostred zrázu): každá otočka chodníka je rovná, medzi nimi je zráz
+export const hora = (a, b) => {
+  const q = Math.hypot(a, b); let u = (Math.atan2(b, a) - HORA.a) / (Math.PI * 2); u -= Math.floor(u); const k = (HORA.R - HORA.r) / HORA.T, V = s => HORA.d + (HORA.v - HORA.d) * Math.min(HORA.T, Math.max(0, s)) / HORA.T, P = s => Math.max(5, HORA.R - k * s);
+  let s = u - 1; if (q >= P(s) - HORA.w) return [V(s), 0]; for (; s < HORA.T; s++) { const o = P(s) - HORA.w, i = P(s + 1) + HORA.w; if (q >= i) { const t = o > i ? Math.min(1, (o - q) / (o - i)) : 1; return t <= 0 ? [V(s), 0] : [lerp(V(s), V(s + 1), smooth(0, 1, t)), Math.sin(t * Math.PI) * Math.min(1, (V(s + 1) - V(s)) / 5)]; } if (q >= P(s + 1) - HORA.w) return [V(s + 1), 0]; } return [HORA.v, 0];
+};
+// ako ďaleko je stred chodníka
+export const odChodnika = (x, z) => { const a = x - HORA.x, b = z - HORA.z, q = Math.hypot(a, b); let u = (Math.atan2(b, a) - HORA.a) / (Math.PI * 2), m = 99; u -= Math.floor(u); for (let s = u; s <= HORA.T; s++) m = Math.min(m, Math.abs(q - HORA.R + (HORA.R - HORA.r) * s / HORA.T)); return m; };
 // dedinka škriatkov: [čo, x, z od stredu ostrova, polomer, natočenie]; nič iné tam nerastie
 export const OBEC = [['parket', 15, -2, 6.4, -1.57], ['domcek', -25, 9, 3.3, 2.2], ['skrbota', 4, 25, 3, 3], ['skrsnura', -5, 3, 3, .5], ['skrlyz', -20.6, 18.5, 2, 1.2], ['prvy', 4, -9, 2.6, -1.2]];
 export const ISLE = ISLES[0];
@@ -39,7 +50,7 @@ export const onIce = (x, z) => [ICE, ICE2].some(I => Math.hypot(x - I[0], z - I[
 export function height(x, z) {
   if (x > FARX) return 0; if (x < -600) return oblH(x - OBLAK.x, z - OBLAK.z);
   const I = isleAt(x, z, 20); if (I) {
-    const a = x - I.x, b = z - I.z, q = Math.hypot(a, b); let h = 1.7 + (vn(x * .06, z * .06) - .5) * 2 + (vn(x * .17, z * .17) - .5) * .4;
+    const a = x - I.x, b = z - I.z, q = Math.hypot(a, b); let h = I.id === 'drh' ? lerp(.95, hora(a, b)[0] + (vn(x * .17, z * .17) - .5) * .4, smooth(3, 8, Math.hypot(a - 46, b - 2))) : 1.7 + (vn(x * .06, z * .06) - .5) * 2 + (vn(x * .17, z * .17) - .5) * .4;
     for (const [i, j, s, k] of I.H) { const d = Math.hypot(a - i, b - j) / s; if (d < 1) h += k * (1 - smooth(0, 1, d)); }
     if (I === ISLE) h -= 5.5 * (1 - smooth(1.5, 5.5, Math.hypot(x - CRATER[0], z - CRATER[1]))); for (const [i, j, s] of I.L) h = lerp(-1.6, h, smooth(s * .7, s * 1.2, Math.hypot(a - i, b - j)));
     if (I.ice) { const d = Math.hypot(x - ICE2[0], z - ICE2[1]); if (d < ICE2[2] * 1.3) h = lerp(.7, h, smooth(ICE2[2] * .85, ICE2[2] * 1.3, d)); }
@@ -58,9 +69,9 @@ export function height(x, z) {
 // Ročné obdobia ležia na mape vedľa seba: jar JZ, leto JV, jeseň SV, zima SZ. Vráti váhy [jar, leto, jeseň, zima].
 export const season = (x, z) => { const I = isleAt(x, z); if (I || x > 200) return I?.b === 6 ? [0, 0, 0, 1] : [0, 1, 0, 0]; const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
 export const seasonAt = (x, z) => { const w = season(x, z); return w.indexOf(Math.max(...w)); };
-// 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov, 11 Oblačné mesto
+// 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov, 11 Oblačné mesto, 12 Dračia hora
 export const biome = (x, z) => isleAt(x, z)?.b ?? (desert(x, z) > .5 ? 4 : seasonAt(x, z));
-export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove', 'na Ostrove škriatkov', 'v oblakoch'];
+export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove', 'na Ostrove škriatkov', 'v oblakoch', 'na Dračej hore'];
 // Mostíky cez potok: stred, smer naprieč vodou, polovica dĺžky a výška brehov.
 export const BRIDGES = [2, -36, 36, 78, -78, 116, -116].map(z => { const x = riverX(z), m = (riverX(z + .5) - riverX(z - .5)), n = Math.hypot(1, m), dx = 1 / n, dz = -m / n, L = 7; return { x, z, dx, dz, L, a: height(x - dx * L, z - dz * L), b: height(x + dx * L, z + dz * L) }; });
 export const deck = (B, u) => lerp(B.a, B.b, (u / B.L + 1) / 2) + 1.1 * (1 - (u / B.L) ** 2);

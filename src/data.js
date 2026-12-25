@@ -98,6 +98,7 @@ export const MORSKE = {
 // lietavé zvieratá: v rýchlosť, m koľko spolujazdcov, t čo vie, d popis
 export const LIETA = {
   cina: { n: 'Čínsky drak', i: '🐲', v: 18, m: 4, t: ['🎆', 'Zarevať'], d: 'Zmestí sa vás naň päť', kde: 'postavte Dračiu pagodu' },
+  jadrak: { n: 'Môj drak', i: '🐉', v: 21, m: 2, t: ['🌈', 'Kýchnuť'], d: 'Najrýchlejší na oblohe. Jeho kýchnutie zazelená okolie', kde: 'splň skúšky dračieho ducha na Dračej hore' },
   sob: { n: 'Sob Rudko', i: '🦌', v: 16.5, m: 1, t: ['🔔', 'Zazvoniť'], d: 'Lieta a odvezie aj kamaráta', kde: 'splň Rudkovu úlohu na námestí' }
 };
 export const letKey = k => 'let:' + k;
