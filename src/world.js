@@ -73,7 +73,7 @@ export function createWorld(scene, low) {
     vec3 c=mix(vec3(.50,.88,.86),vec3(.25,.64,.84),deep);c=mix(c,sky,.12+.5*smoothstep(40.,170.,d));c=mix(c,vec3(1.),s*.45*(1.-smoothstep(30.,80.,d)));
     float wv=sin(t*1.2+p.x*.35+p.y*.28)*.16;float fo=smoothstep(-.62+wv,-.36+wv,g)*(1.-smoothstep(-.1,.02,g))*(.55+.45*sin(p.x*2.3+sin(p.y*1.9)*1.6+t*.7));c=mix(c,vec3(1.),fo*.75*(1.-smoothstep(50.,110.,d)));
     gl_FragColor=vec4(c*dim,mix(.62,.985,deep)+.3*smoothstep(50.,140.,d));\n#include <colorspace_fragment>\n}` }));
-  root.add(water); W.water = wu;
+  water.renderOrder = -5; root.add(water); W.water = wu; W.voda = water; // more ide pred všetkým priesvitným, inak by z diaľky prekrylo dúhu a lúče
   // tečúci potok: pás s bežiacimi vlnkami
   const V = [], U = [], I = []; let k = 0;
   for (let z = -SIZE; z <= SIZE; z += 1.5, k++) { const x = riverX(z); for (const s of [-1, 1]) { V.push(x + s * 3.1, .04, z); U.push(s, z); } if (k) { const a = k * 2; I.push(a - 2, a, a - 1, a - 1, a, a + 1); } }
