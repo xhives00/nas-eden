@@ -1,6 +1,7 @@
 // Čo ktorý nástroj zahrá, keď hrá sám: známa melódia v jeho povahe. Všetky sú ľudové alebo dávno voľné.
 // Zápis: nota s oktávou (f#5), *2 dĺžka v dieloch, 'dôraz, + súzvuk, bodka pauza. D je dĺžka jedného dielu v ms, t koľko dielov má doba, p po koľkých ms sa muzikant pohojdá.
 // A sú akordy pre ostatných, ktorí sa pridajú: [od dielu, akord]
+import Z from './nahravky.json' with { type: 'json' };
 const ST = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 export const midi = s => { const m = s.match(/^([a-g])(#|b)?(\d)$/); return ST[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (+m[3] + 1); };
 // text → [[od dielu, midi, dĺžka, sila], …]
@@ -25,8 +26,8 @@ export const KUSY = {
   gajdy: { n: 'Škótsky pochod', D: 104, b: 72, t: 4, p: 416, od: 4, m: "'d5*4 d5*3 e5 f#5*3 d5 f#5*3 a5 | 'd6*4 d6*3 c#6 d6*3 a5 f#5*3 d5 | 'g5*4 b5*3 g5 f#5*4 a5*3 f#5 | e5*4 'd5*3 d5 d5*8",
     // dve gajdy naraz, pred každým dôrazom rýchle preprstenie, na začiatku všetko naraz zaburáca
     sam: m => [[0, 62, 4, 1], [0, 74, 4, 1], [.4, 69, 3.6, 1], [.8, 81, 3.2, .8], ...m, ...m.map(([u, n, l, v]) => [u + .12, n - 12, l, v * .6]), ...m.filter(q => q[2] >= 3).flatMap(([u]) => [[u - .55, 81, .3, .8], [u - .27, 86, .27, .7]])], A: [[4, 'd'], [36, 'g'], [44, 'd'], [52, 'a7'], [56, 'd']] },
-  // fujara: rozfuk cez všetky vysoké tóny dolu a potom clivá melódia z hôľ
-  fujara: { n: 'Z hôľ', D: 140, b: 72, t: 4, p: 900, m: "'g5*.6 f5*.5 d5*.5 b4*.5 g4*.6 d4*.8 g3*6 . | d5*6 e5*1 d5*1 c5*2 b4*4 a4*1 b4*1 a4*1 g4*7 . | b4*3 c5*1 d5*5 c5*1 b4*2 a4*3 g4*6 | 'g5*.6 f5*.5 d5*.5 b4*.5 g4*.6 d4*.8 g3*8", A: [[0, 'g'], [18, 'c'], [20, 'g'], [24, 'd7'], [27, 'g'], [50, 'd7'], [53, 'g']] },
+  // fujara: skutočná nahrávka po frázach, najprv rozfuk cez všetky vysoké tóny dolu a potom clivá melódia; kapela pod ňou drží jeden akord
+  fujara: { n: 'Z hôľ', D: 140, b: 124, t: 8, tk: 2, p: 1120, sam: () => Z.fujara.filter(z => z[0] >= 1000).map(z => [z[3] * 1000 / 140, z[0], z[2] * 1000 / 140, 1]), A: [[0, 'g']] },
   trubka: { n: 'Cval jazdcov', D: 100, b: 72, t: 4, p: 200, m: "b4 b4 'b4*2 b4 b4 'b4*2 b4 b4 'e5*2 f#5*2 'g#5*2 b4 b4 'b4*2 b4 b4 'e5*2 g#5 g#5 'f#5*2 d#5*2 b4*2 | b4 b4 'b4*2 b4 b4 'b4*2 b4 b4 'e5*2 f#5*2 'g#5*2 e5 g#5 'b5*6 a5 g#5 f#5*2 e5*2 g#5*2 'e5*4", A: [[0, 'e'], [26, 'b7'], [32, 'e'], [58, 'b7'], [60, 'e']] },
   // kontrabas: zakráda sa čoraz rýchlejšie
   kontrabas: { n: 'V jaskyni kráľa hôr', D: 205, b: 68, t: 2, p: 410, zr: .5, sam: m => [...m, ...m.filter(q => q[0] < 32).map(([u, n, l, v]) => [u, n + 12, l, v * .7])], m: "b1 c#2 d2 e2 'f#2 d2 'f#2*2 'f2 c#2 'f2*2 'e2 c2 'e2*2 | b1 c#2 d2 e2 f#2 d2 f#2 b2 'a2 f#2 d2 f#2 'a2*4 | b2 c#3 d3 e3 'f#3 d3 'f#3*2 'f3 c#3 'f3*2 'e3 c3 'e3*2 | b2 c#3 d3 e3 f#3 d3 f#3 b3 'a3 f#3 d3 f#3 'b2*2 'b1*4", A: [[0, 'bm'], [8, 'f'], [12, 'c'], [16, 'bm'], [24, 'd'], [32, 'bm'], [40, 'f'], [44, 'c'], [48, 'bm'], [56, 'd'], [60, 'bm']] },

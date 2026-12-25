@@ -1,5 +1,5 @@
-// Nahrávky skutočných nástrojov (zvuková banka FluidR3, Frank Wen, licencia CC BY 3.0). Každý nástroj má jeden súbor s viacerými tónmi za sebou; stiahne sa, až keď naň niekto hrá.
-// Tabuľku Z vyrába nahravky.mjs: [výška tónu, začiatok v s, dĺžka v s]
+// Nahrávky skutočných nástrojov (zvuková banka FluidR3, Frank Wen, licencia CC BY 3.0; sólo na fujare hrá František Krstenik, nahral ondrosik, CC0, freesound.org/s/372568). Každý nástroj má jeden súbor s viacerými tónmi za sebou; stiahne sa, až keď naň niekto hrá.
+// Tabuľku Z vyrába nahravky.mjs: [výška tónu, začiatok v s, dĺžka v s]; výška od 1000 je celá zahraná fráza a štvrté číslo jej čas v pesničke
 import Z from './nahravky.json' with { type: 'json' };
 // f súbor, g sila, a nábeh, r dozvuk po pustení, sk koľko z pomalého nábehu nahrávky preskočí krátky tón, e ozvena, u koľko najviac znie (drnkacie doznievajú samy), w šírka vibrata pri dlhom tóne
 export const HL = {
@@ -22,9 +22,9 @@ export const pripravNastroj = id => {
     const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; q.o = i / b.sampleRate - Z[f][0][1]; q.b = b; q.s = 2; poradie.push(f); while (poradie.length > 12) delete B[poradie.shift()];
   }).catch(() => { q.s = 3; setTimeout(() => { if (B[f] === q) delete B[f]; }, 20000); }); return q.p;
 };
-// jeden kúsok nahrávky: i ktorý tón, sp rýchlosť, t začiatok, dl dĺžka, v sila
+// jeden kúsok nahrávky: i ktorý tón, sp rýchlosť, t začiatok (záporný = už mal znieť, hrá sa od toho miesta), dl dĺžka, v sila
 const kus = (f, i, sp, t, dl, v, h = {}) => {
-  const q = B[f], z = Z[f][i], s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime + Math.max(0, t) + .004, sk = h.sk && dl < .35 ? h.sk : 0, naj = (z[2] - sk) / sp, r = h.r || .05, L = Math.min(dl + r, naj); s.buffer = q.b; s.playbackRate.value = sp;
+  const q = B[f], z = Z[f][i], s = ac.createBufferSource(), g = ac.createGain(), T = ac.currentTime + Math.max(0, t) + .004, sk = t < 0 ? -t * sp : h.sk && dl < .35 ? h.sk : 0, naj = (z[2] - sk) / sp, r = h.r || .05, L = Math.min(dl + Math.min(0, t) + r, naj); s.buffer = q.b; s.playbackRate.value = sp;
   if (h.w && dl > .3) { const o = ac.createOscillator(), w = ac.createGain(); o.frequency.value = 5.8; w.gain.setValueAtTime(0, T); w.gain.linearRampToValueAtTime(h.w * sp, T + .3); o.connect(w); w.connect(s.playbackRate); o.start(T); o.stop(T + L); }
   const a = h.a || .002; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); const k = Math.max(a, L - r); g.gain.setValueAtTime(v, T + k); g.gain.setTargetAtTime(0, T + k, r / 3.5); s.connect(g); g.connect(h.bus || bus); if (h.e && ech) { const w = ac.createGain(); w.gain.value = h.e; g.connect(w); w.connect(ech); } s.start(T, Math.max(0, z[1] + q.o + sk), L * sp + .05); s.onended = () => g.disconnect();
 };
@@ -35,7 +35,8 @@ const UDER = {
   bubienok: (t, v) => { kus('bicie', bic(R() < .5 ? 38 : 40), .98 + R() * .05, t, .24, 2.6 * v ** 1.2); }, triangel: (t, v, k) => kus('bicie', bic(k ? 81 : 80), 1, t, k ? 1.8 : .3, 3 * v),
   gong: (t, v, k) => { kus('bicie', bic(49), .3, t, 5, 1.5 * v, { r: 1.4 }); kus('bicie', bic(136), .5, t, 1.6, .9 * v); if (k !== 3) kus('bicie', bic(52), .22, t + .05, 4, .8 * v, { r: 1.2 }); }
 };
+const FRAZA = { g: 1.1, a: .02, r: .12, e: .6 };
 // zahrá tón nahrávkou; false = nahrávka ešte nie je, treba náhradný zvuk
-export const zahraj = (id, m, t, d, v, k) => { const f = sub(id); if (!f || B[f]?.s !== 2) return false; if (UDER[id]) { UDER[id](t, v, k); return true; } const h = HL[id], i = naj(f, m), sp = 2 ** ((m - Z[f][i][0]) / 12); kus(f, i, sp, t, h.d ? Math.min(h.u || 9, Math.max(d, .12)) : d, v * h.g, h); return true; };
+export const zahraj = (id, m, t, d, v, k) => { const f = sub(id); if (!f || B[f]?.s !== 2) return false; if (UDER[id]) { UDER[id](t, v, k); return true; } const h = m >= 1000 ? FRAZA : HL[id], i = naj(f, m), sp = 2 ** ((m - Z[f][i][0]) / 12); kus(f, i, sp, t, h.d ? Math.min(h.u || 9, Math.max(d, .12)) : d, v * h.g, h); return true; };
 // bručiaci spodný tón gájd a ninery: dlhé kúsky sa prelínajú
 export const drz = (id, M, t, d, v) => { if (B[sub(id)]?.s !== 2) return false; const f = sub(id); for (const m of M) { const i = naj(f, m), sp = 2 ** ((m - Z[f][i][0]) / 12), c = Z[f][i][2] / sp - .3; for (let u = 0; u < d; u += c) kus(f, i, sp, t + u, Math.min(c + .02, d - u), v, { a: u ? .28 : id === 'gajdy' ? .06 : .2, r: .28 }); } return true; };

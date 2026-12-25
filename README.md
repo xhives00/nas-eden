@@ -25,7 +25,7 @@ Minihry sa nesmú zaseknúť: zakladateľ posiela tep (`hostStep` v `src/game.js
 
 ## Hudobné nástroje
 
-Každý nástroj má v `src/kusy.js` vlastnú známu melódiu a povahu. Kto sa pridá k hrajúcemu, dostane sprievod k jeho melódii (`noty` v `src/nastroje.js`). Hrajú skutočné nahrávky zo `static/zvuky/`, ktoré sa sťahujú až pri hraní (`src/nahravky.js`); keď sa nestiahnu, zaznie náhradný zvuk zo `src/zvuky.js`. Súbory vyrába `node nahravky.mjs` zo zvukovej banky FluidR3 GM (Frank Wen, CC BY 3.0). Hlasitosť a ukážky kontroluje `node test/hudba.mjs`.
+Každý nástroj má v `src/kusy.js` vlastnú známu melódiu a povahu. Kto sa pridá k hrajúcemu, dostane sprievod k jeho melódii (`noty` v `src/nastroje.js`). Hrajú skutočné nahrávky zo `static/zvuky/`, ktoré sa sťahujú až pri hraní (`src/nahravky.js`); keď sa nestiahnu, zaznie náhradný zvuk zo `src/zvuky.js`. Súbory vyrába `node nahravky.mjs` zo zvukovej banky FluidR3 GM (Frank Wen, CC BY 3.0). Sólo na fujare je skutočná nahrávka Františka Krstenika (ondrosik, Freesound 372568, CC0), uložená po frázach, aby ju počul aj ten, kto príde bližšie počas hrania. Hlasitosť a ukážky kontroluje `node test/hudba.mjs`.
 
 ## Skúšky
 
