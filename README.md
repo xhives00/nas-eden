@@ -16,3 +16,5 @@
 Stavby: `node test/budovy.mjs pila,mlyn` nakreslí ich zblízka do `test/shots/budovy.jpg` (`LOW=1` pre slabšie telefóny), `test/stavby.mjs` vyskúša tabule a oddychové stavby, `Q='?q=1' node test/rych.mjs` zráta trojuholníky v plnej záhrade. Dielne sú v `src/dielne.js`, výbehy, polia a ozdoby v `src/vybehy.js`, tabule v `src/tabule.js`, oddych v `src/oddych.js`.
 
 Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a sob Rudko pre dvoch. Let, prisadanie a zosadanie je v `src/lietavci.js`, úloha so zvončekmi, kašou a obručami v `src/rudko.js`. Skúšky: `N=5 node test/let.mjs` (päť hráčov na drakovi), `node test/rudko.mjs` (celá úloha), `node test/tvar.mjs cina 5` a `node test/tvar.mjs sob 2` (zblízka), `VYS=1 Q='?q=1' node test/rych.mjs` (záhrada z výšky).
+
+Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhou z námestia. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
