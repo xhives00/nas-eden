@@ -3,8 +3,9 @@ import { mesh, geo, mat, label, free, hi, lerp, clamp as clamp_ } from './util.j
 import { veh, prop, dom } from './models.js';
 import { Zver } from './jazda.js'; import { Plavec } from './morske.js'; import { Cinan } from './cinan.js'; import { MORSKE } from './data.js';
 import { wing, buddyMesh, hatMesh, HATN } from './critters.js'; import { skriatok, FARBY } from './skriatok.js'; import { skin } from './body.js';
-import { ANIMALS, WEARS, body, rig, skinned, furMat, furGeo, mix } from './body.js';
-export { ANIMALS, WEARS }; const OP1 = new T.Color('#f6c56f'), OP2 = new T.Color('#c9803a'), OP3 = new T.Color('#33272a');
+import { PH, PB, POKLAD } from './poklady.js';
+import { ANIMALS, WEARS, WEARSX, body, rig, skinned, furMat, furGeo, mix } from './body.js';
+export { ANIMALS, WEARS, WEARSX }; const OP1 = new T.Color('#f6c56f'), OP2 = new T.Color('#c9803a'), OP3 = new T.Color('#33272a');
 const K = '#3a3040';
 export const COLORS = ['#fff6ec', '#f7c9a0', '#e8975a', '#b98560', '#7d6157', '#c9ccd8', '#6f7488', '#ffb3c7', '#cdb4ff', '#a8d8ff', '#a9e2b0', '#ffe08a', '#ff8f86', '#7fd6cf'];
 const Y = 1.86; // temeno hlavy
@@ -50,7 +51,7 @@ const HX = { // iba z truhlíc
   gulas: ['Kotlík guláša', '🥘', [['h', '#5b5566', 0, Y + .3, 0, .5, .55, .5, Math.PI], ['c', '#d9542f', 0, Y + .3, 0, .48, .06, .48], ['s', '#ffcf6b', .15, Y + .35, .1, .12], ['s', '#ff8a4a', -.18, Y + .35, -.1, .11]]]
 };
 const list = o => Object.entries(o).map(([id, a]) => ({ id, name: a[0], icon: a[1] }));
-export const HATS = list(H), HATSX = list(HX); Object.assign(H, HX);
+Object.assign(HX, PH); export const HATS = list(H), HATSX = list(HX); Object.assign(H, HX);
 const eyes = (z, y = 0, x = .1) => [['l', K, x, y, z, .05], ['l', K, -x, y, z, .05]];
 const four = (c, d) => [['s', c, 0, .32, -.05, .22, .2, .32], ['s', c, 0, .58, .28, .23], ...[[.12, .1], [-.12, .1], [.12, -.22], [-.12, -.22]].map(([x, z]) => ['s', d, x, .1, z, .07, .11, .07])];
 // spôsob pohybu: walk = cupká, fly = lieta, tie = drží sa na šnúrke
@@ -78,7 +79,9 @@ const BX = {
   velryba: ['Balónová veľryba', '🐳', 'tie', () => [['s', '#7cc4ff', 0, 0, 0, .55, .45, .75], ['s', '#fff', 0, -.12, .08, .48, .36, .66], ['s', '#7cc4ff', .25, .2, -.8, .28, .06, .18, 0, .5], ['s', '#7cc4ff', -.25, .2, -.8, .28, .06, .18, 0, -.5], ['l', K, .42, .05, .45, .06], ['l', K, -.42, .05, .45, .06]]],
   ponozka: ['Stratená ponožka', '🧦', 'walk', () => [['c', '#ff7fae', 0, .5, 0, .18, .7, .18], ['s', '#ff7fae', 0, .16, .14, .19, .16, .34], ['c', '#fff', 0, .8, 0, .2, .12, .2], ['c', '#fff', 0, .55, 0, .19, .08, .19], ...eyes(.18, .68, .07)]]
 };
-export const BUDDIES = list(B_), BUDDIESX = list(BX); Object.assign(B_, BX);
+Object.assign(BX, PB); export const BUDDIES = list(B_), BUDDIESX = list(BX); Object.assign(B_, BX);
+// všetky poklady s druhom: [druh, poklad]
+export const POKLADY = [...HATSX.map(o => ['hat', o]), ...BUDDIESX.map(o => ['buddy', o]), ...WEARSX.map(o => ['wear', o])].filter(([, o]) => POKLAD[o.id]);
 export const EMOTES = ['❤️', '😂', '👋', '🎉', '😱', '🤔', '💤', '🥳'];
 
 export class Char {
@@ -101,7 +104,7 @@ export class Char {
     const h = H[k.hat] || H.nic; if (h[2].length) { const hg = new T.Group(); hg.scale.setScalar(q.hatS); hg.position.y = q.hatY - .02 - Y * q.hatS; hg.position.z = q.hatZ; this.face.add(hg); const m = hatMesh(k.hat) || mesh(hi(h[2])); hg.add(m); if (h[3] === 'spin') { this.spin = mesh([['s', '#ff6b6b', .3, 0, 0, .3, .03, .1], ['s', '#ffd23f', -.3, 0, 0, .3, .03, .1]]); this.spin.position.y = Y + .5; hg.add(this.spin); } if (h[3] === 'hover') this.hover = m; }
     const u = B_[k.buddy] || B_.nic; this.bm = u[2]; this.bud = null; const bp = u[3](); if (bp.length) {
       this.bud = new T.Group(); this.bud.add(buddyMesh(k.buddy) || mesh(hi(bp))); if (u[4]) { const [wc, ws, wd] = u[4]; for (const s of [1, -1]) { const w = new T.Group(); const wm = wing(k.buddy, s); if (wm) wm.scale.y = .28; w.add(wm || mesh([['S', wc, ws * s, 0, 0, ws, .03, wd]])); w.position.y = .15; this.bud.add(w); this.bud[s > 0 ? 'w1' : 'w2'] = w; } } this.g.add(this.bud);
-      if (u[2] === 'tie') { this.string = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#ffffff' })); this.string.frustumCulled = false; this.g.add(this.string); }
+      if (u[2] === 'tie' || u[2] === 'kopa') { this.string = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#ffffff' })); this.string.frustumCulled = false; this.g.add(this.string); }
     }
     this.es = this.ev = 0; this.py = 0;
   }
@@ -136,6 +139,7 @@ export class Char {
     if (this.bb && (this.bt -= dt) < 0) { this.g.remove(this.bb); free(this.bb); this.bb = null; }
     const u = this.bud; if (u) {
       if (this.bm === 'walk') { u.position.set(1.15, Math.abs(Math.sin(t * 8)) * .18 * w, -.55); u.rotation.z = q * .1 * w; }
+      else if (this.bm === 'kopa') { const G = this.g, k = this.kp ||= { x: G.position.x, z: G.position.z }, sr = Math.sin(G.rotation.y), cr = Math.cos(G.rotation.y), tx = -sr * 1.2 - cr * 1.75, tz = -cr * 1.2 + sr * 1.75; let ax = k.x - G.position.x, az = k.z - G.position.z, d = Math.hypot(ax, az); if (d > 30) { ax = tx; az = tz; } else { const w0 = 1 - Math.exp(-dt * 3.6); ax += (tx - ax) * w0; az += (tz - az) * w0; d = Math.hypot(ax, az); if (d > 3.1) { ax *= 3.1 / d; az *= 3.1 / d; } } k.x = G.position.x + ax; k.z = G.position.z + az; const lx = ax * cr - az * sr, lz = ax * sr + az * cr, y = 4.3 + Math.sin(t * 1.1) * .18 - Math.max(0, Math.hypot(ax, az) - 2) * .5; u.scale.setScalar(.7); u.position.set(lx, y, lz); u.rotation.set(-lz * .1 + Math.sin(t * .9) * .05, Math.sin(t * .4) * .3, lx * .1); const p = this.string.geometry.attributes.position; p.setXYZ(0, -.62, .85, .15); p.setXYZ(1, -.62 + (lx + .62) * .4, 1.75, lz * .35); p.setXYZ(2, lx, y - 1.22, lz); p.needsUpdate = true; }
       else if (this.bm === 'fly') { u.position.set(1.05 + Math.sin(t * .9) * .2, 1.9 + Math.sin(t * 2.1) * .18, -.35 + Math.cos(t * 1.1) * .25); u.rotation.z = Math.sin(t * 1.4) * .12; if (u.w1) { const f = Math.sin(t * 22) * .6; u.w1.rotation.z = f + .2; u.w2.rotation.z = -f - .2; } }
       else { u.position.set(.9 + Math.sin(t * .8) * .4, 4 + Math.sin(t * 1.3) * .25, -1.3 - w * .6); u.rotation.set(-.15, Math.sin(t) * .25, Math.sin(t * 1.2) * .2); const p = this.string.geometry.attributes.position; p.setXYZ(0, .62, .85, .15); p.setXYZ(1, .75, 2.1, -.5); p.setXYZ(2, u.position.x, u.position.y - .5, u.position.z); p.needsUpdate = true; }
     }

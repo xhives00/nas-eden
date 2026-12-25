@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mesh, geo, mat, label } from './util.js';
-import { dom } from './domy.js'; import { HYB as H1 } from './dielne.js'; import { HYB2 } from './vybehy.js'; import { kde, popis, vlastna } from './tabule.js';
+import { dom } from './domy.js'; import { HYB as H1 } from './dielne.js'; import { HYB2 } from './vybehy.js'; import { kde, popis, vlastna } from './tabule.js'; import { BUILDS } from './data.js';
 const K = '#3a3040', RB = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'];
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * Math.PI * 2 / n, i)).flat();
 const HYB = { ...H1, ...HYB2 }, FIRE = new T.MeshBasicMaterial({ vertexColors: true });
@@ -13,13 +13,15 @@ export function buildModel(type) {
   const g = new T.Group(), [body, smoke] = dom(type, buildModel.low); g.add(body); if (type === 'lod') body.scale.setScalar(1.25);
   if (smoke) { const p = [0, 1, 2, 3].map(() => { const m = new T.Mesh(PUFF, PUFFM); g.add(m); return m; }); g.userData.smoke = t => p.forEach((m, i) => { const u = (t * .28 + i / 4) % 1; m.position.set(smoke[0] + Math.sin(u * 5 + i) * .22 + u * .5, smoke[1] + u * 2.2, smoke[2]); m.scale.setScalar((.12 + u * .42) * Math.min(1, (1 - u) * 4)); }); }
   if (LIGHT[type]) { const [x, y, z, r, c] = LIGHT[type], m = new T.Mesh(new T.SphereGeometry(r, 14, 10), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .2, depthWrite: false })); m.position.set(x, y, z); m.visible = false; g.add(m); g.userData.light = m; }
-  if (type === 'zitne' || type === 'vinohrad' || type === 'chmelnica') {
+  if (BUILDS[type]?.field) {
     const q = []; if (type === 'chmelnica') { const F = ['#ff6f91', '#ffd23f', '#ffffff', '#ff9b5c', '#b58cff']; for (let i = 0; i < 5; i++) for (let k = 0; k < 8; k++) { const x = (i - 2) * 1.25 + Math.sin(k * 5 + i) * .12, z = (k - 3.5) * .6 + Math.sin(k * 3 + i * 2) * .06, h = [.72, 1.05, .62, .76, .7][i] + Math.sin(k * 4 + i) * .07, c = F[i]; q.push(['c', '#5fae55', x, h / 2, z, .035, h, .035], ['l', '#74c263', x + .11, h * .32, z, .15, .05, .07, 0, 0, .6], ['l', '#74c263', x - .11, h * .42, z, .15, .05, .07, 0, 0, -.6]);
       if (i === 1) q.push(['s', c, x, h + .08, z + .03, .29, .29, .06, -.25], ['m', '#8a5a3c', x, h + .09, z + .08, .15, .15, .06, -.25]); // slnečnice
       else if (i === 2) q.push(['m', c, x, h + .04, z, .24, .06, .24, .3], ['l', '#ffcf4d', x, h + .08, z + .02, .1, .07, .1]); // margarétky
       else if (i === 4) for (let n = 0; n < 4; n++) q.push(['l', n % 2 ? c : '#cdb0ff', x, h - .14 + n * .12, z, .12 - n * .018, .09, .12 - n * .018]); // levanduľa
       else q.push(['m', c, x, h + .08, z, .15, .19, .15], ...[0, 1, 2].map(n => ['l', i ? '#ffb884' : '#ff9ab3', x + Math.cos(n * 2.1) * .08, h + .17, z + Math.sin(n * 2.1) * .08, .075, .13, .075])); // tulipány
-    } } else if (type === 'zitne') for (let i = 0; i < 5; i++) for (let k = 0; k < 9; k++) { const x = (i - 2) * 1.25 + Math.sin(k * 7) * .12, z = (k - 4) * .56; q.push(['c', '#d8bf5c', x, .45, z, .035, .9, .035], ['l', '#f2d16b', x, .98, z, .1, .24, .1], ['c', '#d8bf5c', x + .18, .4, z + .15, .035, .8, .035], ['l', '#f2d16b', x + .18, .88, z + .15, .1, .22, .1]); }
+    } } else if (type === 'kukurica') for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) { const x = (i - 1.5) * 1.55 + Math.sin(k * 5) * .1, z = (k - 2.5) * .92 + Math.sin(i * 3) * .08, h = 1.5 + Math.sin(k * 3 + i) * .16; q.push(['c', '#6fb85c', x, h / 2, z, .05, h, .05], ...[0, 1, 2, 3].map(n => ['o', n % 2 ? '#7fcb6a' : '#68b257', x + Math.cos(n * 2.1 + i) * .22, h * (.3 + n * .16), z + Math.sin(n * 2.1 + i) * .22, .36, .05, .1, 0, -(n * 2.1 + i), .55]), ['m', '#ffd84a', x + .1, h * .68, z + .08, .1, .25, .1, .1, 0, -.25], ['z', '#8fd47c', x + .13, h * .58, z + .05, .11, .17, .09, 0, 0, -.25], ['z', '#f3d98a', x, h + .1, z, .07, .18, .07]); }
+    else if (type === 'mrkvy') for (let i = 0; i < 5; i++) for (let k = 0; k < 7; k++) { const x = (i - 2) * 1.25 + Math.sin(k * 7) * .1, z = (k - 3) * .8 + Math.sin(i * 5) * .06; q.push(['m', '#ff8a3d', x, .08, z, .17, .2, .17], ['z', '#ffa35e', x + .06, .18, z + .06, .08, .05, .08], ...[0, 1, 2, 3, 4].map(n => ['q', n % 2 ? '#5fb851' : '#7ccf6b', x + Math.cos(n * 1.26) * .13, .42 + n % 2 * .07, z + Math.sin(n * 1.26) * .13, .09, .46, .05, Math.sin(n * 1.26) * .45, 0, -Math.cos(n * 1.26) * .45])); }
+    else if (type === 'zitne') for (let i = 0; i < 5; i++) for (let k = 0; k < 9; k++) { const x = (i - 2) * 1.25 + Math.sin(k * 7) * .12, z = (k - 4) * .56; q.push(['c', '#d8bf5c', x, .45, z, .035, .9, .035], ['l', '#f2d16b', x, .98, z, .1, .24, .1], ['c', '#d8bf5c', x + .18, .4, z + .15, .035, .8, .035], ['l', '#f2d16b', x + .18, .88, z + .15, .1, .22, .1]); }
     else for (const i of [-2, 0, 2]) for (let k = 0; k < 5; k++) { const z = (k - 2) * 1.05; q.push(['s', '#7fc96b', i, 1.35, z, .42, .32, .5]); for (let n = 0; n < 5; n++) q.push(['l', '#9159c9', i + .3 + (n % 2) * .1, .95 - Math.floor(n / 2) * .16, z + (n % 2 - .5) * .2, .13]); }
     const m = mesh(q); m.position.y = .15; g.add(m); g.userData.crop = m;
   }

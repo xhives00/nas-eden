@@ -1,0 +1,18 @@
+Bupíci
+Copyright (c) 2026 autori hry Bupíci. Všetky práva vyhradené.
+
+Hru si môžeš zadarmo zahrať na adrese https://bupici.github.io/.
+
+Bez písomného súhlasu autorov nie je dovolené hru, jej kód, obrázky, modely,
+hudbu ani názov kopírovať, upravovať, zverejňovať inde, predávať ani vydávať
+za vlastné. Zverejnenie v tomto repozitári nedáva nikomu ďalšie práva.
+
+---
+Bupíci. Copyright (c) 2026 the authors of Bupíci. All rights reserved.
+You may play the game at https://bupici.github.io/. No permission is granted to
+copy, modify, redistribute, sell or present the game or any part of it as your own.
+
+---
+Hra používa knižnice iných autorov, ktoré majú vlastné licencie:
+three.js (MIT), Firebase JavaScript SDK (Apache 2.0), písmo Baloo 2 (SIL Open Font License 1.1,
+celé znenie je v súbore pismo-licencia.txt).
