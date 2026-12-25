@@ -19,4 +19,4 @@ const VLAJKY = {
   de: '<path fill="#2b2b2b" d="M0 0h24v5.4H0z"/><path fill="#d9333f" d="M0 5.3h24v5.4H0z"/><path fill="#f7c948" d="M0 10.6h24V16H0z"/>'
 };
 export const vlajka = j => `<svg class="vl" viewBox="0 0 24 16" aria-hidden="true">${VLAJKY[j]}</svg>`;
-export const vyberJazyka = () => Object.keys(JAZYKY).map(j => `<button data-a="jaz" data-v="${j}" lang="${j}" class="${j === JAZYK ? 'on' : ''}" aria-pressed="${j === JAZYK}">${vlajka(j)}<span>${JAZYKY[j]}</span></button>`).join('');
+export const vyberJazyka = () => Object.keys(JAZYKY).map(j => `<button type="button" data-a="jaz" data-v="${j}" lang="${j}" class="${j === JAZYK ? 'on' : ''}" aria-pressed="${j === JAZYK}">${vlajka(j)}<span>${JAZYKY[j]}</span></button>`).join('');

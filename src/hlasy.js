@@ -1,0 +1,43 @@
+// Hlasy: nezrozumiteľné mrmlanie postavičiek, jupííí, smiech, chrápanie. Skladajú sa v prehliadači ako naozajstný hlas: pílová vlna sú hlasivky, tri pásma nad ňou ústa.
+let ac, bus, echo, sum, smie, zije = 0; export const pripojHlas = (c, b, e, n, s) => { ac = c; bus = b; echo = e; sum = n; smie = s; zije = 0; };
+const R = Math.random, rr = (a, b) => a + R() * (b - a), any = L => L[Math.floor(R() * L.length)];
+// tvar úst pre každú hlásku: tri pásma v Hz a sila
+const U = { a: [780, 1280, 2600, 1], e: [520, 1850, 2600, .95], i: [300, 2300, 3050, .9], o: [500, 900, 2500, 1], u: [340, 740, 2300, .95], m: [270, 1000, 2100, .42], l: [370, 1150, 2700, .6], v: [300, 950, 2200, .45], r: [480, 1300, 1900, .8], j: [290, 2250, 3000, .7] };
+// L: hlásky [znak, dĺžka, výška na konci]; ticho je „.“, zavreté pery pred p, b, k sú „p“, dych je „h“
+// o: f základná výška, k veľkosť hlavy (malé zvieratko má vyššie pásma), v sila, chr chrapľavosť, vib a vf chvenie, dych, lp zastretie, t oneskorenie, z ozvena
+function spev(L, o) {
+  if (!ac || !smie() || !L.length || zije > 4 || o.v < .02) return 0; const { f = 240, k = 1.15, v = .6, chr = 0, vib = 0, vf = 6, dych = .05, lp = 5200, t = 0, z = 0 } = o, T = ac.currentTime + .02 + t; let s = T; const osc = ac.createOscillator(), n = ac.createBufferSource(), ng = ac.createGain(), g = ac.createGain(), ven = ac.createGain(), zas = ac.createBiquadFilter(), P = [0, 1, 2].map(i => { const b = ac.createBiquadFilter(), q = ac.createGain(); b.type = 'bandpass'; b.Q.value = [6, 9, 10][i]; q.gain.value = [1, .8, .5][i]; g.connect(b); b.connect(q); q.connect(zas); return b.frequency; });
+  osc.type = 'sawtooth'; n.buffer = sum; n.loop = true; const og = ac.createGain(); osc.connect(og); og.connect(g); n.connect(ng); ng.connect(g); { const b = ac.createBiquadFilter(), q = ac.createGain(); b.type = 'lowpass'; b.frequency.value = f * 1.6; q.gain.value = .3; g.connect(b); b.connect(q); q.connect(zas); } zas.type = 'lowpass'; zas.frequency.value = lp; zas.connect(ven); ven.gain.value = v * 1.75; ven.connect(bus); if (z) { const q = ac.createGain(); q.gain.value = z; ven.connect(q); q.connect(echo); }
+  g.gain.setValueAtTime(0, T); ng.gain.setValueAtTime(dych, T); osc.frequency.setValueAtTime(f * (L[0][3] || 1), T); const usta = (c, t, m = 0) => { const q = U[c]; for (let i = 0; i < 3; i++) P[i][m ? 'linearRampToValueAtTime' : 'setValueAtTime'](q[i] * k, t); }; usta(U[L[0][0]] ? L[0][0] : 'a', T); let c0 = 'a';
+  for (const [c, d, p] of L) {
+    const e = s + d, q = U[c]; if (p) osc.frequency.linearRampToValueAtTime(f * p, e); if (c === '.' || c === 'p') { g.gain.linearRampToValueAtTime(0, s + Math.min(.03, d * .4)); g.gain.setValueAtTime(0, e); s = e; continue; }
+    if (c === 'h') { ng.gain.setValueAtTime(.8, s); og.gain.setValueAtTime(1, s); og.gain.linearRampToValueAtTime(.06, s + .012); og.gain.setValueAtTime(.06, e - .008); og.gain.linearRampToValueAtTime(1, e + .012); g.gain.linearRampToValueAtTime(.35, s + .02); ng.gain.setValueAtTime(.8, e - .01); ng.gain.linearRampToValueAtTime(dych, e + .02); s = e; continue; }
+    usta(c, s + Math.min(.055, d * .5), 1); usta(c, e); c0 = c; if (c === 'r') for (let i = 0; i < d / .036; i++) { g.gain.linearRampToValueAtTime(.8, s + i * .036 + .014); g.gain.linearRampToValueAtTime(.18, s + i * .036 + .034); } else { g.gain.linearRampToValueAtTime(q[3], s + Math.min(.03, d * .4)); g.gain.setValueAtTime(q[3], Math.max(s + d * .5, e - .01)); } s = e;
+  }
+  g.gain.linearRampToValueAtTime(0, s + .07); const konc = s + .12, pom = []; const lfo = (fr, d, na) => { const w = ac.createOscillator(), q = ac.createGain(); w.frequency.value = fr; q.gain.value = d; w.connect(q); q.connect(na); w.start(T); w.stop(konc); pom.push(w); }; if (vib) lfo(vf, f * vib, osc.frequency); if (chr) { lfo(rr(27, 36), v * chr * .8, ven.gain); lfo(rr(60, 74), f * chr * .12, osc.frequency); }
+  osc.start(T); n.start(T, R()); osc.stop(konc); n.stop(konc); zije++; osc.onended = () => { zije--; ven.disconnect(); }; return konc - ac.currentTime;
+}
+// kto má aký hlas; c sú spoluhlásky, ktoré mrmle
+export const KTO = {
+  kapitan: { f: 96, k: .94, chr: .75, lp: 2100, c: 'rrghbml', dych: .16, v: .95, dl: 1.15, uvod: [['a', .16, 1.15], ['r', .42, .82], ['.', .08]] },
+  rudko: { f: 205, k: 1.12, lp: 2300, c: 'mmnlbh', dych: .1, v: .75, dl: 1.05 }, duch: { f: 82, k: .82, lp: 1500, c: 'mrvlh', dych: .3, v: .95, dl: 1.5, z: .5, vib: .02, vf: 4 },
+  oblacik: { f: 430, k: 1.5, lp: 5000, c: 'plbjmp', dych: .06, v: .42, dl: .78 }, kralovna: { f: 340, k: 1.32, lp: 4200, c: 'bmlv', dych: .05, v: .5, dl: 1, vib: .05, vf: 26 }, hromko: { f: 70, k: .8, chr: .6, lp: 1300, c: 'hrbm', dych: .3, v: 1, dl: 1.3 }, mesiac: { f: 150, k: 1, lp: 1500, c: 'mlnv', dych: .22, v: .8, dl: 1.55, z: .35 },
+  // hráčske zvieratká
+  zajko: { f: 350, k: 1.38 }, skrecok: { f: 400, k: 1.48 }, macka: { f: 330, k: 1.32, c: 'mnjlv' }, macko: { f: 185, k: 1.08, c: 'mbrh' }, liska: { f: 300, k: 1.28 }, panda: { f: 210, k: 1.1, c: 'mbvl' }, zabka: { f: 240, k: 1.2, chr: .5, c: 'rkbl' }, prasiatko: { f: 280, k: 1.25, chr: .35, c: 'hrkm' }, koala: { f: 230, k: 1.16, c: 'mnlv' }, sova: { f: 265, k: 1.1, c: 'hhvl', vib: .02 }, tucniak: { f: 310, k: 1.24, chr: .25, c: 'kpnb' }, jezko: { f: 370, k: 1.42, dych: .16 }, veverica: { f: 420, k: 1.5, dl: .8 }, krava: { f: 170, k: 1.02, c: 'mmbv' }
+};
+const VEV = 'mbllvrjp', SAM = { a: 'a', á: 'a', ä: 'e', e: 'e', é: 'e', ě: 'e', i: 'i', í: 'i', y: 'i', ý: 'i', o: 'o', ó: 'o', ô: 'o', ö: 'o', u: 'u', ú: 'u', ů: 'u', ü: 'u' };
+const hl = c => c === 'n' ? 'm' : c === 'b' || c === 'k' || c === 'g' ? 'p' : c;
+// mrmlanie podľa vety: rytmus a samohlásky ostanú, spoluhlásky sa zamumlú, takže to znie ako reč, ale nerozumieť jej
+export function mrmli(kto, veta, v = 1, o = {}) {
+  const q = { v: .5, dl: .92, c: VEV, ...(typeof kto === 'string' ? KTO[kto] || KTO.zajko : kto) }, L = [], slova = String(veta).toLowerCase().split(/[^\p{L}]+/u).filter(Boolean); let n = 0; const max = o.max || 11, S = slova.map(s => [...s].filter(c => SAM[c])).filter(s => s.length), vs = Math.min(max, S.flat().length || 2); if (!S.length) S.push(['a', 'o']);
+  if (q.uvod && R() < .45) L.push(...q.uvod); const ot = /\?\s*\P{L}*$/u.test(veta), vy = /!/.test(veta) ? 1.12 : 1; let p = rr(1.02, 1.16) * vy;
+  for (const s of S) { for (const c of s) { if (n >= max) break; const u = n++ / vs, dlho = /[áéíóúýôů]/.test(c), sp = hl(any(q.c)), d = q.dl * (dlho ? .19 : .115) * rr(.85, 1.2); p = (1.12 - u * .26 + (ot && n > vs - 2 ? .38 : 0)) * vy * rr(.9, 1.13); L.push(sp === 'p' ? ['p', .035 * q.dl] : [sp, (sp === 'r' ? .1 : .06) * q.dl, p * .97]); L.push([SAM[c], d, p]); } if (n >= max) break; L.push(['.', rr(.02, .07) * q.dl]); }
+  return spev(L, { ...q, v: q.v * v, t: o.t });
+}
+const hlasOf = kto => ({ f: 330, k: 1.32, ...(KTO[kto] || {}) });
+// radosť pri lete zo skákačky; h je výška letu 0–1
+const JUPI = [h => [['j', .07, 1], ['u', .13, 1.12], ['p', .075], ['i', .34 + h * .3, 1.9], ['i', .3 + h * .35, 1.35]], h => [['j', .06, 1], ['u', .1, 1.15], ['h', .07], ['u', .36 + h * .3, 1.85], ['u', .28 + h * .3, 1.25]], h => [['v', .06, 1.1], ['i', .4 + h * .3, 2.05], ['i', .34 + h * .3, 1.2]], h => [['h', .06], ['o', .09, 1.1], ['p', .05], ['l', .05, 1.3], ['a', .4 + h * .2, 1.7], ['a', .2, 1.2]]];
+export const jupi = (kto, v = 1, h = .6, i) => spev((JUPI[i] || (R() < .5 ? JUPI[0] : any(JUPI)))(h), { ...hlasOf(kto), chr: 0, v: .56 * v, vib: .028, vf: 7.5, dych: .07 });
+export const smiech = (kto, v = 1) => { const L = [], n = 4 + (R() * 3 | 0), c = any(['a', 'a', 'i', 'e']); for (let i = 0; i < n; i++) L.push(['h', .055], [c, .085, 1.42 - i * .1 + R() * .06]); return spev(L, { ...hlasOf(kto), chr: 0, v: .6 * v, dych: .12 }); };
+const VZDYCH = { ahoj: [['a', .13, 1.25], ['h', .045], ['o', .17, 1.5], ['j', .12, 1.05]], zdes: [['h', .05], ['a', .12, 1.7], ['a', .42, 2.15], ['a', .16, 1.5]], hmm: [['m', .2, .82], ['m', .22, .78], ['m', .24, 1.12]], juchu: [['j', .06, 1], ['u', .1, 1.15], ['h', .07], ['u', .48, 1.8], ['u', .2, 1.4]], ble: [['p', .03], ['l', .06, 1.1], ['e', .42, .95], ['e', .2, .7]], ach: [['a', .5, 1.12], ['a', .34, .72], ['h', .16]], oj: [['o', .16, 1.3], ['j', .1, 1], ['.', .05], ['o', .16, 1.15], ['j', .14, .85]], ooo: [['o', .28, 1.05], ['o', .4, 1.55], ['o', .18, 1.2]], hijo: [['h', .05], ['i', .16, 1.35], ['j', .06, 1.4], ['o', .4, 1.75], ['o', .2, 1.2]], mua: [['m', .16, 1], ['p', .05], ['u', .05, 1.3], ['a', .22, 1.15]] };
+export const vzdych = (kto, co, v = 1) => spev(VZDYCH[co], { ...hlasOf(kto), chr: 0, v: (co === 'hmm' ? 1.3 : .6) * v, vib: co === 'zdes' ? .05 : .012, vf: 9, lp: co === 'hmm' ? 1800 : 5200, dych: co === 'ach' ? .3 : .07 });

@@ -1,5 +1,5 @@
 // Zvuky a hudba na pozadí sa skladajú priamo v prehliadači. Len hudobné nástroje hrajú z nahrávok (nahravky.js).
-import { clamp } from './util.js'; import { pripoj, zahraj, drz } from './nahravky.js'; export { nahravka, pripravNastroj } from './nahravky.js';
+import { clamp } from './util.js'; import { pripoj, zahraj, drz } from './nahravky.js'; export { nahravka, pripravNastroj } from './nahravky.js'; import { pripojHlas } from './hlasy.js'; import * as H from './hlasy.js'; export { H as hlas };
 let ac, out, sfxB, musB, ambB, echo, nb; const store = (k, d) => { try { return localStorage[k] === undefined ? d : localStorage[k] === '1'; } catch { return d; } }, keep = (k, v) => { try { localStorage[k] = v ? '1' : '0'; } catch { } };
 export const sound = { v: store('eden-zvuk', true), get on() { return this.v; }, set on(v) { this.v = v; keep('eden-zvuk', v); gate(); } }, music = { v: store('eden-hudba', true), get on() { return this.v; }, set on(v) { this.v = v; keep('eden-hudba', v); gate(); } };
 const gate = () => { if (!ac) return; const t = ac.currentTime; musB.gain.setTargetAtTime(music.v && sound.v ? .34 : 0, t, .25); ambB.gain.setTargetAtTime(sound.v ? 1 : 0, t, .2); };
@@ -7,15 +7,15 @@ const gate = () => { if (!ac) return; const t = ac.currentTime; musB.gain.setTar
 export function setup(c) {
   ac = c; const g = (v, to) => { const q = ac.createGain(); q.gain.value = v; q.connect(to); return q; }, lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; lim.release.value = .2; lim.connect(ac.destination); out = g(.55, lim);
   sfxB = g(.36, out); musB = g(.5, out); ambB = g(1, out); { const d = ac.createDelay(1), f = ac.createBiquadFilter(), b = ac.createGain(), w = ac.createGain(); d.delayTime.value = .31; f.type = 'lowpass'; f.frequency.value = 1900; b.gain.value = .34; w.gain.value = .3; d.connect(f); f.connect(b); b.connect(d); f.connect(w); w.connect(musB); echo = d; }
-  nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } beds = null; gate(); pripoj(ac, sfxB, echo);
+  nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } beds = null; gate(); pripoj(ac, sfxB, echo); pripojHlas(ac, sfxB, echo, nb, () => sound.v);
 }
 // na iPhone má hra znieť aj s vypnutým zvonením
 export function wakeAudio() { try { if (navigator.audioSession && !ac) navigator.audioSession.type = 'playback'; } catch { } try { if (!ac) setup(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== 'running') ac.resume(); } catch { } }
 const ok = () => ac && sound.v, R = Math.random, rr = (a, b) => a + R() * (b - a);
-const env = (g, s, a, d, v) => { g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v, s + a); g.gain.exponentialRampToValueAtTime(.0001, s + d); };
-// tón: výška, začiatok, dĺžka, tvar, sila, cieľová výška; o: a nábeh, vib chvenie, q filter, bus
+const env = (g, s, a, d, v, drz) => { g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v, s + a); if (drz) g.gain.setValueAtTime(v, s + d * drz); g.gain.exponentialRampToValueAtTime(.0001, s + d); };
+// tón: výška, začiatok, dĺžka, tvar, sila, cieľová výška; o: a nábeh, drz ako dlho drží plnú silu (0–1), vib chvenie, q filter, bus
 function tone(f, t = 0, d = .12, type = 'sine', v = 1, to = f, o = {}) {
-  if (!ac || v < .004) return; const s = ac.currentTime + t, w = ac.createOscillator(), g = ac.createGain(); w.type = type; w.frequency.setValueAtTime(f, s); if (to !== f) w.frequency.exponentialRampToValueAtTime(to, s + d); env(g, s, o.a || .012, d, v); let n = w;
+  if (!ac || v < .004) return; const s = ac.currentTime + t, w = ac.createOscillator(), g = ac.createGain(); w.type = type; w.frequency.setValueAtTime(f, s); if (to !== f) w.frequency.exponentialRampToValueAtTime(to, s + d); env(g, s, o.a || .012, d, v, o.drz); let n = w;
   if (o.vib) { const l = ac.createOscillator(), q = ac.createGain(); l.frequency.value = o.vf || 6; q.gain.value = f * o.vib; l.connect(q).connect(w.frequency); l.start(s); l.stop(s + d + .05); }
   if (o.q) { const b = ac.createBiquadFilter(); b.type = o.ft || 'lowpass'; b.frequency.setValueAtTime(o.q, s); if (o.q2) b.frequency.linearRampToValueAtTime(o.q2, s + d); b.Q.value = o.Q || 1; n = n.connect(b); } n.connect(g); g.connect(o.bus || sfxB); if (o.echo) g.connect(echo); w.start(s); w.stop(s + d + .05);
 }
@@ -53,6 +53,16 @@ export const sfx = {
   pip: S(v => { tone(760, 0, .13, 'square', .13 * v, 1350, { q: 2600 }); tone(1300, .14, .2, 'square', .12 * v, 620, { q: 2400 }); }), bublinky: S(v => { for (let i = 0; i < 9; i++) { const f = rr(380, 900); tone(f, i * .06 + R() * .03, .09, 'sine', .3 * v, f * 1.9); } }), fontana: S(v => { noise(0, 1.1, .6 * v, 1400, { to: 3400, Q: .5, a: .1 }); noise(.6, .9, .3 * v, 3000, { to: 900, Q: .6, a: .2 }); }), sprcha: S(v => { noise(0, .9, .35 * v, 4200, { Q: .5, a: .12 }); sfx.bublinky(v * .7); }),
   stich: S(v => { for (const [i, f] of [330, 311, 294, 392].entries()) tone(f, i * .13, .12, 'triangle', .3 * v, f); }),
   rev: S(v => { tone(95, 0, 1.1, 'sawtooth', .3 * v, 150, { q: 500, q2: 1100, Q: 2, a: .12, vib: .06, vf: 22 }); tone(190, .1, .9, 'triangle', .3 * v, 330, { a: .1, vib: .05, vf: 18 }); noise(.15, .9, .22 * v, 900, { to: 2200, a: .2 }); tone(1320, .95, .4, 'sine', .1 * v, 1760); }),
+  // klaksóny: kombajn má veselú trúbku, pirátska loď hlboký lodný roh, Kačica gumenú húkačku
+  klakson: S((v, k) => {
+    const roh = (L, t, d, s, o) => { for (const f of L) { tone(f, t, d, 'sawtooth', s * v, f * .985, { a: .03, vib: .006, vf: 7, drz: .8, ...o }); tone(f * 1.006, t, d, 'square', s * .4 * v, f * .99, { a: .03, drz: .8, ...o }); } };
+    if (k === 'komb') { for (const [f, t, d] of [[349, 0, .13], [349, .16, .13], [440, .32, .13], [523, .48, .62]]) roh([f, f * 1.26], t, d, .34, { q: 2600, Q: 1.4 }); }
+    else if (k === 'lodp') { noise(0, .5, .16 * v, 500, { a: .08 }); roh([98, 147, 196], 0, 1.75, .34, { q: 760, q2: 1150, Q: 1.2, a: .13, drz: .75 }); tone(49, 0, 1.7, 'sine', .5 * v, 48, { a: .1, drz: .75 }); }
+    else for (const [t, d] of [[0, .17], [.24, .34]]) { tone(300, t, d, 'sawtooth', 1.1 * v, 255, { q: 1250, ft: 'bandpass', Q: 1.6, a: .012, vib: .02, vf: 30, drz: .75 }); tone(452, t, d, 'square', .55 * v, 385, { q: 1700, ft: 'bandpass', Q: 1.8, a: .012, drz: .75 }); noise(t + d, .06, .2 * v, 900, { Q: .8 }); }
+  }),
+  frkacka: S(v => { noise(0, .05, .8 * v, 1800, { Q: .6 }); tone(330, .08, .5, 'sawtooth', 1.05 * v, 560, { q: 1500, q2: 2600, ft: 'bandpass', Q: 1.4, a: .04, vib: .035, vf: 34, drz: .8 }); tone(560, .58, .2, 'sawtooth', .85 * v, 240, { q: 2000, ft: 'bandpass', Q: 1.4, drz: .5 }); for (let i = 0; i < 5; i++) tone(rr(1500, 2600), .1 + i * .07, .1, 'sine', .1 * v, rr(1900, 3000)); }),
+  chrap: S(v => { for (const t of [0, 1.5]) { for (let i = 0; i < 9; i++) noise(t + i * .062, .06, (.35 + i * .08) * v, 300 + i * 26, { Q: 1.6 }); tone(74, t, .56, 'sawtooth', .5 * v, 96, { q: 420, Q: 1.6, a: .12, vib: .18, vf: 17, drz: .8 }); tone(1150, t + .74, .6, 'sine', .15 * v, 640, { a: .14, vib: .02, drz: .6 }); noise(t + .72, .55, .1 * v, 2300, { a: .16, Q: .7 }); } }),
+  vtaciky: S(v => { for (let i = 0; i < 7; i++) { const f = 1700 + Math.sin(i * 1.7) * 420; tone(f, i * .13, .09, 'sine', .26 * v, f * 1.3); } }), fanfara: S(v => { for (const [f, t, d] of [[392, 0, .12], [392, .14, .12], [523, .28, .14], [659, .44, .5]]) { tone(f, t, d, 'sawtooth', .16 * v, f, { q: 2200, a: .02 }); tone(f * 1.5, t, d, 'sawtooth', .08 * v, f * 1.5, { q: 2200, a: .02 }); } }),
   cvak: S(v => { tone(2300, 0, .03, 'square', .22 * v, 900); tone(1500, .07, .04, 'square', .2 * v, 600); tone(520, .08, .06, 'triangle', .4 * v, 260); }),
   cink: S((v, f = 1047) => { tone(f * 2, 0, .7, 'sine', .3 * v); tone(f * 4.1, 0, .35, 'sine', .12 * v); tone(f * 2, .16, .5, 'sine', .14 * v); }),
   kombajn: S(v => { tone(rr(58, 66), 0, .16, 'sawtooth', .16 * v, 48, { q: 420, Q: 1 }); noise(0, .1, .16 * v, 300); }),

@@ -37,6 +37,8 @@ Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a 
 
 Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhovým rebríkom z námestia. Rebrík sa ukáže až tomu, kto nazbieral všetkých sedem priečok (`src/duha.js`, uložené v `players/<uid>/duha`, skúša `node test/duha.mjs`). Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
 
+Trampolínový ostrov (`src/trampoliny.js`, miesto `SKOK` v `src/zem.js`) je posledné miesto v hre a leží za hranicou sveta, takže sa tam nedá doplávať ani doletieť. V hviezdnom obchodíku v oblakoch sa za 12 ⭐ kúpi Skákacia mapa, s ňou sa dá konfetové delo mieriť ručne. Kto trafí krížik, priletí na ostrov a delo si cestu zapamätá, kto nie, toho delfín vráti k delu. Rekordy a mapa sú v `players/<uid>/skok`. Skúšky: `node test/skok.mjs`, `node test/skok-cpu.mjs`, `JAZ=en node test/skok-jazyk.mjs`.
+
 Pri mostíku ☂️ na kraji hlavného oblaku sa dá zoskočiť cez bránky (`src/zoskok.js`, tri trate v `TRATE`). Hráč len zatáča, výšku drží hra sama; rekord je v `obl/z/<trať>`, odmena sú hviezdičky. Pri páde z väčšej výšky sa dáždnik otvorí sám (`S.pad` v `src/game.js`). Skúša to `node test/zoskok.mjs` (`pad`, `0`, `1`, `2`, `bez` sa dajú pustiť naraz).
 
 Dáždniky: sedem druhov je v `src/dazdniky.js` (`DAZD`: ako pomaly klesá, ako rýchlo letí, či má motor), našetrené sú v `players/<uid>/dzd`, vybraný v `dz`. Padajú z truhlíc, darčekov, zakopaného pokladu a máp. Skinov je štrnásť v `src/skiny.js` (`SKINY`, vzory `vzor`, kovové v `kovy`), našetrené v `players/<uid>/skin`, pôvodná farba v `farba`. Kapitán Makrela na Pirátskom ostrove predáva mapy pokladov (`src/pirat.js`, ceny v `MAPY`), poklad leží na náhodnom mieste ktoréhokoľvek ostrova alebo domácej záhrady (`players/<uid>/pmap`). Skúšky: `node test/dazdniky.mjs`, `node test/pirat.mjs`, `node test/delo.mjs`.
@@ -63,4 +65,8 @@ Zdroj aj databáza sú po slovensky. `build.mjs` obalí texty, ktoré sú v slov
 
 ## Účty a prehľad vo verejnej hre
 
-Prihlasovanie (`src/prihlas.js`) sa zapína cez `ucet: true` v `src/config.js`, zatiaľ je vypnuté. Prehľad svetov `prehlad.html` stavia `prehlad/build.mjs`; kódy svetov vidí len zariadenie zapísané v databáze v `spravca/`.
+Prihlasovanie (`src/prihlas.js`) zapína `ucet: true` v `src/config.js`. Kto hral pred jeho zavedením bez účtu, môže ho odložiť. Prehľad svetov `prehlad.html` stavia `prehlad/build.mjs`; kódy svetov vidí len zariadenie zapísané v databáze v `spravca/`.
+
+## Hlasy a zvuky
+
+Nič sa nesťahuje okrem nástrojov a dažďa. `src/hlasy.js` skladá hlasy (mrmlanie postáv, jupííí, smiech), `src/rec.js` rozhoduje, čo zaznie pri vete, smajlíku alebo trúbení, a ostatní hráči to počujú podľa vzdialenosti. Skúšky: `node test/hlasy.mjs` (hlasitosť a ukážky), `node test/zvuky-hra.mjs`.

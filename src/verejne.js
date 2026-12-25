@@ -1,4 +1,4 @@
-// Verejná verzia hry: hrá sa bez účtu, svet je spoločný, suroviny a poklady má každý vlastné.
+// Verejná verzia hry: svet je spoločný, suroviny a poklady má každý vlastné.
 // V databáze: u/<hráč>/{p, store} vidí len hráč sám, srv/<1..3>/… je spoločný svet, stat/ sú súčty bez údajov o ľuďoch, cfg/ je vypínač.
 import { meno, veta, zobraz, kanon } from './mena.js'; import { JAZYK, poJaz, poSk } from './jazyk.js'; import { zalohuj, zabudni, obnov } from './zaloha.js'; import { CONFIG } from './config.js';
 import * as K from './kody.js';
