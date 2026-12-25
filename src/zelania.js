@@ -4,7 +4,6 @@ export function createWishes(X) {
   const { S, scene, fx } = X, W = {}, B = [SPAWN[0], SPAWN[1] - SQUARE + .5], y0 = height(...SPAWN), dist = () => Math.hypot(S.x - B[0], S.z - B[1]);
   const zvysok = () => { const w = S.wish, o = {}; for (const k in w?.w) { const m = w.w[k] - (w.got?.[k] || 0); if (m > 0) o[k] = m; } return o; }, text = o => Object.entries(o).map(([k, n]) => `${ITEMS[k]?.[1] || '🎁'} ${n}`).join('   ');
   W.zvysok = zvysok; W.stav = () => { if (!S.wish?.w) return ''; const o = zvysok(), L = Object.entries(o); return !L.length ? 'hotovo' : L.every(([k, n]) => (S.store[k] || 0) >= n) ? 'mame' : 'treba'; };
-  W.hint = () => { const s = W.stav(); return s === 'hotovo' ? '🎆 Želanie splnené, ťukni!' : s === 'mame' ? '📜 Na želanie máte všetko, ťukni' : s ? `📜 Želanie: ${text(zvysok())}` : ''; };
   // na mape ukáže tabuľu, keď sa na ňu dá niečo odovzdať
   W.marks = () => ['mame', 'hotovo'].includes(W.stav()) || S.wishOn ? [[B[0], B[1], '📜']] : [];
   let g = null, zv, lb = null, kl = '', q = 0; const postav = () => { g = new T.Group(); g.position.set(B[0], y0, B[1]); zv = new T.Mesh(geo(hi([['c', '#fff3d6', 0, 0, 0, .36, 1, .36, 0, 0, Math.PI / 2], ['c', '#e9c98f', .52, 0, 0, .24, .1, .24, 0, 0, Math.PI / 2], ['c', '#e9c98f', -.52, 0, 0, .24, .1, .24, 0, 0, Math.PI / 2], ['c', '#ff5f7f', 0, 0, 0, .39, .2, .39, 0, 0, Math.PI / 2], ['s', '#ffd84a', 0, 0, .2, .13, .13, .06]])), mat); g.add(zv); scene.add(g); };
