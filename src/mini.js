@@ -6,10 +6,12 @@ import { Char, ANIMALS, COLORS, HATS } from './chars.js';
 import { body } from './body.js';
 import { itemMesh } from './critters.js';
 import { petModel, prop, dom } from './models.js';
+import * as hradby from './hradby.js';
 const X = ARENA, W = 15, D = 11; // polovica šírky a hĺbky arény
 // Nová hra = záznam tu, jej pravidlá v step(), vzhľad v open() a draw().
 const RING = new T.RingGeometry(.72, 1.02, 28).rotateX(-Math.PI / 2), RINGM = new T.MeshBasicMaterial({ color: '#ffc400', transparent: true, opacity: .85, depthWrite: false }); RING.userData.keep = true;
 export const GAMES = {
+  hradby: { n: 'Hruhrady', i: '🏰', team: true, secs: 210, d: 'Z tvojho hradu chodia škriatkovia búchať na bránu druhého tímu a z ich hradu na tvoju. Pomáhaj lukom a mrkvovou kušou. Koláč uprostred privolá obra.' },
   varenie: { n: 'Kuchynský cirkus', i: '🍕', team: true, secs: 200, d: 'Nos suroviny do svojej pece v správnom poradí a hotové jedlo dones zákazníkovi. Vyhráva tím, ktorý nakŕmi viac hladošov.' },
   gulovacka: { n: 'Guľa do čiapky', i: '⛄', team: true, secs: 180, d: 'Hádž snehové gule na druhý tím. Trafený sa na chvíľu zmení na snehuliaka.' },
   darceky: { n: 'Santov splašený sane-expres', i: '🎁', team: true, secs: 200, d: 'Zo saní padajú darčeky. Dones do každého domčeka presne to, čo si želá v bublinke.' },
@@ -24,8 +26,8 @@ export const TEAM = [['Jahôdky', '#ff6b7f'], ['Čučoriedky', '#5b8def']];
 const FOOD = ['🍅', '🧀', '🥬', '🍞', '🥚', '🍓'], DISH = [['🍕', '🍞', '🍅', '🧀'], ['🍔', '🍞', '🧀', '🥬'], ['🥗', '🥬', '🍅', '🥚'], ['🍰', '🥚', '🍞', '🍓'], ['🥪', '🍞', '🥚', '🥬'], ['🍝', '🥚', '🍅', '🧀']];
 const GIFT = ['🧸', '🚂', '🪀', '🎨'], SNOW = ['❄️', '❄️', '❄️', '🥕', '🎩', '🧣'], HX = i => X - 12 + i * 4.8, LAPS = 20;
 const OV = t => [X + (t ? 9 : -9), 0], ST = t => [X + (t ? 9 : -9), -7.2];
-export const startPos = (m, uid) => { if (m.players[uid]?.ref) return [X, 7]; const ids = Object.keys(m.players).sort(), i = ids.indexOf(uid), t = m.players[uid]?.team; if (m.game === 'preteky') return [X + (i % 2) * 1.6 - 9.6 + Math.floor(i / 2) * .1, 2 - Math.floor(i / 2) * 1.2 + 1]; if (GAMES[m.game].team) return [X + (t ? 8 : -8) + (i % 2) * 1.8 - .9, 5 - (i % 3) * 1.4]; const a = i * 6.283 / ids.length; return [X + Math.cos(a) * 6, Math.sin(a) * 5]; };
-export const inside = (x, z, g) => { if (g === 'preteky') { const dx = (x - X) / 6.6, dz = z / 3.6, d = Math.hypot(dx, dz); if (d < 1) { const k = 1 / (d || 1); x = X + (dx || .01) * k * 6.6; z = dz * k * 3.6; } } return [clamp(x, X - W + 1, X + W - 1), clamp(z, -D + 1.6, D - 1)]; };
+export const startPos = (m, uid) => { if (m.players[uid]?.ref) return [X, 7]; const ids = Object.keys(m.players).sort(), i = ids.indexOf(uid), t = m.players[uid]?.team; if (m.game === 'hradby') return hradby.start(m, uid, i, t); if (m.game === 'preteky') return [X + (i % 2) * 1.6 - 9.6 + Math.floor(i / 2) * .1, 2 - Math.floor(i / 2) * 1.2 + 1]; if (GAMES[m.game].team) return [X + (t ? 8 : -8) + (i % 2) * 1.8 - .9, 5 - (i % 3) * 1.4]; const a = i * 6.283 / ids.length; return [X + Math.cos(a) * 6, Math.sin(a) * 5]; };
+export const inside = (x, z, g) => { if (g === 'hradby') return hradby.drzSa(x, z); if (g === 'preteky') { const dx = (x - X) / 6.6, dz = z / 3.6, d = Math.hypot(dx, dz); if (d < 1) { const k = 1 / (d || 1); x = X + (dx || .01) * k * 6.6; z = dz * k * 3.6; } } return [clamp(x, X - W + 1, X + W - 1), clamp(z, -D + 1.6, D - 1)]; };
 
 export class Mini {
   constructor(scene, net, me) { this.scene = scene; this.net = net; this.me = me; this.g = null; this.bots = {}; this.objs = new Map(); this.seen = new Set(); }
@@ -42,9 +44,11 @@ export class Mini {
     if (m.game === 'darceky') { for (let i = 0; i < 6; i++) put('maly' + i % 3, HX(i) - X, -9.6, 1.05); this.sleigh = put('sane', 0, 0); }
     if (m.game === 'preteky') { const q = [['c', '#a5dd82', 0, .06, 0, 6.2, .14, 3.2], ['c', '#7fd3ec', 0, .1, 0, 4.6, .14, 2.1]]; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283; q.push(['s', i % 2 ? '#fff' : '#ff6b7f', Math.cos(a) * 6.2, .2, Math.sin(a) * 3.2, .36, .32, .36]); } for (let i = 0; i < 8; i++) for (let k = 0; k < 2; k++) q.push(['b', (i + k) % 2 ? '#fff' : '#3a3040', -13.6 + i * .9, .02, .4 + k * .8, .9, .08, .8]); g.add(mesh(q)); put('v3', 0, 0, 1.15, -.15); }
     if (m.game === 'schovka') { const R = rng(Math.floor(m.start / 1000)); for (let i = 0; i < 34; i++) { const o = prop(i); o.position.set((R() - .5) * 26, 0, (R() - .5) * 17); o.rotation.y = R() * 6; g.add(o); } }
+    if (m.game === 'hradby') hradby.open(this, g, m);
     this.line = []; this.warm = m.game === 'varenie' ? ANIMALS.filter((a, i) => i % 2 === 0) : [];
   }
-  close() { this.lu = this.hb = this.w = this.wait = this.sleigh = null; if (this.g) { if (this.ar) { const f = this.ar.userData.floor.material; f.map.dispose(); f.dispose(); this.ar = null; } free(this.g); this.scene.remove(this.g); this.g = null; } for (const [, o] of this.objs) { free(o); this.scene.remove(o); } this.objs.clear(); for (const k in this.bots) this.bots[k].dispose(); this.bots = {}; for (const c of this.line || []) c?.c.dispose(); this.line = []; this.seen.clear(); this.id = null; }
+  mier(m, S) { return hradby.mier(this, m, S, this.me); }
+  close() { hradby.close(this); this.lu = this.hb = this.w = this.wait = this.sleigh = null; if (this.g) { if (this.ar) { const f = this.ar.userData.floor.material; f.map.dispose(); f.dispose(); this.ar = null; } free(this.g); this.scene.remove(this.g); this.g = null; } for (const [, o] of this.objs) { free(o); this.scene.remove(o); } this.objs.clear(); for (const k in this.bots) this.bots[k].dispose(); this.bots = {}; for (const c of this.line || []) c?.c.dispose(); this.line = []; this.seen.clear(); this.id = null; }
   obj(k, make) { let o = this.objs.get(k); if (!o) { o = make(); this.objs.set(k, o); this.scene.add(o); } o.keep = true; return o; }
   // čo má hráč práve hľadať (want) a kam to odniesť (to); používa to šípka v aréne
   goal(m, id) {
@@ -79,6 +83,7 @@ export class Mini {
     for (const b of Object.values(s.ban || {})) this.obj('j' + b.i, emo('🍌', 1.2)).position.set(b.x, .5, b.z);
     if (m.game === 'hviezdy') for (const f of Object.values(s.stars || {})) { const o = spin(this.obj('s' + f.i, emo({ 1: '⭐', 3: '🌈', '-1': '🌵' }[f.v], 1.6))), a = clamp((f.t - now) / 1200, 0, 1); o.position.set(f.x, .9 + a * 13 + Math.sin(t * 4 + f.x) * .1, f.z); }
     if (m.game === 'zemiak' && s.pot) { const c = ch(s.pot); if (c) { const u = clamp((s.boom - now) / 1000, 0, 9), o = this.obj('p', emo('🥔💨', 1.3)); const k = 1 + Math.sin(t * (u < 4 ? 28 : 10)) * .12; o.scale.setScalar(1.4 * k); o.position.set(c.g.position.x, 3.6, c.g.position.z); } }
+    if (m.game === 'hradby') hradby.draw(this, m, s, dt, ch, now);
     if (m.game === 'gulovacka') for (const b of Object.values(s.balls || {})) { const u = (now - b.t) / 1000; if (u < 0 || u > 1) continue; const o = this.obj('g' + b.i, () => mesh([['s', '#fff', 0, 0, 0, .28]])); o.position.set(b.x + Math.sin(b.r) * 15 * u, 1.2 + Math.sin(u * Math.PI) * .9 - u * .7, b.z + Math.cos(b.r) * 15 * u); }
     for (const [k, o] of this.objs) if (!o.keep) { free(o); this.scene.remove(o); this.objs.delete(k); }
     if (s.fx && s.fx !== this.fx) { this.fx = s.fx; const e = s.fx.split(':')[1]; (sfx[e] || sfx.pop)(); }
@@ -91,12 +96,12 @@ export class Mini {
     if (m.game === 'hviezdy') s.stars = {}; if (m.game === 'gulovacka') { s.balls = {}; s.cd = {}; } if (m.game === 'zemiak') { const ids = keys; s.pot = ids[Math.floor(Math.random() * ids.length)]; s.boom = now + 3500 + 12000 + Math.random() * 8000; s.imm = now + 4500; }
     if (m.game === 'darceky') { s.food = {}; s.carry = {}; s.hs = [0, 1, 2, 3, 4, 5].map(() => Math.floor(Math.random() * 4)); } if (m.game === 'snehuliak') { s.food = {}; s.carry = {}; s.kit = { 0: { in: 0 }, 1: { in: 0 } }; }
     if (m.game === 'sliepky') { s.hens = {}; const n = Math.max(7, keys.length * 0 + Object.keys(m.players).length + 3); for (let i = 0; i < n; i++) this.hen(s); } if (m.game === 'preteky') { s.rok = {}; s.bst = {}; } if (m.game === 'schovka') { const h = keys.filter(k => !m.players[k].bot); s.seek = { [h[Math.floor(Math.random() * h.length)]]: true }; s.eye = m.start + 12000; s.done = { ...s.seek }; s.rd = 1; }
-    this.next = 0; this.ang = {}; this.pt = now; return s;
+    if (m.game === 'hradby') hradby.init(this, s, m.start); this.next = 0; this.ang = {}; this.pt = now; return s;
   }
   // prevzatie rozohranej hry od iného telefónu (databáza prázdne zoznamy neukladá, preto sa dopĺňajú)
   adopt(m) {
     const s = structuredClone(m.sim || {}); for (const k of ['score', 'bots', 'frz', 'ban', 'food', 'carry', 'stars', 'balls', 'cd', 'hens', 'rok', 'bst', 'seek']) s[k] ??= {}; s.n = (s.n || 1) + 50; if (s.kit) for (const t of [0, 1]) s.kit[t].in ??= 0;
-    for (const k in this.shots || {}) this.seen.add(k); this.next = 0; this.ang = {}; this.wait = { 0: 0, 1: 0 }; this.lu = this.w = this.hb = null; return s;
+    for (const k in this.shots || {}) this.seen.add(k); this.next = 0; this.ang = {}; this.wait = { 0: 0, 1: 0 }; this.lu = this.w = this.hb = null; if (m.game === 'hradby') hradby.adopt(this, s); return s;
   }
   hen(s) { const i = s.n++, h = { i, v: Math.random() < .14 ? 1 : 0, x: +(X + (Math.random() - .5) * 10).toFixed(1), z: +((Math.random() - .5) * 14).toFixed(1) }; s.hens['h' + i] = h; }
   // P: {uid:[x,z]} polohy živých hráčov. Vracia víťaza, keď je koniec.
@@ -160,7 +165,8 @@ export class Mini {
       for (const id in s.bots) { const p = pos[id], e = near(p, ids.filter(i => m.players[i].team !== m.players[id].team && (s.frz[i] || 0) < now - 1500).map(i => ({ x: pos[i][0], z: pos[i][1] }))); if ((s.frz[id] || 0) > now) continue; if (e) { const d = dist(p, [e.x, e.z]); go[id] = d > 7 ? [e.x, e.z] : [p[0] + Math.sin(now / 900 + id.length + id.charCodeAt(3)) * 3, p[1] + Math.cos(now / 700 + id.charCodeAt(3)) * 3]; if (d < 11 && Math.random() < dt * .8) shoot(id, p[0], p[1], Math.atan2(e.x - p[0], e.z - p[1]) + (Math.random() - .5) * .35, now); } }
       for (const k in s.balls) { const b = s.balls[k], u = (now - b.t) / 1000; if (u > 1) { delete s.balls[k]; continue; } const from = this.lu?.[k] ?? 0; (this.lu ??= {})[k] = u; hit: for (let w = from; w <= u + .001; w += .05) { const q = [b.x + Math.sin(b.r) * 15 * w, b.z + Math.cos(b.r) * 15 * w]; for (const id of ids) if (m.players[id].team !== m.players[b.id].team && (s.frz[id] || 0) < now - 2200 && dist(q, pos[id]) < 1.15) { s.frz[id] = now + 1400; s.score['k' + m.players[b.id].team]++; delete s.balls[k]; fx('splat'); break hit; } } }
     }
-    for (const id in go) { if ((s.frz?.[id] || 0) > now) continue; const b = s.bots[id], dx = go[id][0] - b.x, dz = go[id][1] - b.z, d = Math.hypot(dx, dz), v = { darceky: 3.6, snehuliak: 3.4, sliepky: 3.8, preteky: 7.6, schovka: 5, varenie: 3.4, gulovacka: 3.8, hviezdy: 4, zemiak: 4.6 }[m.game]; if (d > .3) { const [x, z] = inside(b.x + dx / d * Math.min(d, v * dt), b.z + dz / d * Math.min(d, v * dt), m.game); b.x = +x.toFixed(2); b.z = +z.toFixed(2); } }
+    if (m.game === 'hradby' && hradby.step(this, m, s, pos, ids, dt, now, go, fx)) return this.win(m, s);
+    for (const id in go) { if ((s.frz?.[id] || 0) > now) continue; const b = s.bots[id], dx = go[id][0] - b.x, dz = go[id][1] - b.z, d = Math.hypot(dx, dz), v = { darceky: 3.6, snehuliak: 3.4, sliepky: 3.8, preteky: 7.6, schovka: 5, varenie: 3.4, gulovacka: 3.8, hradby: 3.6, hviezdy: 4, zemiak: 4.6 }[m.game]; if (d > .3) { const [x, z] = inside(b.x + dx / d * Math.min(d, v * dt), b.z + dz / d * Math.min(d, v * dt), m.game); b.x = +x.toFixed(2); b.z = +z.toFixed(2); } }
     if (now > m.start + GAMES[m.game].secs * 1000) return this.win(m, s); return null;
   }
   win(m, s) { if (!GAMES[m.game].team) for (const k in s.score) if (!m.players[k.slice(1)]) delete s.score[k]; const b = Math.max(...Object.values(s.score)); return Object.keys(s.score).filter(k => s.score[k] === b).map(k => k.slice(1)); }
