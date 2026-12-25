@@ -5,7 +5,7 @@ export function createAlbum(X) {
   const { S, fx, sfx } = X, W = {}, ja = () => S.players[X.net.uid] || {}, mam = id => X.own(id), pokl = id => POKLAD[id]; let key = '', U = {}, t2 = 3, q = 0, mz = 0, halo = null, sv = 0, kt = 0;
   // koľko toho hráč urobil: časť je zapísaná v počítadle, časť sa vyčíta z denníkov
   const pocet = () => POKLADY.filter(([, o]) => mam(o.id)).length; W.pocet = pocet; W.vsetko = POKLADY.length;
-  const stav = k => { const P = ja(); return k === 'ryb' ? Object.keys(P.ryby || {}).filter(f => X.FISH[f]).length : k === 'ruin' ? Object.keys(P.ruiny || {}).length : k === 'hodi' ? P.hodi || 0 : k === 'hud' ? Object.keys(P.hud || {}).length : k === 'album' ? pocet() : P.poc?.[k] || 0; }; W.stav = stav;
+  const stav = k => { const P = ja(); return k === 'ryb' ? Object.keys(P.ryby || {}).filter(f => X.FISH[f]).length : k === 'ruin' ? Object.keys(P.ruiny || {}).length : k === 'hodi' ? P.hodi || 0 : k === 'hud' ? Object.keys(P.hud || {}).length : k === 'plav' ? Object.keys(P.plav || {}).length : k === 'album' ? pocet() : P.poc?.[k] || 0; }; W.stav = stav;
   W.plus = (k, n = 1) => X.net.inc(`game/players/${X.net.uid}/poc/${k}`, n);
   const ciel = id => { const [a, b] = pokl(id)[1]; return [a, b || X.ruinN()]; }, zdroj = id => { const s = pokl(id)[1]; return Array.isArray(s) ? s[0] : s; };
   const kde = id => { const s = pokl(id)[1]; if (!Array.isArray(s)) return `${ZDROJ[s][0]} ${ZDROJ[s][1]}`; const [k, n] = ciel(id), z = ZDROJ[k]; return `${z[0]} ${z[1]}: ${Math.min(stav(k), n)} z ${n}`; };
