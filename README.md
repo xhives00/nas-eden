@@ -35,6 +35,8 @@ Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a 
 
 Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhou z námestia. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
 
+Pri mostíku ☂️ na kraji hlavného oblaku sa dá zoskočiť cez bránky (`src/zoskok.js`, tri trate v `TRATE`). Hráč len zatáča, výšku drží hra sama; rekord je v `obl/z/<trať>`, odmena sú hviezdičky. Pri páde z väčšej výšky sa dáždnik otvorí sám (`S.pad` v `src/game.js`). Skúša to `node test/zoskok.mjs` (`pad`, `0`, `1`, `2`, `bez` sa dajú pustiť naraz).
+
 Lode, kombajn a šarkan: pirátska loď je v `src/korab.js` (stavba `korab`, plavba v `src/more.js`), tri neznáme lode s pevnými trasami v `src/tajlode.js` (trasy prepočíta `node test/trasy.mjs`), kombajn správcu v `src/kombajn.js`, včielky po mede v `src/vcielky.js`, veľký šarkan so zastávkami na kopcoch v `src/sarkan.js`, kraby v `src/kraby.js`. Čo je v hre len časť roka, riadi `src/sezony.js` (`?mesiac=4` to na skúšku prestaví). Skúšky: `node test/korab.mjs` (aj `taj`), `node test/kombajn.mjs` (aj `med`), `node test/sarkan.mjs` (aj `kraby`), `node test/rudko.mjs`.
 
 Veľká mapa sa pri približovaní iba zväčšuje z hotovej predlohy a ostrá sa dokreslí v pokoji (`src/mapa.js`), rýchlosť kreslenia meria `node test/mapa.mjs`.
