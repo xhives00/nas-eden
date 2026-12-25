@@ -18,10 +18,10 @@ export async function localNet() {
     tx: async (p, f) => { const v = f(JSON.parse(JSON.stringify(get(D, p) ?? null))); if (v === undefined) return false; write(p, v); return true; }, id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gone: p => gone.push(p), forget: p => { const i = gone.indexOf(p); if (i >= 0) gone.splice(i, 1); }
   }; return n;
 }
-import { prihlas, ucty } from './prihlas.js';
+import { prihlas, ucty } from './prihlas.js'; import { JAZYK } from './jazyk.js';
 export async function fireNet(cfg, needLogin, bezUctu) {
   const [{ initializeApp }, A, D] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
-  const app = initializeApp(cfg), auth = A.getAuth(app), db = D.getDatabase(app); auth.languageCode = 'sk'; if (cfg.emu) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(db, '127.0.0.1', 9000); }
+  const app = initializeApp(cfg), auth = A.getAuth(app), db = D.getDatabase(app); auth.languageCode = JAZYK; if (cfg.emu) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(db, '127.0.0.1', 9000); }
   const uctom = bezUctu && cfg.ucet && { auth, A, D, db, cfg, app2: () => { const a = A.getAuth(initializeApp(cfg, 'over' + Date.now())); if (cfg.emu) A.connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true }); return a; } };
   const user = uctom ? (await auth.authStateReady(), await prihlas(uctom)) : await new Promise(ok => { A.onAuthStateChanged(auth, u => { if (u) ok(u); else if (bezUctu) A.signInAnonymously(auth).catch(e => needLogin(() => A.signInAnonymously(auth), e)); else needLogin(async () => { if (cfg.emu) return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: cfg.emu, email: cfg.emu, email_verified: true }))); const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await A.signInWithPopup(auth, p); }); }); });
   const r = p => D.ref(db, p); let off = 0; D.onValue(r('.info/serverTimeOffset'), s => off = s.val() || 0);

@@ -56,3 +56,11 @@ Vzácne farby zvierat: rebríček, šance a schopnosti sú v `src/data.js` (`REB
 Dračia hora je v `src/drachora.js`, tvar vrchu a chodníka v `src/zem.js` (`HORA`, `hora`, `chodnik`). Postup hráča je v `players/<id>/dho`: `s` skúška 0 až 6, `l` lampáše, `g` kolá na gongoch, `p` perly, `h` hniezdo, `c` farba draka, `t` rekord. Vlastný drak je jazda `drk:<farba>` a dostane sa zápisom `inv/l_jadrak`. Skúša ju `node test/drachora.mjs [od] [po]`, celý priechod po skúškach 0 1, 1 2 až 6 7.
 
 Postup v hre: záhrada, po ôsmich stavbách lodenica (`po: 8` v `src/data.js`) aj s loďkou, potom ostrovy a priečky dúhového rebríka, nakoniec Oblačné mesto. Kým lodenica nestojí, z mora každého vráti vlna (`src/priboj.js`), rieky a jazerá sú voľné. Skúša to `node test/lodenica.mjs`.
+
+## Jazyky
+
+Zdroj aj databáza sú po slovensky. `build.mjs` obalí texty, ktoré sú v slovníkoch `preklad/en.json` a `preklad/de.json`, a hra ich vymení podľa jazyka zvoleného v nastaveniach (`src/jazyk.js`, voľba je v `localStorage`). Kľúč je slovenský text, `{0}` je premenná časť a `súbor.js|text` platí len v danom súbore. Nový text bez prekladu vypíše zostavenie pod „Bez prekladu“. Skúšky: `JAZ=de node test/jazyky.mjs`, `node test/jazyky-uvod.mjs`, `HRA=verejna node test/jazyky-dvaja.mjs`.
+
+## Účty a prehľad vo verejnej hre
+
+Prihlasovanie (`src/prihlas.js`) sa zapína cez `ucet: true` v `src/config.js`, zatiaľ je vypnuté. Prehľad svetov `prehlad.html` stavia `prehlad/build.mjs`; kódy svetov vidí len zariadenie zapísané v databáze v `spravca/`.

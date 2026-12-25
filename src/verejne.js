@@ -1,18 +1,20 @@
 // Verejná verzia hry: hrá sa bez účtu, svet je spoločný, suroviny a poklady má každý vlastné.
 // V databáze: u/<hráč>/{p, store} vidí len hráč sám, srv/<1..3>/… je spoločný svet, stat/ sú súčty bez údajov o ľuďoch, cfg/ je vypínač.
-import { meno, veta } from './mena.js'; import { zalohuj, zabudni, obnov } from './zaloha.js'; import { CONFIG } from './config.js';
+import { meno, veta, zobraz, kanon } from './mena.js'; import { JAZYK, poJaz, poSk } from './jazyk.js'; import { zalohuj, zabudni, obnov } from './zaloha.js'; import { CONFIG } from './config.js';
 import * as K from './kody.js';
 export const VEREJNA = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__, MIEST = 10, STAVIEB = 30, SPOLU = 140, KAMOSI = 60;
 const KODY = CONFIG?.kody !== false, HOD = 36e5, KEY = 'bupici-server', VIDNO = ['name', 'animal', 'color', 'hat', 'buddy', 'wear', 'sobt'], ZLE = /[<>&"'`\\]/;
 export const SRVV = { 1: ['🌷', 'Tulipán'], 2: ['🌻', 'Slnečnica'], 3: ['🍀', 'Štvorlístok'] };
 // všetko, čo prišlo od cudzích hráčov, prejde sitom: mená, vety a nápisy len zo zoznamov, žiadne značky a cudzie kľúče
-export const sito = (v, napisy, k = '') => { if (typeof v === 'string') return k === 'name' || k === 'by' ? meno(v) : k === 'txt' ? napisy.includes(v) ? v : '🌷' : k === 'e' ? veta(v) : ZLE.test(v) || v.length > 60 ? '' : v; if (Array.isArray(v)) return v.map(q => sito(q, napisy, k)); if (v && typeof v === 'object') { const o = {}; for (const q in v) if (!ZLE.test(q) && q !== '__proto__') o[q] = sito(v[q], napisy, q); return o; } return v; };
+export const sito = (v, napisy, k = '') => { if (typeof v === 'string') return k === 'name' || k === 'by' ? zobraz(meno(v)) : k === 'txt' ? napisy.includes(poJaz(v)) ? poJaz(v) : '🌷' : k === 'e' ? poJaz(veta(v)) : ZLE.test(v) || v.length > 60 ? '' : v; if (Array.isArray(v)) return v.map(q => sito(q, napisy, k)); if (v && typeof v === 'object') { const o = {}; for (const q in v) if (!ZLE.test(q) && q !== '__proto__') o[q] = sito(v[q], napisy, q); return o; } return v; };
+// opačný smer: do databázy idú mená, vety a nápisy vždy po slovensky
+const naspat = (v, k = '') => typeof v === 'string' ? k === 'name' || k === 'by' ? kanon(v) : k === 'txt' || k === 'e' ? poSk(v) : v : Array.isArray(v) ? v.map(q => naspat(q, k)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([q, w]) => [q, naspat(w, q)])) : v;
 export function verejne(net, z, napisy, { stop, full, von, info }) {
   const uid = net.uid, sukr = !!info, MOJICH = sukr ? KAMOSI : STAVIEB, W = 'srv/' + z + '/', P = 'game/players/' + uid, map = p => p === 'game/store' || p.startsWith('game/store/') ? `u/${uid}${p.slice(4)}` : p === P || p.startsWith(P + '/') ? `u/${uid}/p${p.slice(P.length)}` : p.replace(/^game\//, W), q = { ...net, raw: net, verejna: true }; let slot = -1, moje = null, pub = null, vid = '', tep = 0, hrame = false, ziva = true;
-  for (const k of ['set', 'write', 'update', 'inc', 'tx', 'forget']) if (net[k]) q[k] = (p, ...a) => { const c = map(p); return !ziva && c.startsWith(W + 'pos/') ? Promise.resolve() : net[k](c, ...a); }; q.gone = (p, back) => net.gone(map(p), back);
+  for (const k of ['set', 'write', 'update', 'inc', 'tx', 'forget']) if (net[k]) q[k] = (p, ...a) => { const c = map(p); if (JAZYK !== 'sk' && a.length) a[0] = typeof a[0] === 'function' ? (f => v => naspat(f(v)))(a[0]) : naspat(a[0], p.slice(p.lastIndexOf('/') + 1)); return !ziva && c.startsWith(W + 'pos/') ? Promise.resolve() : net[k](c, ...a); }; q.gone = (p, back) => net.gone(map(p), back);
   // z cudzieho záznamu vidno len meno a vzhľad, z môjho všetko
   const ukaz = () => { if (slot < 0 || !hrame || !moje?.name) return; const o = {}; for (const k of VIDNO) if (moje[k] !== undefined) o[k] = moje[k]; const j = JSON.stringify(o); if (j === vid) return; vid = j; net.set(W + 'pub/' + uid, o); };
-  q.on = (p, f, no) => { if (p !== 'game/players') return net.on(map(p), v => f(p === 'game/store' ? v : sito(v, napisy)), no); let a = 0, b = 0; const von = () => a && b && f({ ...pub, ...(moje ? { [uid]: moje } : {}) }); net.on(`u/${uid}/p`, v => { moje = v; a = 1; ukaz(); von(); }); net.on(W + 'pub', v => { pub = sito(v || {}, napisy); delete pub[uid]; b = 1; von(); }); };
+  q.on = (p, f, no) => { if (p !== 'game/players') return net.on(map(p), v => f(p === 'game/store' ? v : sito(v, napisy)), no); let a = 0, b = 0; const von = () => a && b && f({ ...pub, ...(moje ? { [uid]: { ...moje, name: zobraz(moje.name) } } : {}) }); net.on(`u/${uid}/p`, v => { moje = v; a = 1; ukaz(); von(); }); net.on(W + 'pub', v => { pub = sito(v || {}, napisy); delete pub[uid]; b = 1; von(); }); };
   // kópia postavičky v zariadení: raz za minútu a pri odchode
   let sklad = null, zal = 0; net.on(`u/${uid}/store`, v => sklad = v); q.zabudni = zabudni; const odloz = () => zalohuj(uid, moje, sklad, net.now()); addEventListener('pagehide', odloz);
   // miesto na serveri: je ich desať, bez miesta pravidlá databázy nepustia žiadny zápis do sveta
@@ -56,7 +58,7 @@ export function vyber(net, { box, pic, esc, tap, start, toast }) {
         m = z.slice(0, 5).map(q => { const k = pocet(q.k); return `<button data-z="${q.k}" ${k >= MIEST ? 'disabled' : ''}><strong>${m0(q)}</strong><small>${q.moj ? '👑 ' : ''}${q.sp ? 'spoločný' : q.k}${k > 0 ? ` · 🟢 ${k}` : d(q)}</small></button>`; }).join('');
       }
       if (h !== bolo) $('.two').innerHTML = bolo = h; if (m !== bolo2) $('.moje').innerHTML = bolo2 = m;
-      if (spr && Date.now() < sprT) $('#ja').textContent = spr; else $('#ja').innerHTML = ja?.name ? `${pic('a', ja.animal, '🐾')} <b>${esc(ja.name)}</b>` : '';
+      if (spr && Date.now() < sprT) $('#ja').textContent = spr; else $('#ja').innerHTML = ja?.name ? `${pic('a', ja.animal, '🐾')} <b>${esc(zobraz(ja.name))}</b>` : '';
     };
     const oznam = t => { spr = t; sprT = Date.now() + (t[0] === '⏳' ? 6e5 : 9000); $('#ja').textContent = t; }, ukaz = (p, x = '') => {
       pan = p; box.classList.toggle('vpan', !!p); const P = $('.pan'), spat = '<button class="btn soft" data-p="">Späť</button>'; if (!p) { P.innerHTML = ''; return draw(); }

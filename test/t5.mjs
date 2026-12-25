@@ -1,5 +1,5 @@
 import { start } from './lib.mjs'; const { P: [a, b], run, stop } = await start(['Ema', 'Nina']); const S = (p, f, x) => p.evaluate(f, x); await run(.5);
-const go = async g => { await S(a, g => __g.invite(g), g); await run(.3); await b.click('#inv'); await b.click('[data-a=join]'); await run(.3); await a.click('[data-a=start]'); await run(5); };
+const go = async g => { await S(a, g => __g.invite(g), g); await run(.3); await b.click('#inv'); await b.waitForTimeout(400); await b.click('[data-a=join]'); await run(.3); await a.click('[data-a=start]'); await run(5); };
 await go('gulovacka'); const T = await S(a, () => Object.fromEntries(Object.entries(__g.S.match.players).map(([k, p]) => [p.name, p.team])));
 for (let i = 0; i < 5; i++) { await S(b, () => { __g.S.x = 1200; __g.S.z = 8; __g.S.r = 0; }); await S(a, () => { __g.S.x = 1194; __g.S.z = 8; __g.S.r = Math.PI / 2; }); await run(.5); await a.dispatchEvent('#act', 'pointerdown', { pointerId: 1 }).catch(() => { }); await run(1.2); console.log(JSON.stringify(await S(b, () => [__g.S.match.sim.score, __g.S.match.sim.frz, Object.keys(__g.S.match.ev || {}).length])), T); }
 await S(a, () => __g.net.set('game/match', null)); await run(1);

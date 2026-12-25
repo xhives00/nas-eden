@@ -1,4 +1,5 @@
 // kľúče vino, pivo, chmel a koktail ostali zo starších verzií, aby rozohrané záhrady neprišli o zásoby a stavby; dnes je to mušt, kytica, kvety a smoothie
+import { prid } from './jazyk.js';
 export const ITEMS = {
   drevo: ['Drevo', '🪵'], kamen: ['Kameň', '🪨'], zlatak: ['Zlatý kameň', '✨'], hlina: ['Hlina', '🟤'], slama: ['Slama', '🌾'], voda: ['Voda', '💧'], uhlie: ['Uhlie', '⚫'],
   dosky: ['Dosky', '📐'], tehly: ['Tehly', '🧱'], kvadre: ['Kamenné kvádre', '⬜'], zlkvadre: ['Zlaté kvádre', '🟨'],
@@ -83,7 +84,7 @@ export const KIND = {
   turbo: { n: 'Turbo slimák', i: '🐌', g: 1, v: 14.5, j: 9.5, d: 'Najrýchlejší zo všetkých. Naozaj' }
 };
 const SP = [['Zlatá', 'Zlatý', 'Zlaté'], ['Dúhová', 'Dúhový', 'Dúhové'], ['Hviezdna', 'Hviezdny', 'Hviezdne'], ['Cukríková', 'Cukríkový', 'Cukríkové'], ['Mätová', 'Mätový', 'Mätové'], ['Strieborná', 'Strieborný', 'Strieborné'], ['Chrómová', 'Chrómový', 'Chrómové'], ['Diamantová', 'Diamantový', 'Diamantové']];
-export const petName = (k, v = 0) => v ? SP[v - 1][KIND[k].g] + ' ' + KIND[k].n.toLowerCase() : KIND[k].n;
+export const petName = (k, v = 0) => v ? prid(SP[v - 1][KIND[k].g], KIND[k].n) : KIND[k].n;
 const NOVE = ['tucniak', 'medvedik', 'drak', 'opica', 'turbo']; // vlastná predpona, aby na nich nespadla staršia otvorená verzia
 export const rideKey = (k, v = 0) => (k === 'liska' ? 'zver' : NOVE.includes(k) ? 'nov' : 'pet') + `:${k}:${v}`;
 // čo vie vzácne zviera navyše, keď sa na ňom jazdí

@@ -1,4 +1,5 @@
 // Strom stavieb: čo po čom prichádza, čo na to treba a čo sa tým odomkne. Rovnaké dáta používa hra aj prehľad mimo nej.
+import { male } from './jazyk.js';
 import { BUILDS, ITEMS, CATS } from './data.js';
 const OSTROV = { ostrov: ['🏝️', 'Kokosový ostrov'], lad: ['🧊', 'Ľadový ostrov'], cuk: ['🍭', 'Cukríkový ostrov'], hrib: ['🍄', 'Hríbový ostrov'], pir: ['🏴‍☠️', 'Pirátsky ostrov'], skr: ['🧦', 'Ostrov škriatkov'] };
 // uzol: id, stĺpec, riadok, rodič; ostrovy majú vlastný uzol, aby lodenica nemala dvadsať vetiev
@@ -16,6 +17,6 @@ export function strom(names = {}) {
 export const odkial = k => Object.keys(BUILDS).find(t => { const b = BUILDS[t]; return b.make?.some(m => k in m[1]) || b.field?.[0] === k || (b.pen && k in b.pen[2]); });
 export const dava = t => { const b = BUILDS[t]; return b.make ? [...new Set([...(b.field ? [b.field[0]] : []), ...b.make.flatMap(m => Object.keys(m[1]))])] : b.field ? [b.field[0]] : b.pen ? Object.keys(b.pen[2]) : []; };
 export const skupina = t => CATS.find(c => c[4]?.includes(t))?.[0] || (BUILDS[t]?.isle ? 'ostrovy' : 'domy');
-export const cena = (o, m = 1) => Object.entries(o).map(([k, n]) => `${n * m > 1 ? n * m + '× ' : ''}${ITEMS[k][1]} ${ITEMS[k][0].toLowerCase()}`).join(', ');
+export const cena = (o, m = 1) => Object.entries(o).map(([k, n]) => `${n * m > 1 ? n * m + '× ' : ''}${ITEMS[k][1]} ${male(ITEMS[k][0])}`).join(', ');
 // čiary medzi uzlami
 export const spoje = (T, X, Y, w, h) => [...T.N.values()].filter(n => n.up).map(n => { const p = T.N.get(n.up), x1 = X(p.x) + w, y1 = Y(p.y) + h / 2, x2 = X(n.x), y2 = Y(n.y) + h / 2, m = (x1 + x2) / 2; return [n, `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`]; });
