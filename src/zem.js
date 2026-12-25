@@ -27,6 +27,8 @@ export const ISLE = ISLES[0];
 // Oblačné mesto visí nad záhradou, v skutočnosti však leží ďaleko na západe: tak sa tvári ako obyčajný terén a nič zo záhrady doň nezasahuje.
 // D ploché oblaky [x, z, polomer, výška], M dúhové mosty medzi nimi [odkiaľ, kam]
 export const OBLAK = { id: 'obl', n: 'Oblačné mesto', i: '☁️', b: 11, x: -760, z: 0, r: 75, H: [], L: [], d: 'Bývajú tu škriatkovia s krídlami a všetci majú pre teba nejakú úlohu.' }, naObl = x => x < -600;
+// Trampolínový ostrov leží za hranicou sveta: loďou ani letom sa tam nedá, doletí tam len ten, kto podľa Skákacej mapy správne namieri delo (src/trampoliny.js)
+export const SKOK = { id: 'skok', n: 'Trampolínový ostrov', a: 'Trampolínový ostrov', i: '🤸', b: 13, x: 680, z: 56, r: 42, H: [], L: [], d: 'Kto skáče z trampolíny na trampolínu, letí stále vyššie.' }, naSkok = x => x > 560 && x < FARX;
 export const OBL = { D: [[0, 0, 22, 1], [34, -8, 10, 3.2], [-34, -6, 11, 2.6], [20, 34, 9.5, 4.4], [-23, 33, 9.5, 5.2], [2, -42, 8.5, 9.4], [8, -27.5, 5.6, 5.4]], M: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [2, 4]] };
 OBL.K = OBL.M.map(([a, b]) => { const [x, z, r, y] = OBL.D[a], [u, v, s, w] = OBL.D[b], L = Math.hypot(u - x, v - z), dx = (u - x) / L, dz = (v - z) / L; return { x: x + dx * (r - 2.6), z: z + dz * (r - 2.6), dx, dz, L: L - r - s + 5.2, a: y - .1, b: w - .1 }; });
 const oblH = (a, b) => {
@@ -43,8 +45,8 @@ export const ICE2 = [ISLES[1].x + ISLES[1].ice[0], ISLES[1].z + ISLES[1].ice[1],
 export const desert = (x, z) => { const d = Math.hypot(x - 96, z - 74); return d > 66 ? 0 : 1 - smooth(34, 48, d + (vn(x * .06 + 50, z * .06 + 20) - .5) * 20); };
 // ktorý ostrov je na tomto mieste (m = koľko metrov okolo brehu ešte rátame); blízko záhrady odpovie hneď
 // najbližšie miesto vo svete: za hranicou je už len prázdno (rovnaká hranica platí pre lode aj lietanie)
-export const kraj = (x, z) => { if (!Number.isFinite(x + z)) return [...SPAWN]; if (x < -600) { const a = x + 760, d = Math.hypot(a, z); return d > 96 ? [a / d * 96 - 760, z / d * 96] : [x, z]; } const a = (x - 41) / 415, b = (z - 56) / 365, q = a ** 4 + b ** 4; if (q <= 1) return [x, z]; const k = .997 / q ** .25; return [41 + a * k * 415, 56 + b * k * 365]; };
-export const isleAt = (x, z, m = 14) => { if (x * x + z * z < 48400) return null; if (x < -600) return OBLAK; for (const I of ISLES) { const a = x - I.x, b = z - I.z; if (a * a + b * b < (I.r + m) * (I.r + m)) return I; } return null; };
+export const kraj = (x, z) => { if (!Number.isFinite(x + z)) return [...SPAWN]; if (x < -600) { const a = x + 760, d = Math.hypot(a, z); return d > 96 ? [a / d * 96 - 760, z / d * 96] : [x, z]; } if (naSkok(x)) { const a = x - SKOK.x, b = z - SKOK.z, d = Math.hypot(a, b), m = SKOK.r + 16; return d > m ? [SKOK.x + a / d * m, SKOK.z + b / d * m] : [x, z]; } const a = (x - 41) / 415, b = (z - 56) / 365, q = a ** 4 + b ** 4; if (q <= 1) return [x, z]; const k = .997 / q ** .25; return [41 + a * k * 415, 56 + b * k * 365]; };
+export const isleAt = (x, z, m = 14) => { if (x * x + z * z < 48400) return null; if (x < -600) return OBLAK; if (naSkok(x)) return SKOK; for (const I of ISLES) { const a = x - I.x, b = z - I.z; if (a * a + b * b < (I.r + m) * (I.r + m)) return I; } return null; };
 export const onIsle = (x, z) => !!isleAt(x, z), isleById = id => ISLES.find(I => I.id === id);
 export const onIce = (x, z) => [ICE, ICE2].some(I => Math.hypot(x - I[0], z - I[1]) < I[2] * .88), snowy = b => b === 3 || b === 6;
 // Malé ostrovčeky na šírom mori: H kopce [x, z, šírka, výška] od stredu, každý má vlastnú záhadu (src/ostrovceky.js)
@@ -64,7 +66,7 @@ const vyskaO = (I, x, z) => { const a = x - I.x, b = z - I.z, q = Math.hypot(a, 
 export function height(x, z) {
   if (x > FARX) return 0; if (x < -600) return oblH(x - OBLAK.x, z - OBLAK.z);
   const I = isleAt(x, z, 20); if (I) {
-    const a = x - I.x, b = z - I.z, q = Math.hypot(a, b); let h = I.id === 'drh' ? lerp(.95, hora(a, b)[0] + (vn(x * .17, z * .17) - .5) * .4, smooth(3, 8, Math.hypot(a - 46, b - 2))) : 1.7 + (vn(x * .06, z * .06) - .5) * 2 + (vn(x * .17, z * .17) - .5) * .4;
+    const a = x - I.x, b = z - I.z, q = Math.hypot(a, b); let h = I.id === 'drh' ? lerp(.95, hora(a, b)[0] + (vn(x * .17, z * .17) - .5) * .4, smooth(3, 8, Math.hypot(a - 46, b - 2))) : I === SKOK ? 1.45 + (vn(x * .1, z * .1) - .5) * .7 : 1.7 + (vn(x * .06, z * .06) - .5) * 2 + (vn(x * .17, z * .17) - .5) * .4;
     for (const [i, j, s, k] of I.H) { const d = Math.hypot(a - i, b - j) / s; if (d < 1) h += k * (1 - smooth(0, 1, d)); }
     if (I === ISLE) h -= 5.5 * (1 - smooth(1.5, 5.5, Math.hypot(x - CRATER[0], z - CRATER[1]))); for (const [i, j, s] of I.L) h = lerp(-1.6, h, smooth(s * .7, s * 1.2, Math.hypot(a - i, b - j)));
     if (I.ice) { const d = Math.hypot(x - ICE2[0], z - ICE2[1]); if (d < ICE2[2] * 1.3) h = lerp(.7, h, smooth(ICE2[2] * .85, ICE2[2] * 1.3, d)); }
@@ -83,10 +85,10 @@ export function height(x, z) {
 // Ročné obdobia ležia na mape vedľa seba: jar JZ, leto JV, jeseň SV, zima SZ. Vráti váhy [jar, leto, jeseň, zima].
 export const season = (x, z) => { const I = isleAt(x, z); if (I || x > 200) return I?.b === 6 ? [0, 0, 0, 1] : [0, 1, 0, 0]; const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
 export const seasonAt = (x, z) => { const w = season(x, z); return w.indexOf(Math.max(...w)); };
-// 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov, 11 Oblačné mesto, 12 Dračia hora
+// 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov, 11 Oblačné mesto, 12 Dračia hora, 13 Trampolínový ostrov
 export const suchoBlizko = (x, z, m) => isleAt(x, z, m) || ostrovcek(x, z, m); // veľký ostrov alebo ostrovček do m metrov od brehu
 export const biome = (x, z) => isleAt(x, z)?.b ?? (desert(x, z) > .5 ? 4 : seasonAt(x, z));
-export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove', 'na Ostrove škriatkov', 'v oblakoch', 'na Dračej hore'];
+export const BIOME = ['na jarnej lúke', 'v letnom háji', 'v jesennom lese', 'v zimnej krajine', 'na púšti', 'na Rajskom ostrove', 'na Ľadovom ostrove', 'na Cukrovom ostrove', 'na Hríbikovom ostrove', 'na Pirátskom ostrove', 'na Ostrove škriatkov', 'v oblakoch', 'na Dračej hore', 'na Trampolínovom ostrove'];
 // Mostíky cez potok: stred, smer naprieč vodou, polovica dĺžky a výška brehov.
 export const BRIDGES = [2, -36, 36, 78, -78, 116, -116].map(z => { const x = riverX(z), m = (riverX(z + .5) - riverX(z - .5)), n = Math.hypot(1, m), dx = 1 / n, dz = -m / n, L = 7; return { x, z, dx, dz, L, a: height(x - dx * L, z - dz * L), b: height(x + dx * L, z + dz * L) }; });
 export const deck = (B, u) => lerp(B.a, B.b, (u / B.L + 1) / 2) + 1.1 * (1 - (u / B.L) ** 2);

@@ -1,7 +1,7 @@
 // More: móla, lode, spolujazdci, delfíny a divé zvieratká, ktoré sa dajú pohladkať.
 import * as T from 'three';
 import { clamp, lerp, angLerp, hash, free, geo, mat, label } from './util.js';
-import { ISLE, ISLES, SIZE, FARX, LAKES, height, isleAt, shore, BRIDGES, SPAWN } from './zem.js';
+import { naSkok, ISLE, ISLES, SIZE, FARX, LAKES, height, isleAt, shore, BRIDGES, SPAWN } from './zem.js';
 import { blob, E, C, P } from './blob.js'; import { dom } from './domy.js'; import { petModel, buddyMesh } from './critters.js'; import { Plavec, tvar, MIESTA, VYSKA } from './morske.js'; import { MORSKE, moreKey } from './data.js'; import { korab, KP } from './korab.js'; import { SEATKO } from './kombajn.js';
 export const DECK = .77, SEAT = [[.52, 1.95], [-.52, 1.95], [0, -.95]], BOAT = 1.25;
 // miesta na pirátskej lodi od kormidelníka: lavice na palube, prova a kôš na stožiari [do strany, dopredu, hore]
@@ -91,7 +91,7 @@ export function createSea(X) {
   W.hop = () => { const k = S.ride?.sea; if (!k || S.vy !== 0 && !S.air) return; S.vy = MORSKE[k].j; sfx.splash(.8); fx.splash(S.x, S.z, 12, 3.4); if (Math.random() < .5) sfx[hlas(k)](.8); if (k === 'kacka') sfx.boing(.6); };
   // privolať: na súši nájde najbližšiu hlbokú vodu, na lodi sa len prestúpi a loď počká na mori
   W.call = k => {
-    const K = MORSKE[k]; if (!K || S.mode !== 'play' || S.fly) return; if (S.x > FARX) return toast('V minihre sa neplaví 🙂'); if (S.x < -600) return toast(`${K.i} Do oblakov nedopláva. Zvolaj ho dole pri vode 🌊`); X.closeSheet(); let x = S.x, z = S.z, r = S.r;
+    const K = MORSKE[k]; if (!K || S.mode !== 'play' || S.fly) return; if (S.x > FARX) return toast('V minihre sa neplaví 🙂'); if (S.x < -600) return toast(`${K.i} Do oblakov nedopláva. Zvolaj ho dole pri vode 🌊`); if (naSkok(S.x)) return toast(`${K.i} Až sem nedopláva. Zvolaj ho doma pri vode 🌊`); X.closeSheet(); let x = S.x, z = S.z, r = S.r;
     if (S.ride?.boat) { if (S.ride.sea === k) return; if ([...others.values()].some(o => pas(o.pk)?.[1] === X.net.uid)) return toast('Najprv vysaď posádku pri brehu 🙂'); if (!S.ride.sea) X.net.set('game/boats/' + X.net.uid, { x: +(x - Math.cos(r) * 3.4).toFixed(1), z: +(z + Math.sin(r) * 3.4).toFixed(1), r: +(r % 6.283).toFixed(2) }); }
     else if (W.sailing()) return toast('Najprv vystúp na breh 🏖️'); else { let ok = 0; for (let d = 0; d < 20 && !ok; d += 1.5) for (let i = 0; i < 16 && !ok; i++) { const a = S.r + (i + 1 >> 1) * (i % 2 ? .393 : -.393), px = S.x + Math.sin(a) * d, pz = S.z + Math.cos(a) * d; if (height(px, pz) < -1.25 && !blocked(px, pz, a) && !X.pal.vTrupe(px, pz, 1.4)) { ok = 1; x = px; z = pz; r = a; } } if (!ok) { sfx.no(); return toast(`${K.i} Zvolaj ho pri vode. Potrebuje more alebo hlbšie jazero 🌊`); } }
     if (S.ride?.kind) X.getOff(); S.ride = { k: moreKey(k), sea: k, v: K.v, st: 100, boat: 1 }; S.x = x; S.z = z; S.y = 0; S.vy = 0; S.r = S.yaw = r; S.bv = 0; S.auto = null; sfx.splash(.9); fx.splash(x, z, 18, 4); sfx[hlas(k)](1.2); X.say(K.i); if (!S.seaTip) { S.seaTip = 1; toast(`${K.i} ${K.n}: ⬆️ skáče nad vlny. Vystúpiš tlačidlom pri brehu.`, 'big'); } X.push(true);
