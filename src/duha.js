@@ -22,7 +22,7 @@ export function createDuha(X) {
   const lodenica = () => Object.values(S.builds).some(b => b.t === 'molo' && b.p >= 100);
   // miesto priečky; keby tam niekto niečo postavil, posunie sa kúsok vedľa
   const kde = id => { const I = ISLES.find(q => q.id === id), K = DIELY[id]; if (K.s) { const [x, z] = chodnik(K.s); return [x, z]; } const [a, b] = [I.x + K.p[0], I.z + K.p[1]], zle = (x, z) => height(x, z) < .6 || Object.values(S.builds).some(q => Math.hypot(q.x - x, q.z - z) < (X.BUILDS[q.t]?.r || 1) + 2.2) || X.ruins(x, z) || (world.around(x, z) || []).some(o => Math.hypot(o.x - x, o.z - z) < 1.5); for (let d = 0; d < 16; d += 1.2) for (let i = 0; i < (d ? 10 : 1); i++) { const x = a + Math.cos(i * .628) * d, z = b + Math.sin(i * .628) * d; if (!zle(x, z)) return [x, z]; } return [a, b]; };
-  const M = new Map(); let blizko = null, qT = 0, iT = 0, cT = 0;
+  W.kde = kde; const M = new Map(); let blizko = null, qT = 0, iT = 0, cT = 0;
   const luc = c => { const g = new T.CylinderGeometry(.3, .62, 34, 14, 1, true).translate(0, 17, 0), v = document.createElement('canvas'), x = v.getContext('2d'); v.width = 4; v.height = 64; const q = x.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, '#fff0'); q.addColorStop(1, '#ffff'); x.fillStyle = q; x.fillRect(0, 0, 4, 64); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, map: new T.CanvasTexture(v), transparent: true, opacity: .32, depthWrite: false, side: T.DoubleSide, fog: false })); m.renderOrder = 3; return m; };
   const postav = id => { const g = new T.Group(), p = priecka(id), i = PORADIE.indexOf(id), l = label('🌈 Priečka rebríka', { h: .5 }); p.scale.setScalar(1.25); l.position.y = 2.75; g.add(p, luc(DUHA[i]), l); g.p = p; g.l = l; scene.add(g); return g; };
   const vezmi = id => {

@@ -1,7 +1,10 @@
 // Vlastné servery verejnej hry: štvormiestny kód, najviac dva na hráča (stráži to aj databáza, viď pravidla.mjs), zoznam mojich a navštívených.
+import { vhodne, uprav } from './slova.js';
 export const ZN = 'BCDFGHJKMNPQRSTVWXZ23456789', MIEST_SRV = 1000, DEN = 864e5, TICHO = 90, KONIEC = 100; // bez samohlások, O, 0, I a 1: nič sa nepomýli a z kódu nevznikne slovo
 export const MENA = [['🦔', 'Ježkova lúka'], ['🐝', 'Medová dolina'], ['🌈', 'Dúhový kopec'], ['🍓', 'Jahodový sad'], ['🐸', 'Žabia zátoka'], ['🦉', 'Soví háj'], ['🍄', 'Hríbikový les'], ['🐚', 'Mušľová pláž'], ['⭐', 'Hviezdna čistina'], ['🥕', 'Mrkvové pole'], ['🦋', 'Motýlia záhrada'], ['🐿️', 'Veveričkovo'], ['🍯', 'Medníkovo'], ['🐢', 'Korytnačí ostrov'], ['🎈', 'Balónikovo'], ['🫧', 'Bublinkovo']];
-export const jeKod = k => typeof k === 'string' && k.length === 4 && [...k].every(c => ZN.includes(c)), kod = t => [...String(t || '').toUpperCase()].filter(c => ZN.includes(c)).join('').slice(0, 4), meno = n => MENA[(+n || 0) % MENA.length] || MENA[0];
+export const jeKod = k => typeof k === 'string' && k.length === 4 && [...k].every(c => ZN.includes(c)), kod = t => [...String(t || '').toUpperCase()].filter(c => ZN.includes(c)).join('').slice(0, 4), meno = n => { const [, i, t] = typeof n === 'string' && n.match(/^(\d\d?):(.+)$/) || [], M = MENA[(+(i ?? n) || 0) % MENA.length] || MENA[0]; return t && vhodne(t) ? [M[0], t] : M; };
+// názov servera do databázy: číslo zo zoznamu, alebo vlastný ako „číslo obrázka:text“; null, keď sa nehodí
+export const cistyNazov = t => uprav(t), nazov = (i, t) => { const q = uprav(t); return !q || q === MENA[i][1] ? i : vhodne(q) ? `${i}:${q}` : null; };
 const KEY = 'bupici-kody', nahoda = () => { let k; do k = Array.from({ length: 4 }, () => ZN[Math.random() * ZN.length | 0]).join(''); while (/[A-Z]{3}/.test(k)); return k; };
 export const bol = () => { try { return JSON.parse(localStorage[KEY] || '[]').filter(jeKod); } catch { return []; } }, pamataj = (k, prec) => { try { localStorage[KEY] = JSON.stringify([...(prec ? [] : [k]), ...bol().filter(q => q !== k)].slice(0, 6)); } catch { } };
 // spoločné servery 1 až 3, na ktorých toto zariadenie už hralo (nováčikom sa neponúkajú)
@@ -29,6 +32,7 @@ export async function zaloz(net, n) {
   }
   return { chyba: 'siet' };
 }
+export const premenuj = (net, k, n) => (net.write || net.set)(`kod/${k}/n`, n);
 export const zrus = (net, s) => net.multi({ ['mie/' + s.m]: null, ['taj/' + s.m]: null, [`vlast/${net.uid}/${s.i}`]: null, ['kod/' + s.k]: null, ['srv/' + s.k]: null });
 export const odkaz = k => `${location.origin}${location.pathname}?k=${k}`;
 export async function posli(k, toast) { const url = odkaz(k), text = `Poď sa hrať na môj server! Kód: ${k}`; if (navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({ title: 'Bupíci', text, url }).catch(() => { }); try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Odkaz je skopírovaný, pošli ho kamarátom 💌'); } catch { toast(`Povedz kamarátom kód ${k} 🙂`); } }

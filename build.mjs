@@ -2,7 +2,7 @@ import { build as stavaj } from 'esbuild'; import fs from 'fs'; import { preloz 
 // jazyky: slovník je preklad/en.json a de.json (kľúč „súbor.js|slovo“ platí len v tom súbore); preloží sa len to, čo v ňom je
 const SLOV = Object.fromEntries(['en', 'de'].map(j => [j, JSON.parse(fs.readFileSync(`preklad/${j}.json`, 'utf8'))])), POUZ = new Set(), CHYBA = new Map(), RIEDKY = /[áäčďéíĺľňóôŕšťúýžÁČĎÉÍĽŇÓÔŠŤÚÝŽ]/, PLNE = new Map();
 const obal = (f, kod) => { if (!PLNE.has(f)) PLNE.set(f, preloz(kod, k => { const s = SLOV.en[k] !== undefined ? k : `${f}|${k}`; if (SLOV.en[s] !== undefined && SLOV.de[s] !== undefined) { POUZ.add(s); return true; } if (RIEDKY.test(k)) CHYBA.set(k, f); return false; })); return PLNE.get(f); };
-const jazyky = { name: 'jazyky', setup(b) { b.onLoad({ filter: /[\\/]src[\\/][\w-]+\.js$/ }, a => { const f = a.path.split(/[\\/]/).pop(); return /^(jazyk|mena|config)\.js$/.test(f) ? undefined : { contents: `import { __L, __T } from './jazyk.js';${obal(f, fs.readFileSync(a.path, 'utf8'))}`, loader: 'js' }; }); } };
+const jazyky = { name: 'jazyky', setup(b) { b.onLoad({ filter: /[\\/]src[\\/][\w-]+\.js$/ }, a => { const f = a.path.split(/[\\/]/).pop(); return /^(jazyk|mena|slova|config)\.js$/.test(f) ? undefined : { contents: `import { __L, __T } from './jazyk.js';${obal(f, fs.readFileSync(a.path, 'utf8'))}`, loader: 'js' }; }); } };
 const build = q => stavaj({ ...q, plugins: [...(q.plugins || []), jazyky] });
 fs.mkdirSync('docs', { recursive: true });
 // domáca hra je v docs/, verejná v docs-verejna/: rovnaký zdroj, iná hodnota __VEREJNA__

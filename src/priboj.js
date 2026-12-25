@@ -33,7 +33,7 @@ export function createPriboj(X) {
       if (k >= 1) { h = null; S.vy = 0; S.y = Math.max(.1, height(S.x, S.z)); G.visible = false; sfx.splash(1); fx.splash(S.x - sx * 1.5, S.z - sz * 1.5, 22, 4); if (t > vt) { vt = t + 7000; X.toast(VETY[n++ % VETY.length], 'big'); } X.push(true); }
       return true;
     }
-    if ((mt -= dt) < 0) { mt = .4; ma = Object.values(S.builds).some(b => b.t === 'molo' && b.p >= 100); }
+    if ((mt -= dt) < 0) { mt = .4; ma = S.bezvlny || Object.values(S.builds).some(b => b.t === 'molo' && b.p >= 100); }
     if (ma || !plava() || !naMori(S.x, S.z)) return false;
     let c = shore(S.x, S.z, 22) || X.plav.breh(S.x, S.z); const D = Math.max(1, Math.hypot(c[0] - S.x, c[1] - S.z)); c = [c[0] + (c[0] - S.x) / D * 1.6, c[1] + (c[1] - S.z) / D * 1.6];
     G ||= vlna(); if (S.ride?.sea) { S.ride = null; S.bv = 0; } S.auto = null; if (S.fish) X.lov.stop(); h = { t: 0, a: S.x, b: S.z, c, D: Math.max(1, Math.hypot(c[0] - S.x, c[1] - S.z)), d: clamp(D / 8, 1.3, 3.6), q: 0 }; sfx.splash(.8); return true;
