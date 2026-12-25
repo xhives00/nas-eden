@@ -71,7 +71,7 @@
      ".validate": "newData.isNumber()"
     },
     "m": {
-     ".validate": "newData.isString() && newData.val().matches(/^([0-9]|[1-9][0-9]|[12][0-9][0-9])$/)"
+     ".validate": "newData.isString() && newData.val().matches(/^([0-9]|[1-9][0-9]|[1-9][0-9][0-9])$/)"
     },
     "i": {
      ".validate": "newData.isString() && newData.val().matches(/^[0-8]$/)"
@@ -110,7 +110,7 @@
    ".read": "auth != null",
    "$m": {
     ".write": "auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (newData.exists() ? !data.exists() : data.child('p').val() < now - 8640000000 || root.child('vlast').child(auth.uid).child(data.child('i').val()).child('m').val() === $m && root.child('vlast').child(auth.uid).child(data.child('i').val()).child('t').val() === data.child('t').val())",
-    ".validate": "$m.matches(/^([0-9]|[1-9][0-9]|[12][0-9][0-9])$/) && newData.hasChildren(['t', 'p', 'i']) && newData.parent().parent().child('kod').child(newData.parent().parent().child('taj').child($m).val()).child('m').val() === $m && newData.parent().parent().child('kod').child(newData.parent().parent().child('taj').child($m).val()).child('t').val() === newData.child('t').val()",
+    ".validate": "$m.matches(/^([0-9]|[1-9][0-9]|[1-9][0-9][0-9])$/) && newData.hasChildren(['t', 'p', 'i']) && newData.parent().parent().child('kod').child(newData.parent().parent().child('taj').child($m).val()).child('m').val() === $m && newData.parent().parent().child('kod').child(newData.parent().parent().child('taj').child($m).val()).child('t').val() === newData.child('t').val()",
     "t": {
      ".validate": "newData.isNumber()"
     },
