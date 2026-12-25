@@ -1,7 +1,7 @@
 // More: móla, lode, spolujazdci, delfíny a divé zvieratká, ktoré sa dajú pohladkať.
 import * as T from 'three';
 import { clamp, lerp, angLerp, hash, free, geo, mat, label } from './util.js';
-import { naSkok, ISLE, ISLES, SIZE, FARX, LAKES, height, isleAt, shore, BRIDGES, SPAWN } from './zem.js';
+import { vMori, naSkok, ISLE, ISLES, SIZE, FARX, LAKES, height, isleAt, shore, BRIDGES, SPAWN } from './zem.js';
 import { blob, E, C, P } from './blob.js'; import { dom } from './domy.js'; import { petModel, buddyMesh } from './critters.js'; import { Plavec, tvar, MIESTA, VYSKA } from './morske.js'; import { MORSKE, moreKey } from './data.js'; import { korab, KP } from './korab.js'; import { SEATKO } from './kombajn.js';
 export const DECK = .77, SEAT = [[.52, 1.95], [-.52, 1.95], [0, -.95]], BOAT = 1.25;
 // miesta na pirátskej lodi od kormidelníka: lavice na palube, prova a kôš na stožiari [do strany, dopredu, hore]
@@ -77,7 +77,7 @@ export function createSea(X) {
   let hod = null; const let_ = dt => { if (!hod) return; if (S.ride || S.mode !== 'play' || S.x > FARX) { hod = null; return; } hod.t = Math.min(1, hod.t + dt / .7); S.x = lerp(hod.a, hod.x, hod.t); S.z = lerp(hod.b, hod.z, hod.t); if (hod.t >= 1) { hod = null; W.found(); } };
   let wk = 0, far = 0; W.sail = (dt, dx, dz, l) => {
     const top = S.ride.v * (S.fast ? 2.2 : 1); if (l) { const want = Math.atan2(dx, dz), k = Math.cos(want - S.r); S.r = angLerp(S.r, want, Math.min(1, dt * (S.ride.pir ? 1.35 : 2.3))); S.bv = lerp(S.bv, top * l * Math.max(S.ride.pir ? .12 : .3, k), Math.min(1, dt * (S.ride.pir ? .9 : 1.4))); } else S.bv = lerp(S.bv, 0, Math.min(1, dt * .8));
-    const x = S.x + Math.sin(S.r) * S.bv * dt, z = S.z + Math.cos(S.r) * S.bv * dt; if (((x - 41) / 415) ** 4 + ((z - 56) / 365) ** 4 > 1) { S.bv *= -.3; if (performance.now() > far) { far = performance.now() + 9000; toast('Ďalej už bývajú len veľryby 🐋'); sfx.velryba(); } } else if (blocked(x, z, S.r) && (S.bv > 0 || !blocked(S.x, S.z, S.r)) && !(blocked(S.x, S.z, S.r) && height(x, z) < height(S.x, S.z) - .002 && !tesno(x, z))) { if (S.ride.sea && l && S.bv > .5 && naBreh()) return 0; if (S.bv > 3) { sfx.land(); fx.splash(S.x + Math.sin(S.r) * (S.ride.pir ? 11 : 3), S.z + Math.cos(S.r) * (S.ride.pir ? 11 : 3), 8, 2.5); } S.bv *= -.35; } else { S.x = x; S.z = z; }
+    const x = S.x + Math.sin(S.r) * S.bv * dt, z = S.z + Math.cos(S.r) * S.bv * dt; if (!vMori(x, z)) { S.bv *= -.3; if (performance.now() > far) { far = performance.now() + 9000; toast('Ďalej už bývajú len veľryby 🐋'); sfx.velryba(); } } else if (blocked(x, z, S.r) && (S.bv > 0 || !blocked(S.x, S.z, S.r)) && !(blocked(S.x, S.z, S.r) && height(x, z) < height(S.x, S.z) - .002 && !tesno(x, z))) { if (S.ride.sea && l && S.bv > .5 && naBreh()) return 0; if (S.bv > 3) { sfx.land(); fx.splash(S.x + Math.sin(S.r) * (S.ride.pir ? 11 : 3), S.z + Math.cos(S.r) * (S.ride.pir ? 11 : 3), 8, 2.5); } S.bv *= -.35; } else { S.x = x; S.z = z; }
     if (S.vy === 0) S.y = 0; return Math.abs(S.bv);
   };
   const wake = (x, z, r, v, dt, o, k) => { if (v < 2) return; if (k === PIR) { x += Math.sin(r) * 7; z += Math.cos(r) * 7; } o.wk = (o.wk || 0) - dt * v; if (o.wk > 0) return; o.wk = 1.5; const s = Math.sin(r), c = Math.cos(r); fx.ripple(x - s * 1.4, z - c * 1.4, .7); for (const q of [1, -1]) fx.add(x + s * 3.4 + c * .7 * q, .15, z + c * 3.4 - s * .7 * q, { vx: c * 1.6 * q, vz: -s * 1.6 * q, vy: 1.1 + v * .06, g: 7, l: .6, s: .22, c: '#ffffff', a: .8 }); };

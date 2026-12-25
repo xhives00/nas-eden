@@ -2808,8 +2808,6 @@
 "Doľava": "Links",
 "Doprava": "Rechts",
 "🎊 Vedľa! Ale dopad to bol pekný. Skús to ešte raz.": "🎊 Daneben! Aber eine schöne Landung. Versuch es noch mal.",
-"💨 Vedľa! Vietor ťa odfúkol späť k delu.": "💨 Daneben! Der Wind hat dich zurück zur Kanone geweht.",
-"🐬 Vedľa! Delfín ťa hodil späť k delu. Skús to ešte raz.": "🐬 Daneben! Ein Delfin hat dich zur Kanone zurückgeworfen. Versuch es noch mal.",
 "Zasiahneš krížik aj tentoraz?": "Triffst du das Kreuz noch einmal?",
 "Natoč delo na krížik, ktorý je až za okrajom mapy.": "Ziel mit der Kanone auf das Kreuz hinter dem Kartenrand.",
 "Mieriť podľa Skákacej mapy": "Mit der Hüpfkarte zielen",
@@ -2974,5 +2972,12 @@
 "🤸 Poklad za všetky dráhy!": "🤸 Schatz für alle Bahnen!",
 "🎢 Dráhy": "🎢 Bahnen",
 "Štart má nápis. Trampolíny ťa vedú samy, a keď stlačíš skok presne pri dotyku, vyletíš vyššie k hviezde.": "Der Start hat ein Schild. Die Trampoline führen dich von selbst, und wenn du genau beim Berühren Springen drückst, fliegst du höher zum Stern.",
-"⏳ Priskoro": "⏳ Zu früh"
+"⏳ Priskoro": "⏳ Zu früh",
+"🌊 Vlna ťa otočila. Na Trampolínový ostrov sa dá len vystreliť delom 🎊": "🌊 Die Welle hat dich umgedreht. Zur Trampolininsel kommst du nur mit der Kanone 🎊",
+"🌊 Vlna ťa otočila. Na ten ostrov sa loďou nedá, treba to vymyslieť inak…": "🌊 Die Welle hat dich umgedreht. Zu dieser Insel kommt man nicht mit dem Boot, es muss anders gehen…",
+"🐬 Hop! Delfín ťa odpinkol. Na Trampolínový ostrov sa dá len vystreliť delom 🎊": "🐬 Hopp! Der Delfin hat dich zurückgestupst. Zur Trampolininsel kommst du nur mit der Kanone 🎊",
+"🐬 Hop! Delfín ťa odpinkol. Na ten ostrov sa doplávať nedá…": "🐬 Hopp! Der Delfin hat dich zurückgestupst. Zu dieser Insel kann man nicht schwimmen…",
+"🐬 Hop! Sem treba prísť loďou ⛵": "🐬 Hopp! Hierher kommst du nur mit dem Boot ⛵",
+"Čľup! 💦": "Platsch! 💦",
+"🌊 Vedľa! Doplávaj k brehu a skús to ešte raz 🎯": "🌊 Daneben! Schwimm ans Ufer und versuch es noch einmal 🎯"
 }

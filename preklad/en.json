@@ -2808,8 +2808,6 @@
 "Doľava": "Left",
 "Doprava": "Right",
 "🎊 Vedľa! Ale dopad to bol pekný. Skús to ešte raz.": "🎊 Missed! Nice landing, though. Try again.",
-"💨 Vedľa! Vietor ťa odfúkol späť k delu.": "💨 Missed! The wind blew you back to the cannon.",
-"🐬 Vedľa! Delfín ťa hodil späť k delu. Skús to ešte raz.": "🐬 Missed! A dolphin tossed you back to the cannon. Try again.",
 "Zasiahneš krížik aj tentoraz?": "Can you hit the X again?",
 "Natoč delo na krížik, ktorý je až za okrajom mapy.": "Aim the cannon at the X beyond the edge of the map.",
 "Mieriť podľa Skákacej mapy": "Aim with the Bouncy Map",
@@ -2974,5 +2972,12 @@
 "🤸 Poklad za všetky dráhy!": "🤸 Treasure for all the tracks!",
 "🎢 Dráhy": "🎢 Tracks",
 "Štart má nápis. Trampolíny ťa vedú samy, a keď stlačíš skok presne pri dotyku, vyletíš vyššie k hviezde.": "The start has a sign. The trampolines guide you by themselves, and if you press jump exactly on touch, you fly higher to the star.",
-"⏳ Priskoro": "⏳ Too early"
+"⏳ Priskoro": "⏳ Too early",
+"🌊 Vlna ťa otočila. Na Trampolínový ostrov sa dá len vystreliť delom 🎊": "🌊 The wave turned you around. The only way to Trampoline Island is by cannon 🎊",
+"🌊 Vlna ťa otočila. Na ten ostrov sa loďou nedá, treba to vymyslieť inak…": "🌊 The wave turned you around. You can't sail to that island, find another way…",
+"🐬 Hop! Delfín ťa odpinkol. Na Trampolínový ostrov sa dá len vystreliť delom 🎊": "🐬 Boop! The dolphin nudged you back. The only way to Trampoline Island is by cannon 🎊",
+"🐬 Hop! Delfín ťa odpinkol. Na ten ostrov sa doplávať nedá…": "🐬 Boop! The dolphin nudged you back. You can't swim to that island…",
+"🐬 Hop! Sem treba prísť loďou ⛵": "🐬 Boop! You need a boat to get here ⛵",
+"Čľup! 💦": "Splash! 💦",
+"🌊 Vedľa! Doplávaj k brehu a skús to ešte raz 🎯": "🌊 Missed! Swim ashore and try again 🎯"
 }

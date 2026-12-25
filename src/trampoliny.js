@@ -2,7 +2,7 @@
 // Kto si v oblakoch kúpi Skákaciu mapu, namieri podľa nej konfetové delo na krížik a vystrelí sa tam.
 import { UST, UVY } from './ostrovy.js'; import * as T from 'three';
 import { geo, hi, mat, free, label, clamp, lerp, angLerp } from './util.js';
-import { SKOK, ISLES, SIZE, SPAWN, FARX, naSkok, naObl, height, kraj, isleAt } from './zem.js';
+import { SKOK, ISLES, SIZE, SPAWN, FARX, naSkok, naObl, height, kraj, priSkoku } from './zem.js';
 import { KRUHY } from './world.js'; import { Char } from './chars.js'; import { Zver } from './jazda.js'; import { createDrahy, DRAHY, hviezdaG } from './drahy.js';
 const R = Math.random, TAU = Math.PI * 2, OX = SKOK.x, OZ = SKOK.z, any = a => a[Math.floor(R() * a.length)], ring = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * TAU, i)).flat(), hh = (a, b) => height(OX + a, OZ + b);
 const FARBY = ['#ff7fae', '#ffc94a', '#7fdc9c', '#79b8ff', '#c39bff', '#ff9f5a'], DUHA = ['#ff6b7f', '#ff9f5a', '#ffd84a', '#7fd67a', '#5bb8f0', '#b98cff'];
@@ -13,7 +13,7 @@ const TRAMP = [[0, 0, 3.5, 24], ...kruh(6, 11.5, 0, 1.75, 16), ...kruh(6, 21, Ma
 const DOMOV = [-29.5, 0], HOPS = [-20.5, -5], ZVER = [['prasa', 'prasiatko', 1.0, 27.5], ['ovecka', 'ovecka', 3.6, 28.5], ['krava', 'krava', 5.25, 28]].map(([k, h, a, r]) => [k, h, Math.cos(a) * r, Math.sin(a) * r]);
 // hviezdy visia nad trampolínami; vyššie sa dá, len keď skáčeš viackrát za sebou
 const HVIEZDY = [...TRAMP.slice(1, 13).map(([x, z], i) => [x, z, i % 3 === 1 ? 10.5 : 6.4]), ...TRAMP.slice(13, 18).map(([x, z, , , y]) => [x, z, y + 5]), [0, 0, 9], [0, 0, 14], [0, 0, 19], [0, 0, 24], ...kruh(4, 6.5, .78, 12).map(q => [q[0], q[1], 12]), [0, -1, 34]];
-const CR = 42; /* ako presne treba delom trafiť */ const MAX = 1100, MIN = 60, MX = -330, MZ = -268, MS = 1090, MV = 646, W0 = 330, H0 = 196; // delo a mapa na mierenie
+const CR = 66; /* ako presne treba delom trafiť */ const MAX = 1100, MIN = 60, MX = -330, MZ = -268, MS = 1090, MV = 646, W0 = 330, H0 = 196; // delo a mapa na mierenie
 export function createTrampoliny(X) {
   const { S, scene, fx, sfx, toast, world, others } = X, W = {}, uid = () => X.net.uid, ja = () => S.players[X.net?.uid]?.skok || {}, set = (k, v) => X.net.set(`game/players/${uid()}/skok/${k}`, v), dist = (a, b) => Math.hypot(OX + a - S.x, OZ + b - S.z), hv = () => S.players[X.net?.uid]?.obl?.h || 0;
   W.tu = () => naSkok(S.x) && S.mode === 'play'; W.mapu = () => !!ja().m; W.bol = () => !!ja().b;
@@ -22,7 +22,7 @@ export function createTrampoliny(X) {
   let n = 0, zem = 0, otoc = 0, naj = 0; W.sila = j => { n++; if (n > naj) naj = n; if (n > 1) X.fly(`🤸 ${n}×`); if (n > 2 && n % 2) otoc = 1; const v = j.v + Math.min(n - 1, 6) * 1.1; if (n === 7) toast('🤸 Vyššie to už nejde! Teraz chytaj hviezdy ⭐'); return v; }; W.rad = () => n;
   const dr = W.drahy = createDrahy(X); W.draha = dr.draha; W.hop = dr.hop; W.kam = dr.kam; W.kod = dr.kod;
   // ---------- stavba ostrova: po kúskoch, aby sa hra ani na chvíľu nezasekla ----------
-  const G = new T.Group(); G.position.set(OX, 0, OZ); G.visible = false; scene.add(G); let ramy, siete, hviezdy, kruzok, zvery = [], hops = null, bub = null, hotovo = false; const O = new T.Object3D(), c0 = new T.Color();
+  const G = new T.Group(); G.position.set(OX, 0, OZ); G.visible = false; scene.add(G); let ramy, siete, hviezdy, kruzok, zvery = [], hops = null, bub = null, hotovo = false, cak = 0; const O = new T.Object3D(), c0 = new T.Color();
   const zlata = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#b87400', emissiveIntensity: .75 });
   const vlajky = () => { // šnúry s vlajočkami medzi stĺpmi okolo ostrova
     const P = [], C = [], N = 9; for (let k = 0; k < N; k++) { if (k === 4) continue; /* tu je brána domov */ const A = k / N * TAU, B = (k + 1) / N * TAU, r = 31, a = [Math.cos(A) * r, Math.sin(A) * r], b = [Math.cos(B) * r, Math.sin(B) * r], y1 = hh(...a) + 4.4, y2 = hh(...b) + 4.4, m = 13, w = u => [lerp(a[0], b[0], u), lerp(y1, y2, u) - Math.sin(u * Math.PI) * 1.5, lerp(a[1], b[1], u)]; for (let i = 0; i < m; i++) { const p = w((i + .12) / m), q = w((i + .88) / m), s = w((i + .5) / m); P.push(...p, ...q, s[0], s[1] - .85, s[2]); c0.set(DUHA[(i + k) % 6]); for (let e = 0; e < 3; e++) C.push(c0.r, c0.g, c0.b); } }
@@ -55,8 +55,8 @@ export function createTrampoliny(X) {
   // ---------- každú chvíľu ----------
   const salto = (c, u) => { const a = u * TAU, k = .95; c.b.rotation.x += a; c.b.position.y += k - k * Math.cos(a); c.b.position.z = -k * Math.sin(a); };
   let bT = 4, kT = 0; W.tick = (dt, t) => {
-    const leti = S.fly && (S.fly.q?.id === 'skok' || naSkok(S.x)), tu = W.tu(); if (!hotovo && (leti || tu) && S.mode === 'play') { stavaj.shift()(); if (!stavaj.length) hotovo = true; else if (tu && !S.fly) return; }
-    G.visible = naSkok(S.x) && ramy !== undefined; if (kruzok) kruzok.visible = false; if (!hotovo || !tu) { if (n) { n = 0; otoc = 0; if (S.x < FARX) S.odr = 0; } if (!tu) { if (me0) { me0.b.position.z = 0; me0 = null; } if (bezi || vzate.size) znova(); } return; }
+    const leti = S.fly && (S.fly.q?.id === 'skok' || naSkok(S.x)), tu = W.tu(), zblizka = naSkok(S.x) || S.x > 440 && S.x < FARX && !S.fly; /* z mora ho už vidno, len sa naň nedá doplávať; vtedy sa stavia pomaly, aby plavba neškubla */ if (!hotovo && (leti || tu || zblizka && (cak -= dt) < 0) && S.mode === 'play') { cak = .25; stavaj.shift()(); if (!stavaj.length) hotovo = true; else if (tu && !S.fly) return; }
+    G.visible = zblizka && ramy !== undefined; if (kruzok) kruzok.visible = false; if (!hotovo || !tu) { if (n) { n = 0; otoc = 0; if (S.x < FARX) S.odr = 0; } if (!tu) { if (me0) { me0.b.position.z = 0; me0 = null; } if (bezi || vzate.size) znova(); } return; }
     if (!ja().b) { set('b', 1); }
     // moje odrazy, salto a krúžok, ktorý ukazuje, kam dopadnem
     if (S.vy === 0 && !S.fly) { if ((zem += dt) > .12 && n) { if (n > (ja().k || 0) && n > 2) set('k', n); n = 0; } } else zem = 0;
@@ -103,9 +103,9 @@ export function createTrampoliny(X) {
     // rada, kam otočiť: rozdiel uhla a vzdialenosti od krížika
     const D = Math.hypot(OX - f.b.x, OZ - f.b.z), e = Math.atan2(OX - f.b.x, OZ - f.b.z) - f.a, u = Math.atan2(Math.sin(e), Math.cos(e)), s = ok ? '🎯 Presne na krížik. Páľ!' : Math.abs(u) * D > CR ? u > 0 ? '⬅️ Natoč delo viac doľava' : '➡️ Natoč delo viac doprava' : f.p < D ? '⬆️ Pridaj silu' : '⬇️ Uber silu'; if (s !== f.s) { f.s = s; E.querySelector('p').textContent = s; E.classList.toggle('ok', ok); if (ok) sfx.magic(.6); } };
   W.von = () => { const f = S.fly; zavri(); if (!f?.mier) return; S.fly = null; S.x = f.b.x + Math.sin(f.a) * 3.2; S.z = f.b.z + Math.cos(f.a) * 3.2; S.vy = 3; sfx.pop(); };
-  // výstrel: trafa na ostrov; na známu pevninu sa normálne dopadne; inak do mora a delfín hráča prinesie späť k delu
-  W.pal = () => { const f = S.fly; if (!f?.mier) return; zavri(); let [x, z] = kam(f), m = ''; const hit = trafil(x, z); if (hit) { x = OX; z = OZ; } else { [x, z] = kraj(Math.min(x, 555), z); const I = isleAt(x, z, 0), doma = Math.hypot(x, z) < SIZE; m = height(x, z) > .4 && (doma || I && znam(I)) ? 'inam' : 'vedla'; } const D = Math.hypot(x - f.b.x, z - f.b.z); S.r = S.yaw = f.a; S.fly = { t: -.75, tt: .01, od: f.a, o: 0, b: f.b, kl: 0, T: clamp(D / 105, 1.5, hit ? 5 : 4), x: S.x, z: S.z, y: f.y, x1: x, z1: z, y1: Math.max(0, height(x, z)), h: clamp(D * .2, 14, 62), q: { id: hit ? 'skok' : m, m } }; };
-  W.dopad = f => { const m = f.q?.m; if (m === 'inam') toast('🎊 Vedľa! Ale dopad to bol pekný. Skús to ešte raz.'); if (m !== 'vedla') return false; fx.splash(S.x, S.z, 30, 6); sfx.splash(1.3); X.plav.spat(height(S.x, S.z) > .2 ? '💨 Vedľa! Vietor ťa odfúkol späť k delu.' : '🐬 Vedľa! Delfín ťa hodil späť k delu. Skús to ešte raz.', [f.b.x + Math.sin(f.od) * 3.2, f.b.z + Math.cos(f.od) * 3.2]); return true; };
+  // výstrel: trafa na ostrov; na známu pevninu sa normálne dopadne; inak čľup do mora a odtiaľ sa pláva. Na neobjavený ostrov sa delom nedostane, dopadne sa kus od neho.
+  W.pal = () => { const f = S.fly; if (!f?.mier) return; zavri(); let [x, z] = kam(f), m = ''; const hit = trafil(x, z); if (hit) { x = OX; z = OZ; } else { [x, z] = kraj(Math.min(x, 552), z); if (priSkoku(x, z)) { const d = Math.hypot(x - OX, z - OZ); x = Math.min(545, OX + (x - OX) / d * 152); z = OZ + (z - OZ) / d * 152; } const c = X.priboj.cudzi(x, z, 30); if (c) { const u = x - c[0], w = z - c[1], d = Math.hypot(u, w); [x, z] = d > 2 ? [c[0] + u / d * (c[2] + 36), c[1] + w / d * (c[2] + 36)] : [c[0] - Math.sin(f.a) * (c[2] + 36), c[1] - Math.cos(f.a) * (c[2] + 36)]; } m = height(x, z) > .4 ? 'inam' : 'vedla'; } const D = Math.hypot(x - f.b.x, z - f.b.z); S.r = S.yaw = f.a; S.fly = { t: -.75, tt: .01, od: f.a, o: 0, b: f.b, kl: 0, T: clamp(D / 105, 1.5, hit ? 5 : 4), x: S.x, z: S.z, y: f.y, x1: x, z1: z, y1: Math.max(0, height(x, z)), h: clamp(D * .2, 14, 62), q: { id: hit ? 'skok' : m, m } }; };
+  W.dopad = f => { const m = f.q?.m; if (m === 'inam') toast('🎊 Vedľa! Ale dopad to bol pekný. Skús to ešte raz.'); if (m !== 'vedla') return false; fx.splash(S.x, S.z, 30, 6); sfx.splash(1.3); S.y = -.25; S.vy = S.pad = 0; X.plav.vo = .01; X.plav.voda = 0; S.odDela = 1; X.say('Čľup! 💦'); toast('🌊 Vedľa! Doplávaj k brehu a skús to ešte raz 🎯'); return true; };
   // miesto v ponuke dela: kto tam už bol, letí hneď; kto má mapu, mieri; ostatní vidia len záhadu
   W.vDele = () => W.mapu() || W.bol() ? `<button class="bld" data-a="mier"><b>🎯</b><div><strong>Mieriť podľa Skákacej mapy</strong><p>${W.bol() ? 'Zasiahneš krížik aj tentoraz?' : 'Natoč delo na krížik, ktorý je až za okrajom mapy.'}</p></div></button>` : `<button class="bld dim" disabled><b>❓</b><div><strong>Niečo za okrajom mapy</strong><p>Delo by tam dostrelilo, treba však vedieť, kam mieriť. V Oblačnom meste vraj predávajú záhadnú mapu.</p></div></button>`;
   W.ciel = () => W.bol() ? [{ id: 'skok', n: SKOK.n, i: SKOK.i, x: OX, z: OZ, I: SKOK, known: true }] : [];
