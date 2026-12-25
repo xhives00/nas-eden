@@ -18,10 +18,12 @@ export async function localNet() {
     tx: async (p, f) => { const v = f(JSON.parse(JSON.stringify(get(D, p) ?? null))); if (v === undefined) return false; write(p, v); return true; }, id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gone: p => gone.push(p), forget: p => { const i = gone.indexOf(p); if (i >= 0) gone.splice(i, 1); }
   }; return n;
 }
+import { prihlas, ucty } from './prihlas.js';
 export async function fireNet(cfg, needLogin, bezUctu) {
   const [{ initializeApp }, A, D] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
   const app = initializeApp(cfg), auth = A.getAuth(app), db = D.getDatabase(app); auth.languageCode = 'sk'; if (cfg.emu) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(db, '127.0.0.1', 9000); }
-  const user = await new Promise(ok => { A.onAuthStateChanged(auth, u => { if (u) ok(u); else if (bezUctu) A.signInAnonymously(auth).catch(e => needLogin(() => A.signInAnonymously(auth), e)); else needLogin(async () => { if (cfg.emu) return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: cfg.emu, email: cfg.emu, email_verified: true }))); const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await A.signInWithPopup(auth, p); }); }); });
+  const uctom = bezUctu && cfg.ucet && { auth, A, D, db, cfg, app2: () => { const a = A.getAuth(initializeApp(cfg, 'over' + Date.now())); if (cfg.emu) A.connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true }); return a; } };
+  const user = uctom ? (await auth.authStateReady(), await prihlas(uctom)) : await new Promise(ok => { A.onAuthStateChanged(auth, u => { if (u) ok(u); else if (bezUctu) A.signInAnonymously(auth).catch(e => needLogin(() => A.signInAnonymously(auth), e)); else needLogin(async () => { if (cfg.emu) return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: cfg.emu, email: cfg.emu, email_verified: true }))); const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await A.signInWithPopup(auth, p); }); }); });
   const r = p => D.ref(db, p); let off = 0; D.onValue(r('.info/serverTimeOffset'), s => off = s.val() || 0);
   if (!bezUctu) try { await D.get(r('game/hello')); } catch (e) { if (!/permission/i.test(e.message)) throw e; const x = new Error('denied'); x.email = user.email; x.out = () => A.signOut(auth).then(() => location.reload()); throw x; }
   const goneSet = new Map();
@@ -35,6 +37,7 @@ export async function fireNet(cfg, needLogin, bezUctu) {
     id: () => D.push(r('game/x')).key, gone: (p, back) => { goneSet.set(p, back); D.onDisconnect(r(p)).remove(); }, forget: p => { goneSet.delete(p); D.onDisconnect(r(p)).cancel(); }, out: () => A.signOut(auth).then(() => location.reload()),
     // verejná verzia: prenos postavičky cez Google a zmazanie všetkého, čo o hráčovi vieme
     google: () => auth.currentUser.providerData.some(q => q.providerId === 'google.com'), pripoj: cfg.google !== false && (async () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); try { await A.linkWithPopup(auth.currentUser, p); return null; } catch (e) { const c = e.code === 'auth/credential-already-in-use' && A.GoogleAuthProvider.credentialFromError(e); if (!c) throw e; return async () => { await D.remove(r('u/' + auth.currentUser.uid)); await A.deleteUser(auth.currentUser).catch(() => { }); await A.signInWithCredential(auth, c); location.reload(); }; } }),
-    zmaz: async () => { const u = auth.currentUser; await D.remove(r('u/' + u.uid)); try { await A.deleteUser(u); } catch (e) { if (e.code !== 'auth/requires-recent-login') throw e; if (u.isAnonymous) { /* prázdne číslo bez údajov už nikto nepoužije */ await A.signOut(auth); return location.reload(); } await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider()); await A.deleteUser(u); } location.reload(); }
+    zmaz: async () => { const u = auth.currentUser; await D.remove(r('u/' + u.uid)); try { await A.deleteUser(u); } catch (e) { if (e.code !== 'auth/requires-recent-login') throw e; if (u.isAnonymous) { /* prázdne číslo bez údajov už nikto nepoužije */ await A.signOut(auth); return location.reload(); } await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider()); await A.deleteUser(u); } location.reload(); },
+    ...(uctom && ucty(uctom))
   };
 }

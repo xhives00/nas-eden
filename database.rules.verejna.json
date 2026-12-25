@@ -25,7 +25,7 @@
   "u": {
    "$uid": {
     ".read": "auth != null && auth.uid === $uid",
-    ".write": "auth != null && auth.uid === $uid && (!newData.exists() || auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists())",
+    ".write": "auth != null && auth.uid === $uid && (!newData.exists() || auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (root.child('cfg/ucet').val() !== true || auth.provider !== 'anonymous' || auth.token.email !== null || root.child('u').child(auth.uid).exists()))",
     "p": {
      "$k0": {
       ".validate": "newData.hasChildren() || newData.isNumber() || newData.isBoolean() || newData.isString() && newData.val().length <= 60",
@@ -68,7 +68,7 @@
   "kod": {
    "$k": {
     ".read": "auth != null",
-    ".write": "auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (newData.exists() ? !data.exists() && newData.child('u').val() === auth.uid : data.child('u').val() === auth.uid || (root.child('kod').child($k).exists() && (root.child('mie').child(root.child('kod').child($k).child('m').val()).child('t').val() !== root.child('kod').child($k).child('t').val() || root.child('mie').child(root.child('kod').child($k).child('m').val()).child('p').val() < now - 8640000000)))",
+    ".write": "auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (newData.exists() ? !data.exists() && newData.child('u').val() === auth.uid && (root.child('cfg/ucet').val() !== true || auth.provider !== 'anonymous' || auth.token.email !== null || root.child('u').child(auth.uid).exists()) : data.child('u').val() === auth.uid || (root.child('kod').child($k).exists() && (root.child('mie').child(root.child('kod').child($k).child('m').val()).child('t').val() !== root.child('kod').child($k).child('t').val() || root.child('mie').child(root.child('kod').child($k).child('m').val()).child('p').val() < now - 8640000000)))",
     ".validate": "$k.matches(/^[BCDFGHJKMNPQRSTVWXZ2-9]{4}$/) && newData.hasChildren(['u', 't', 'm', 'i', 'n']) && newData.parent().parent().child('vlast').child(newData.child('u').val()).child(newData.child('i').val()).child('k').val() === $k && newData.parent().parent().child('vlast').child(newData.child('u').val()).child(newData.child('i').val()).child('t').val() === newData.child('t').val()",
     "u": {
      ".validate": "newData.isString()"
@@ -153,7 +153,7 @@
     },
     "slot": {
      "$n": {
-      ".write": "auth != null && (!newData.exists() ? !data.exists() || data.child('u').val() === auth.uid || root.child('kod').child($z).child('u').val() === auth.uid : auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && !root.child('srv').child($z).child('von').child(auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 90000))",
+      ".write": "auth != null && (!newData.exists() ? !data.exists() || data.child('u').val() === auth.uid || root.child('kod').child($z).child('u').val() === auth.uid : auth != null && root.child('cfg/on').val() !== false && !root.child('ban').child(auth.uid).exists() && (root.child('cfg/ucet').val() !== true || auth.provider !== 'anonymous' || auth.token.email !== null || root.child('u').child(auth.uid).exists()) && !root.child('srv').child($z).child('von').child(auth.uid).exists() && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 90000))",
       ".validate": "$n.matches(/^[0-9]$/) && newData.hasChildren(['u', 't'])",
       "u": {
        ".validate": "newData.val() === auth.uid"
