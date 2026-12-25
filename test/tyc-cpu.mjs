@@ -1,0 +1,6 @@
+// čo stojí dúhová tyč: koľko sa kreslí na námestí bez nej, s ňou a počas jazdy, a čas procesora pri jazde (spomalený 4×); node test/tyc-cpu.mjs
+import { start, rebrik } from './lib.mjs'; const { P, run, stop } = await start(['Ema']), [a] = P;
+const kr = n => a.evaluate(n => { __g.ren.render(__g.scene, __g.cam); const i = __g.ren.info; return `${n}: ${i.render.calls} kreslení, ${Math.round(i.render.triangles / 1000)} tis. trojuholníkov, programov ${i.programs.length}`; }, n);
+await a.evaluate(() => { __g.S.x = -8.9; __g.S.z = 9; __g.S.yaw = Math.PI; }); await run(2); console.log(await kr('bez tyče')); await rebrik(a); await run(7); console.log(await kr('s tyčou'));
+const c = await a.context().newCDPSession(a); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); const m = n => a.evaluate(n => { const t = []; for (let i = 0; i < 80; i++) { __adv(33); const s = performance.now(); __g.tick(.033, s); t.push(performance.now() - s); } t.sort((x, y) => x - y); return `${n}: medián ${t[40].toFixed(1)} ms, najhoršie ${t[78].toFixed(1)} ms`; }, n);
+console.log(await m('pri tyči')); await a.evaluate(() => { __g.S.x = -8.9; __g.S.z = 5.4; }); await run(.4); await a.evaluate(() => __g.oblaky.near().f()); console.log(await m('jazda')); console.log(await kr('jazda')); await stop();
