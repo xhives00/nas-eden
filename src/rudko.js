@@ -12,7 +12,7 @@ const ZV = [
   { x: 110.5, z: 68, h: 1.4, t: 'V púšti za mačacou pyramídou. Mačka ho strážila, ale zaspala.' },
   { x: 62, z: -78, h: 1.2, uteka: 1, t: 'Skáče okolo obrej nohy v jesennom lese. Musíš ho chytiť!' },
   { x: mz.x, z: mz.z, y: deck(mz, 0) + 3.7, vys: 1, t: 'Visí vo vzduchu nad mostíkom, ktorý je na mape najvyššie. Bez výskoku to nepôjde.' },
-  { x: -157.5, z: 0, y: .5, t: 'V mori pri ľavom brehu. Treba si k nemu zaplávať.' }
+  { x: -149, z: 0, y: .5, t: 'V mori pri ľavom brehu. Treba si k nemu zaplávať.' }
 ];
 const REC = ['Hapčí! 🤧', 'Cink? 🔔', 'Haló, tu som! 👋', 'Kde len sú…', 'Santa ma určite hľadá 🎅'], REC2 = ['Letíme? ☁️', 'Cink cink! 🔔', 'Mám rád jablká 🍎', 'Nos mi svieti! 🔴'];
 export function createRudko(X) {

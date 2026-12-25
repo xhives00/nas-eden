@@ -1,11 +1,11 @@
 // Strom stavieb: čo po čom prichádza, čo na to treba a čo sa tým odomkne. Rovnaké dáta používa hra aj prehľad mimo nej.
 import { BUILDS, ITEMS, CATS } from './data.js';
 const OSTROV = { ostrov: ['🏝️', 'Kokosový ostrov'], lad: ['🧊', 'Ľadový ostrov'], cuk: ['🍭', 'Cukríkový ostrov'], hrib: ['🍄', 'Hríbový ostrov'], pir: ['🏴‍☠️', 'Pirátsky ostrov'], skr: ['🧦', 'Ostrov škriatkov'] };
-// uzol: id, stĺpec, riadok, rodič; ostrovy majú vlastný uzol, aby loď nemala dvadsať vetiev
+// uzol: id, stĺpec, riadok, rodič; ostrovy majú vlastný uzol, aby lodenica nemala dvadsať vetiev
 export function strom(names = {}) {
   const N = new Map(), kids = new Map(), add = (id, up) => { N.set(id, { id, up }); (kids.get(up) || kids.set(up, []).get(up)).push(id); };
-  for (const k in OSTROV) if (Object.values(BUILDS).some(b => b.isle === k)) add('o:' + k, 'lod');
-  for (const k in BUILDS) add(k, BUILDS[k].isle ? 'o:' + BUILDS[k].isle : BUILDS[k].after || '');
+  for (const k in OSTROV) if (Object.values(BUILDS).some(b => b.isle === k)) add('o:' + k, 'molo');
+  for (const k in BUILDS) if (!BUILDS[k].stare) add(k, BUILDS[k].isle ? 'o:' + BUILDS[k].isle : BUILDS[k].after || '');
   const size = k => (kids.get(k) || []).reduce((a, q) => a + size(q), 1); let row = 0, cols = 0;
   const walk = (k, d) => { const n = N.get(k), L = [...(kids.get(k) || [])].sort((a, b) => size(a) - size(b)); n.x = d; cols = Math.max(cols, d); if (!L.length) { n.y = row++; return; } L.forEach(q => walk(q, d + 1)); n.y = (N.get(L[0]).y + N.get(L[L.length - 1]).y) / 2; };
   for (const k of [...(kids.get('') || [])].sort((a, b) => size(b) - size(a))) walk(k, 0);

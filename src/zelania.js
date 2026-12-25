@@ -6,9 +6,10 @@ export function createWishes(X) {
   W.zvysok = zvysok; W.stav = () => { if (!S.wish?.w) return ''; const o = zvysok(), L = Object.entries(o); return !L.length ? 'hotovo' : L.every(([k, n]) => (S.store[k] || 0) >= n) ? 'mame' : 'treba'; };
   // na mape ukáže tabuľu, keď sa na ňu dá niečo odovzdať
   W.marks = () => ['mame', 'hotovo'].includes(W.stav()) || S.wishOn ? [[B[0], B[1], '📜']] : [];
-  let g = null, zv, lb = null, kl = '', q = 0; const postav = () => { g = new T.Group(); g.position.set(B[0], y0, B[1]); zv = new T.Mesh(geo(hi([['c', '#fff3d6', 0, 0, 0, .36, 1, .36, 0, 0, Math.PI / 2], ['c', '#e9c98f', .52, 0, 0, .24, .1, .24, 0, 0, Math.PI / 2], ['c', '#e9c98f', -.52, 0, 0, .24, .1, .24, 0, 0, Math.PI / 2], ['c', '#ff5f7f', 0, 0, 0, .39, .2, .39, 0, 0, Math.PI / 2], ['s', '#ffd84a', 0, 0, .2, .13, .13, .06]])), mat); g.add(zv); scene.add(g); };
+  let g = null, zv, lb = null, kl = '', q = 0, dl = null, dk = ''; const postav = () => { g = new T.Group(); g.position.set(B[0], y0, B[1]); zv = new T.Mesh(geo(hi([['c', '#fff3d6', 0, 0, 0, .36, 1, .36, 0, 0, Math.PI / 2], ['c', '#e9c98f', .52, 0, 0, .24, .1, .24, 0, 0, Math.PI / 2], ['c', '#e9c98f', -.52, 0, 0, .24, .1, .24, 0, 0, Math.PI / 2], ['c', '#ff5f7f', 0, 0, 0, .39, .2, .39, 0, 0, Math.PI / 2], ['s', '#ffd84a', 0, 0, .2, .13, .13, .06]])), mat); g.add(zv); scene.add(g); };
   W.tick = (dt, t) => {
     const s = W.stav(), v = !!s && S.mode === 'play' && S.x < FARX && dist() < 60; if (!v) { if (g) g.visible = false; return; } if (!g) postav(); g.visible = true; zv.position.y = 4.95 + Math.sin(t / 420) * .13; zv.rotation.y = t / 900; const k = s === 'treba' ? text(zvysok()) : s;
+    { const c = X.duha.cedula(); if (c !== dk) { dk = c; if (dl) { g.remove(dl); free(dl); dl = null; } if (c) { dl = label(c, { h: .62, bg: '#e9dcff' }); dl.position.y = 5.75; g.add(dl); } } }
     if (k !== kl) { kl = k; if (lb) { g.remove(lb); free(lb); } lb = label(s === 'hotovo' ? '🎆 Želanie splnené, poď sem!' : s === 'mame' ? '📜 Máte všetko, odovzdaj to tu!' : 'Želanie:  ' + k, { h: .7, bg: s === 'treba' ? 'rgba(255,255,255,.92)' : '#ffe48a' }); lb.position.y = 4.05; g.add(lb); }
     if ((q -= dt) < 0) { q = s === 'treba' ? .5 : .18; fx.spark(B[0] + (Math.random() - .5) * 1.4, y0 + 4.9, B[1] + .1, 1, '#ffe48a', .5); }
   };

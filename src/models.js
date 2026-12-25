@@ -12,6 +12,8 @@ const GLASS = new T.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2).sc
 export function buildModel(type) {
   if (type === 'korab') return korab(buildModel.low);
   const g = new T.Group(), [body, smoke] = dom(type, buildModel.low); g.add(body); if (type === 'lod') body.scale.setScalar(1.25);
+  // hotová loďka, ktorá patrí k lodenici a čaká na kotvisku
+  if (type === 'molo') { const l = dom('lod', buildModel.low)[0]; l.scale.setScalar(1.25); l.position.set(-2.75, 0, 5.4); g.add(l); g.userData.lod = l; g.userData.anim = t => { l.position.y = Math.sin(t * 1.4) * .05; l.rotation.z = Math.sin(t * 1.1) * .02; }; }
   if (smoke) { const p = [0, 1, 2, 3].map(() => { const m = new T.Mesh(PUFF, PUFFM); g.add(m); return m; }); g.userData.smoke = t => p.forEach((m, i) => { const u = (t * .28 + i / 4) % 1; m.position.set(smoke[0] + Math.sin(u * 5 + i) * .22 + u * .5, smoke[1] + u * 2.2, smoke[2]); m.scale.setScalar((.12 + u * .42) * Math.min(1, (1 - u) * 4)); }); }
   if (LIGHT[type]) { const [x, y, z, r, c] = LIGHT[type], m = new T.Mesh(new T.SphereGeometry(r, 14, 10), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .2, depthWrite: false })); m.position.set(x, y, z); m.visible = false; g.add(m); g.userData.light = m; }
   if (BUILDS[type]?.field) {

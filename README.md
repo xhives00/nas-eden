@@ -6,7 +6,7 @@
 - `database.rules.json`: pravidlá databázy. Správca je účet zapísaný v databáze pod `admin`, s čiarkami namiesto bodiek, napríklad `meno@gmail,com: true`. Ostatných hráčov pridáva správca priamo v hre cez Nastavenia. Zoznam nepatrí do repozitára.
 - Novú minihru pridáš v `src/mini.js`.
 - Rozloženie sveta je v `src/zem.js`. Keď sa zmení, zvýš `SVET` v `src/game.js`: stavby, ktoré by stáli vo vode, sa samy presunú na najbližšie voľné miesto.
-- Rybky sú v `src/rybky.js`, lovenie v `src/lov.js`, loď, móla a voľné zvieratá v `src/more.js`, poklad, delo a trampolíny v `src/ostrovy.js`, tvar ostrovov v `src/zem.js`, hudba a zvuky v `src/zvuky.js`.
+- Rybky sú v `src/rybky.js`, lovenie v `src/lov.js`, loď, lodenica (v kóde a v databáze `molo`) a voľné zvieratá v `src/more.js`, poklad, delo a trampolíny v `src/ostrovy.js`, tvar ostrovov v `src/zem.js`, hudba a zvuky v `src/zvuky.js`.
 - Skúšobný režim správcu (🛠️ alebo kláves P) je v `src/cheat.js`.
 
 ## Kópia postavičky vo verejnej hre
@@ -35,7 +35,7 @@ Stavby: `node test/budovy.mjs pila,mlyn` nakreslí ich zblízka do `test/shots/b
 
 Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a sob Rudko pre dvoch. Let, prisadanie a zosadanie je v `src/lietavci.js`, úloha so zvončekmi, kašou a obručami v `src/rudko.js`. Skúšky: `N=5 node test/let.mjs` (päť hráčov na drakovi), `node test/rudko.mjs` (celá úloha), `node test/tvar.mjs cina 5` a `node test/tvar.mjs sob 2` (zblízka), `VYS=1 Q='?q=1' node test/rych.mjs` (záhrada z výšky).
 
-Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhou z námestia. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
+Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhovým rebríkom z námestia. Rebrík sa ukáže až tomu, kto nazbieral všetkých sedem priečok (`src/duha.js`, uložené v `players/<uid>/duha`, skúša `node test/duha.mjs`). Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
 
 Pri mostíku ☂️ na kraji hlavného oblaku sa dá zoskočiť cez bránky (`src/zoskok.js`, tri trate v `TRATE`). Hráč len zatáča, výšku drží hra sama; rekord je v `obl/z/<trať>`, odmena sú hviezdičky. Pri páde z väčšej výšky sa dáždnik otvorí sám (`S.pad` v `src/game.js`). Skúša to `node test/zoskok.mjs` (`pad`, `0`, `1`, `2`, `bez` sa dajú pustiť naraz).
 
@@ -54,3 +54,5 @@ Veľká mapa sa pri približovaní iba zväčšuje z hotovej predlohy a ostrá s
 Vzácne farby zvierat: rebríček, šance a schopnosti sú v `src/data.js` (`REBRIK`, `VIE`, `PERK`, `vzacna`), kovový a diamantový odlesk v `src/kov.js`. Podoby 1 až 8 sa zapisujú ako `v` pri zvierati vo výbehu, druhá rovnaká k tomu istému druhu nepríde (`navsteva` v `game.js`). Skúša to `node test/vzacne.mjs` (časti `cisla` a `hra`).
 
 Dračia hora je v `src/drachora.js`, tvar vrchu a chodníka v `src/zem.js` (`HORA`, `hora`, `chodnik`). Postup hráča je v `players/<id>/dho`: `s` skúška 0 až 6, `l` lampáše, `g` kolá na gongoch, `p` perly, `h` hniezdo, `c` farba draka, `t` rekord. Vlastný drak je jazda `drk:<farba>` a dostane sa zápisom `inv/l_jadrak`. Skúša ju `node test/drachora.mjs [od] [po]`, celý priechod po skúškach 0 1, 1 2 až 6 7.
+
+Postup v hre: záhrada, po ôsmich stavbách lodenica (`po: 8` v `src/data.js`) aj s loďkou, potom ostrovy a priečky dúhového rebríka, nakoniec Oblačné mesto. Kým lodenica nestojí, z mora každého vráti vlna (`src/priboj.js`), rieky a jazerá sú voľné. Skúša to `node test/lodenica.mjs`.
