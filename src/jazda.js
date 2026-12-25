@@ -21,7 +21,8 @@ export const RIG = {
   medvedik: { L: [.2, .25, .3, .125, 4], H: [.8, .24, .35, .94], T: [.6, -.48, -.5], sc: 1.6, sz: -.14 },
   drak: { L: [.19, .26, .36, .105, 4], H: [.94, .3, .55, .84], T: [.62, -.44, -.47], W: [.24, .86, -.02, 1.02, 3], sc: 1.62, sz: -.1 },
   opica: { L: [.16, .24, .42, .08, 4], H: [.82, .3, .35, .94], T: [.7, -.38, -.42], sc: 1.62, sz: -.08 },
-  turbo: { H: [.55, .5, .3, .95], T: [.12, -.6, -.66], sc: 1.7, sz: -.1 }
+  turbo: { H: [.55, .5, .3, .95], T: [.12, -.6, -.66], sc: 1.7, sz: -.1 },
+  sob: { L: [.19, .46, .55, .1, 4], H: [1.02, .5, .6, .8], T: [1, -.7, -.72], sc: 1.62, sz: .1, m: -.44, nos: [0, 1.42, 1.17] }
 };
 const legsOf = R => R.F ? R.F.flatMap(f => [1, -1].map(s => ({ a: [f[0] * s, f[1], f[2]], b: [f[3] * s, f[4], f[5]], r: .11 }))) : R.L ? (R.L[4] === 2 ? [[1, 1], [-1, 1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]]).map(([s, q]) => ({ a: [R.L[0] * s, R.L[2] + .05, R.L[1] * q], b: [R.L[0] * s, 0, R.L[1] * q], r: R.L[3] })) : [];
 // kosti: 0 trup, 1 hlava, 2 chvost, 3–4 krídla, potom horná a dolná časť každej nohy
@@ -52,6 +53,8 @@ function saddle(kind, v, g) {
 // roztiahnuté krídla: vysunú sa pri behu a vo vzduchu
 const FEATH = [['#fffaf2', '#f1d9b8', '#e8c49a'], ['#2fa58a', '#57c9a0', '#ffd84a'], ['#3f7fe0', '#4aa8f0', '#ffd84a'], ['#ffb86b', '#ffd59a', '#ff9f5a']], VARC = [null, ['#ffcf4d', '#ffe9a0', '#fff6d0'], ['#ff8a8a', '#fff08a', '#8ac8ff'], ['#4b5bb5', '#8f9cf0', '#ffe066'], ['#ff9ecb', '#ffd3e6', '#ffffff'], ['#8fe3c8', '#d3fff0', '#ffffff']], wings = new Map();
 const wingGeo = (i, v) => { const k = i + 'w' + v; let q = wings.get(k); if (!q) { const [a, b, c] = VARC[v] || FEATH[i], f = (x, z, r, l, col) => C(.12, 0, 0, .07, x * l, 0, z * l, r, { c: col, k: .05, fl: 0 }); q = [1, -1].map(s => { const g = blob([C(0, 0, 0, .075, .42, .015, .06, .085, { c: a, k: .08 }), f(1, .02, .085, 1, b), f(.95, -.2, .09, .98, c), f(.82, -.36, .095, .95, b), f(.62, -.48, .1, .9, c), f(.38, -.5, .1, .8, b), C(.12, .03, .03, .09, .5, .04, 0, .1, { c: a, k: .06 })], { cell: .05 }).geo, p = g.attributes.position, ix = g.index.array; g.deleteAttribute('fur'); for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) * .55 + Math.sin(Math.min(1, p.getX(j)) * Math.PI) * .07); if (s < 0) { for (let j = 0; j < p.count; j++) p.setX(j, -p.getX(j)); for (let j = 0; j < ix.length; j += 3) { const t = ix[j]; ix[j] = ix[j + 1]; ix[j + 1] = t; } } g.computeVertexNormals(); g.userData.keep = true; return g; }); wings.set(k, q); } return q; };
+// žiara červeného nosa
+let zM; const ziara = () => { if (!zM) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,90,90,.9)'); g.addColorStop(.4, 'rgba(255,60,70,.35)'); g.addColorStop(1, 'rgba(255,60,70,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); zM = new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthWrite: false, transparent: true, opacity: .6 }); } return zM; };
 const clothM = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), PI2 = Math.PI * 2, mix1 = (a, b, t) => a + (b - a) * t;
 const WALK = [.25, .75, 0, .5], GALOP = [.5, .64, 0, .12];
 export class Zver {
@@ -61,14 +64,16 @@ export class Zver {
     this.legs = []; for (let i = 5; i < B.length; i += 2) this.legs.push([B[i], B[i + 1]]); this.sc = (ride ? R.sc : 1) * (v ? ride ? 1.08 : 1.18 : 1); this.g.scale.setScalar(this.sc); this.f = seed * 1.7 % 6; this.t = seed % 50; this.a = this.sq = this.gl = this.air = this.mv = this.gr = 0; this.by = this.pi = this.ro = 0; this.leg = (R.L ? R.L[2] : .3) * this.sc;
     if (R.W) this.wg = wingGeo(R.W[4], v).map((q, i) => { const m = new T.Mesh(q, skin); m.castShadow = true; m.visible = false; B[3 + i].add(m); return m; });
     if (ride) { const s = saddle(kind, v, g), h = new T.Mesh(s.b, clothM), k = new T.Mesh(s.s, mat); h.castShadow = true; for (const m of [h, k]) { m.position.y = -this.y0; B[0].add(m); } this.seat = [s.y * this.sc, s.z * this.sc]; this.pv = this.y0 * this.sc; }
+    if (R.nos) { const n = this.nos = new T.Sprite(ziara()); n.position.set(R.nos[0], R.nos[1] - R.H[0], R.nos[2] - R.H[1] + .04); B[1].add(n); }
   }
   // s: rýchlosť v m/s, o: { air vo vzduchu, vy zvislá rýchlosť, swim pláva, dig hrabe, eat pasie sa }
   update(dt, s, o = {}) {
+    if (o.let) s = Math.max(s, 4.6); // vo vzduchu cvála ďalej
     const R = this.R, B = this.B, D = Math.min(1, dt * 9), t = this.t += dt, two = R.L?.[4] === 2, mv = this.mv = mix1(this.mv, s > .08 ? 1 : 0, D), gl = this.gl = mix1(this.gl, smooth(2.6, 6.5, s), D), was = this.air, air = this.air = mix1(this.air, o.air ? 1 : 0, Math.min(1, dt * 12)), vy = clamp(o.vy || 0, -12, 12); if (o.air) this.sq = 0; else if (was > .5 && !this.dn) { this.sq = 1; this.dn = 1; } if (o.air) this.dn = 0; const sq = this.sq = Math.max(0, this.sq - dt * 3.4), land = Math.sin(sq * Math.PI) * .9;
     const L = 2.5 * this.leg + .2 + s * (two ? .17 : .25); if (s > .08) this.f += dt * Math.min(19, PI2 * s / L) * (1 - air * .85); const f = this.f, sf = Math.sin(f), A = mv * clamp(.3 + s * .1 / Math.sqrt(this.sc), 0, two ? .85 : .78) * (1 - air), eat = this.gr = mix1(this.gr, o.eat ? 1 : 0, Math.min(1, dt * 2.5)), dig = o.dig || 0;
     // trup: pri kroku sa pohupuje, vo cvale letí a kolíše sa dopredu a dozadu
     const hop = two ? Math.abs(Math.sin(f)) * .1 : mix1(Math.abs(Math.cos(f)) * .03, (.5 - .5 * sf) * .2, gl), br = Math.sin(t * 2.4) * .012 * (1 - mv); this.by = (hop * mv * (1 - air) - land * .16) * this.leg / .55 * .9 + (R.up ? (R.up + Math.sin(t * 3) * .07) * (this.seat ? 1 : 0) : 0);
-    this.pi = (two ? .1 * mv : -Math.cos(f - 3.9) * .14 * gl * mv) * (1 - air) - air * vy * .034 + land * .08 + dig * (.2 + Math.sin(t * 19) * .05); this.ro = (Math.sin(f) * .045 * (1 - gl) * (two ? 1.8 : 1) * mv + (o.swim ? Math.sin(t * 2) * .05 : 0)); const b = B[0]; b.position.y = this.y0 + this.by / this.sc; b.rotation.set(this.pi, Math.sin(t * 9) * .05 * dig, this.ro); b.scale.set(1 + br + land * .05, 1 + br - land * .1, 1 + br);
+    this.pi = (two ? .1 * mv : -Math.cos(f - 3.9) * .14 * gl * mv) * (1 - air) - air * vy * .034 + land * .08 + dig * (.2 + Math.sin(t * 19) * .05) - (o.let ? vy * .04 : 0); if (this.nos) this.nos.scale.setScalar(.62 + Math.sin(t * 3.1) * .1); this.ro = (Math.sin(f) * .045 * (1 - gl) * (two ? 1.8 : 1) * mv + (o.swim ? Math.sin(t * 2) * .05 : 0)); const b = B[0]; b.position.y = this.y0 + this.by / this.sc; b.rotation.set(this.pi, Math.sin(t * 9) * .05 * dig, this.ro); b.scale.set(1 + br + land * .05, 1 + br - land * .1, 1 + br);
     // hlava vyrovnáva kolísanie, kýve sa a občas sa obzrie
     const lk = Math.sin(t * .5) + Math.sin(t * 1.27) * .6; B[1].rotation.set(-this.pi * .75 + (two ? Math.sin(f * 2) * .12 : Math.sin(f + 1) * .1) * mv * (1 - air) + eat * (R.H[0] > .8 ? 1 : .55) * (1 + Math.sin(t * 7) * .06) + dig * (.35 + Math.sin(t * 13) * .22), lk * .22 * (1 - mv) * (1 - eat * .6), Math.sin(t * .8) * .06 * (1 - mv)); if (two) B[1].position.z = R.H[1] + Math.sin(f * 2) * .035 * mv;
     // chvost
@@ -81,5 +86,7 @@ export class Zver {
       const up = smooth(-3, 4, vy), ax = two ? .5 : back ? mix1(-.55, .75, up) : mix1(-.75, -.95, up), ak = two ? -.5 : back ? mix1(.4, .35, up) : mix1(.35, 1.55, up); x = mix1(x, ax, air); k = mix1(k, ak, air); if (land) { x -= land * (back ? .35 : .3); k += land * .6; } if (dig && !back) { x = -.5 + Math.sin(t * 19 + i * Math.PI) * .55; k = .5; } u.rotation.x = x - this.pi * .8; d.rotation.x = k;
     });
   }
+  // miesto pre spolujazdca (len na sobovi)
+  miesto(i, out) { const g = this.g.parent, r = g.rotation.y, z0 = (this.R.m ?? 0) * this.sc, y0 = this.seat[0] - this.pv, c = Math.cos(this.pi), s = Math.sin(this.pi), z = y0 * s + z0 * c; out.x = g.position.x + Math.sin(r) * z; out.z = g.position.z + Math.cos(r) * z; out.y = g.position.y + this.pv + this.by + y0 * c - z0 * s; out.r = r; out.p = this.pi * .7; return out; }
   dispose() { this.sk.dispose(); this.g.parent?.remove(this.g); }
 }

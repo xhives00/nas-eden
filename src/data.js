@@ -23,6 +23,7 @@ export const BUILDS = {
   ovcin: { n: 'Ovčinec', i: '🐑', r: 4, after: 'kurin', d: 'Šťastné ovečky dávajú vlnu.', need: { dosky: 10, slama: 6, kvadre: 2 }, pen: ['ovecka', { slama: 1, voda: 1 }, { vlna: 1 }] },
   pavy: { n: 'Pávia záhrada', i: '🦚', r: 4, after: 'kurin', d: 'Ak sa pávy majú dobre, príde farebný.', need: { zlkvadre: 2, dosky: 8, voda: 4 }, pen: ['pav', { zito: 1, voda: 1 }, { pierko: 1 }] },
   poniky: { n: 'Poníkovo', i: '🐴', r: 4, after: 'ovcin', d: 'Vraj sem občas príde jednorožec.', need: { dosky: 14, slama: 8, kvadre: 4 }, pen: ['ponik', { zito: 1, slama: 1 }, { ovocie: 2 }] },
+  pagoda: { n: 'Dračia pagoda', i: '🐲', r: 3.5, after: 'pavy', d: 'Býva v nej čínsky drak. Odvezie päť kamarátov naraz a poletí, kam len budete chcieť.', need: { tehly: 12, dosky: 12, zlkvadre: 3, pierko: 2, vlna: 2 } },
   kozy: { n: 'Kozí dvor', i: '🐐', r: 4, after: 'kurin', d: 'Kozy dávajú mlieko a skúšajú zjesť plot.', need: { dosky: 10, slama: 4, kamen: 4 }, pen: ['koza', { slama: 1, voda: 1 }, { mlieko: 1 }] },
   prasata: { n: 'Prasací raj', i: '🐷', r: 4, after: 'ovcin', d: 'Prasatá ryjú a občas vyryjú zlatý kameň.', need: { dosky: 12, hlina: 8, voda: 6 }, pen: ['prasa', { zito: 1, voda: 1 }, { zlatak: 1 }] },
   kravy: { n: 'Kravín', i: '🐮', r: 4, after: 'prasata', d: 'Najrýchlejšia krava široko-ďaleko.', need: { dosky: 16, slama: 10, kvadre: 6 }, pen: ['krava', { slama: 2, voda: 1 }, { mlieko: 2 }] },
@@ -58,12 +59,12 @@ export const CATS = [
   ['teraz', '✨', 'Teraz', 'Čo sa dá postaviť práve teraz'],
   ['dielne', '🪚', 'Dielne', 'Vyrábajú veci z toho, čo nazbierate', ['pila', 'tehelna', 'kamenar', 'mlyn', 'pekaren', 'vinaren', 'pivovar', 'krajcir']],
   ['polia', '🌾', 'Polia', 'Polejete, chvíľu počkáte a zožnete', ['zitne', 'vinohrad', 'chmelnica']],
-  ['zver', '🐑', 'Zvieratá', 'Nakŕmite ich a niečo vám dajú. A dá sa na nich jazdiť', ['kurin', 'ovcin', 'kozy', 'pavy', 'poniky', 'prasata', 'kravy']],
+  ['zver', '🐑', 'Zvieratá', 'Nakŕmite ich a niečo vám dajú. A dá sa na nich jazdiť', ['kurin', 'ovcin', 'kozy', 'pavy', 'poniky', 'prasata', 'kravy', 'pagoda']],
   ['domy', '🏡', 'Ozdoby', 'Aby bola záhrada útulná', ['tabula', 'stromcek', 'ohnisko', 'domcek', 'fontana', 'lampas', 'lavicka', 'zamok']],
   ['more', '⛵', 'More', 'Ryby, plavba a cesta na ostrovy', ['molo', 'lod', 'delo', 'majak']],
   ['ostrovy', '🏝️', 'Ostrovy', 'Každý ostrov má svoje zvieratá a stavby. Stavia sa priamo na ňom']
 ];
-export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'molo', 'kozy', 'ovcin', 'lod', 'pavy', 'krajcir', 'prasata', 'kravy', 'zamok'];
+export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'molo', 'kozy', 'ovcin', 'lod', 'pavy', 'pagoda', 'krajcir', 'prasata', 'kravy', 'zamok'];
 // zvieratá: meno, ikona, rod; jazda: v rýchlosť, j výskok, gl po výskoku plachtí, fly koľkokrát vie zamávať vo vzduchu, d čím je zvláštne
 export const KIND = {
   sliepka: { n: 'Sliepka', i: '🐔', g: 0, v: 8.5, j: 8.5, gl: 3.4, d: 'Po výskoku plachtí' }, ovecka: { n: 'Ovečka', i: '🐑', g: 0, v: 9.5, j: 9, d: 'Mäkká a skočná' }, pav: { n: 'Páv', i: '🦚', g: 1, v: 9, j: 9.5, gl: 2.8, d: 'Plachtí najďalej' }, koza: { n: 'Koza', i: '🐐', g: 0, v: 10, j: 13, d: 'Skáče najvyššie' },
@@ -88,4 +89,10 @@ export const MORSKE = {
   chobotnica: { n: 'Chobotnica', i: '🐙', v: 14.5, j: 8.5, t: ['🫧', 'Bublinky'], at: ['pir', -.9], d: 'Osem nôh, osem veslárov' },
   vana: { n: 'Škriatkovská vaňa', i: '🛁', v: 16, j: 7.5, t: ['🚿', 'Sprcha'], at: ['skr', .7], d: 'Deravá, ale teplá. Diery zapchali ponožky' }
 };
+// lietavé zvieratá: v rýchlosť, m koľko spolujazdcov, t čo vie, d popis
+export const LIETA = {
+  cina: { n: 'Čínsky drak', i: '🐲', v: 18, m: 4, t: ['🎆', 'Zarevať'], d: 'Zmestí sa vás naň päť' },
+  sob: { n: 'Sob Rudko', i: '🦌', v: 16.5, m: 1, t: ['🔔', 'Zazvoniť'], d: 'Lieta a odvezie aj kamaráta' }
+};
+export const letKey = k => 'let:' + k;
 export const moreKey = k => 'more:' + k; // vlastná predpona: staršia otvorená verzia ju len preskočí
