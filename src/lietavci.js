@@ -27,7 +27,7 @@ export function createFlyers(X) {
   };
   const hlas = (k, v) => { if (velky(k)) sfx.rev(v); else { sfx.zvoncek(v * 1.6); } };
   // na zem: rovno pod seba, a ak je tam voda, na najbližší breh
-  const breh = () => { if (naObl(S.x)) return; const d = Math.hypot(S.x, S.z); if (height(S.x, S.z) > -.4 || X.onPier(S.x, S.z, S.y) != null) return; const q = shore(S.x, S.z, 12); if (q) { [S.x, S.z] = q; return; } if (d < SIZE + 5 || isleAt(S.x, S.z)) return; let bx = 0, bz = 0, br = SIZE - 10, bd = d - SIZE; for (const I of ISLES) { const e = Math.hypot(S.x - I.x, S.z - I.z) - I.r; if (e < bd) { bd = e; bx = I.x; bz = I.z; br = I.r - 8; } } const e = Math.hypot(S.x - bx, S.z - bz) || 1, ux = (S.x - bx) / e, uz = (S.z - bz) / e; while (br > 0 && height(bx + ux * br, bz + uz * br) < .3) br -= 2; S.x = bx + ux * br; S.z = bz + uz * br; S.y = Math.max(S.y, 9); toast('🌬️ Vietor ťa odniesol na breh'); };
+  const breh = () => { if (naObl(S.x)) return; const d = Math.hypot(S.x, S.z); if (height(S.x, S.z) > -.4 || X.onPier(S.x, S.z, S.y) != null) return; const q = shore(S.x, S.z, 12); if (q) { [S.x, S.z] = q; return; } if (d < SIZE + 5 || isleAt(S.x, S.z)) return; /* najbližšia pevnina, ktorú už niekto objavil: na nový ostrov vietor nikoho nezanesie */ [S.x, S.z] = X.plav.breh(S.x, S.z); S.y = Math.max(S.y, 9); toast('🌬️ Vietor ťa odniesol na breh'); };
   W.breh = breh;
   W.off = force => {
     const r = S.ride; if (!r?.let && !r?.l) return false; if (!force) { const mokro = !naObl(S.x) && height(S.x, S.z) < -.35 && X.onPier(S.x, S.z, S.y) == null; if (mokro) { sfx.no(); toast('Pod nami je voda, zosadneš nad pevninou 🌊'); return false; } if (r.let && prek > 2 && alt > .5) { sfx.no(); toast('Tu sa nedá pristáť, nájdi voľnú lúku 🌼'); return false; } }

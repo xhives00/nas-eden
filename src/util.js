@@ -53,3 +53,5 @@ export function label(text, { size = 44, bg = 'rgba(255,255,255,.88)', fg = '#4a
 }
 
 export { sfx, sound, music, wakeAudio } from './zvuky.js';
+// vietor nad celým svetom: pomaly sa stáča a prichádza v poryvoch; všetci majú v tej istej chvíli rovnaký. Vracia rýchlosť v metroch za sekundu po x a z
+export const vietor = now => { const s = now / 1000, a = s * .009 + Math.sin(s * .041) * .6, v = 6.2 + Math.sin(s * .37) * 1.3 + Math.sin(s * .91 + 1) * .8; return [Math.sin(a) * v, Math.cos(a) * v]; };
