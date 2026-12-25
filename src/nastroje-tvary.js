@@ -3,7 +3,7 @@ import { mesh, hi } from './util.js';
 const P2 = Math.PI / 2, two = f => [...f(1), ...f(-1)], rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)), ko = '#b9713f', kd = '#8f5230', sv = '#e8b277', zl = '#ffc93c', bi = '#fff8ec', tm = '#4a3b52';
 // hlas: mel melódia, bas basa, aku akordy, bic bicie, arp rozložené akordy; c = najnižšie C (midi); drz: fuk, sla, bic, stoj
 export const NASTROJE = {
-  bubon: { n: 'Bubon', i: '🥁', b: 0, h: 'bic', c: 48, drz: 'bic', p: [0, .1, .82], s: 1, d: 'Bum a cink. Bez neho sa kapela rozpadne.' },
+  bubon: { n: 'Veľký bubon', i: '🪘', b: 0, h: 'bic', c: 48, drz: 'bic', p: [0, .1, .9], s: 1.15, d: 'BUM! Keď doň udrieš, všetci naokolo nadskočia.' },
   flauta: { n: 'Flauta', i: '🪈', b: 0, h: 'mel', c: 72, drz: 'fuk', p: [0, 1.02, .52], s: 1, d: 'Jemná ako vánok. Motýle ju milujú.' },
   triangel: { n: 'Triangel', i: '🔺', b: 3, h: 'bic', c: 84, drz: 'bic', p: [-.3, 1, .72], s: 1, d: 'Jedno cink a všetci spozornejú.' },
   xylofon: { n: 'Xylofón', i: '🎶', b: 1, h: 'mel', c: 72, drz: 'bic', p: [0, .1, .9], s: 1, d: 'Dúha, na ktorej sa dá hrať.' },
@@ -22,10 +22,12 @@ export const NASTROJE = {
   harmonika: { n: 'Harmonika', i: '🪗', b: 'pir', h: 'mel', c: 60, drz: 'sla', p: [0, .74, .56], s: 1, d: 'Každý pirát na ňu vie aspoň jednu pesničku.' },
   ponozkofon: { n: 'Ponožkofón', i: '🧦', b: 'skr', h: 'mel', c: 60, drz: 'fuk', p: [0, 1, .55], s: 1, d: 'Vynález škriatkov. Vonia zaujímavo.' },
   gong: { n: 'Dračí gong', i: '🟡', b: 'drak', h: 'bic', c: 36, drz: 'stoj', p: [.2, 0, 1], s: 1, d: 'Keď zaznie, drak vystrčí hlavu z oblakov.' },
-  harfa: { n: 'Oblačná harfa', i: '☁️', b: 'oblak', h: 'arp', c: 60, drz: 'stoj', p: [.35, 0, .72], s: 1, d: 'Struny má z ranného slnka.' }
+  harfa: { n: 'Oblačná harfa', i: '☁️', b: 'oblak', h: 'arp', c: 60, drz: 'stoj', p: [.35, 0, .72], s: 1, d: 'Struny má z ranného slnka.' },
+  bubienok: { n: 'Malý bubienok', i: '🥁', b: 0, h: 'bic', c: 60, drz: 'bic', p: [0, .5, .66], s: 1, d: 'Tratatata! Kto ho počuje, hneď pochoduje.' }
 };
 const telo = (c, x, y, r) => [['s', c, x, y, 0, r, r, .1], ['s', c, x + r * 1.15, y, 0, r * .78, r * .78, .1], ['b', c, x + r * .6, y, 0, r * .9, r * 1.15, .17]];
 const TV = {
+  bubienok: () => [['C', '#3f6fd8', 0, .12, 0, .3, .24, .3], ...rep(8, i => ['b', '#ffd23f', Math.sin(i * .785) * .305, .12, Math.cos(i * .785) * .305, .03, .26, .03, 0, i * .785, i % 2 ? .55 : -.55]), ['C', '#e8485f', 0, .25, 0, .325, .05, .325], ['C', '#e8485f', 0, 0, 0, .325, .05, .325], ['C', bi, 0, .275, 0, .28, .02, .28], ...two(s => [['c', kd, .16 * s, .46, -.08, .018, .5, .018, .85, 0, .3 * s], ['s', kd, .1 * s, .31, .09, .035]]), ...two(s => [['b', '#fff8ec', .24 * s, .42, -.34, .05, .5, .03, -.5, 0, .3 * s]])],
   bubon: () => [['C', '#ff5f7f', 0, .32, 0, .42, .5, .42], ...rep(8, i => ['b', bi, Math.sin(i * .785) * .43, .32, Math.cos(i * .785) * .43, .035, .4, .035, 0, i * .785, i % 2 ? .5 : -.5]), ['C', zl, 0, .56, 0, .45, .07, .45], ['C', zl, 0, .08, 0, .45, .07, .45], ['C', bi, 0, .6, 0, .4, .03, .4], ...two(s => [['c', sv, .22 * s, .92, -.05, .025, .5, .025, .7, 0, .35 * s], ['s', bi, .13 * s, .72, .14, .06]])],
   flauta: () => [['c', '#ffe3b0', 0, 0, .28, .05, .95, .05, P2 + .12], ['c', '#ff9b6b', 0, .05, -.13, .062, .1, .062, P2 + .12], ['c', '#ff9b6b', 0, -.055, .7, .062, .08, .062, P2 + .12], ...rep(5, i => ['l', tm, 0, .065 - i * .015, .14 + i * .1, .02])],
   triangel: () => [['c', '#dfe6f2', 0, -.32, 0, .03, .66, .03, 0, 0, P2], ['c', '#dfe6f2', -.17, -.04, 0, .03, .64, .03, 0, 0, -.52], ['c', '#dfe6f2', .17, -.04, 0, .03, .64, .03, 0, 0, .52], ['t', '#ff7fa8', 0, .34, 0, .09, .09, .09], ['c', '#c3cede', .5, -.05, .05, .022, .5, .022, 0, 0, .9], ['s', '#ff7fa8', .7, .1, .05, .05]],
@@ -48,12 +50,3 @@ const TV = {
   harfa: () => [['c', zl, -.38, .85, 0, .06, 1.6, .06, 0, 0, .05], ['s', '#fff6d8', -.42, 1.68, 0, .1], ['b', zl, .06, .3, 0, 1, .15, .18, 0, 0, .55], ...rep(6, i => ['s', '#ffd86b', -.38 + i * .17, 1.62 - Math.sin(i * .62) * .2 - i * .05, 0, .1, .09, .08]), ['s', zl, .52, 1.22, 0, .1], ['c', '#ffd86b', .5, .9, 0, .05, .66, .05, 0, 0, -.05], ...rep(8, i => ['c', '#fffdf2', -.28 + i * .1, .84 + i * .05, 0, .008, 1.12 - i * .12, .008]), ...two(s => [['s', bi, .1 * s, .1, .1, .22, .14, .2], ['s', bi, .32 * s, .07, 0, .18, .11, .17]])]
 };
 export const nastroj = id => { const m = mesh(TV[id]()); m.geometry.userData.keep = false; return m; };
-// pesničky (všetky voľné ľudové alebo dávno klasické): [kedy, stupeň v C dur, dĺžka], 16 dôb; akordy po dvoch dobách
-const r1 = L => L.map((d, i) => [i, d, 1]);
-export const PIESNE = [
-  { n: 'Rolničky', m: [[0, 2, 1], [1, 2, 1], [2, 2, 2], [4, 2, 1], [5, 2, 1], [6, 2, 2], [8, 2, 1], [9, 4, 1], [10, 0, 1.5], [11.5, 1, .5], [12, 2, 4]], a: [0, 0, 0, 0, 0, 0, 0, 0] },
-  { n: 'Óda na radosť', m: [...r1([2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2]), [12, 2, 1.5], [13.5, 1, .5], [14, 1, 2]], a: [0, 0, 4, 4, 0, 0, 0, 4] },
-  { n: 'Bratček Jakub', m: [...r1([0, 1, 2, 0, 0, 1, 2, 0, 2, 3]), [10, 4, 2], [12, 2, 1], [13, 3, 1], [14, 4, 2]], a: [0, 0, 0, 0, 0, 0, 0, 0] },
-  { n: 'Hviezdička', m: [...r1([0, 0, 4, 4, 5, 5]), [6, 4, 2], [8, 3, 1], [9, 3, 1], [10, 2, 1], [11, 2, 1], [12, 1, 1], [13, 1, 1], [14, 0, 2]], a: [0, 0, 3, 0, 3, 0, 4, 0] },
-  { n: 'Ovečka', m: [...r1([2, 1, 0, 1, 2, 2]), [6, 2, 2], [8, 1, 1], [9, 1, 1], [10, 1, 2], [12, 2, 1], [13, 4, 1], [14, 4, 2]], a: [0, 0, 0, 0, 4, 4, 0, 0] }
-];

@@ -1,5 +1,5 @@
-// Všetky zvuky a hudba sa skladajú priamo v prehliadači, žiadne nahrávky sa nesťahujú.
-import { clamp } from './util.js';
+// Zvuky a hudba na pozadí sa skladajú priamo v prehliadači. Len hudobné nástroje hrajú z nahrávok (nahravky.js).
+import { clamp } from './util.js'; import { pripoj, zahraj, drz } from './nahravky.js'; export { nahravka, pripravNastroj } from './nahravky.js';
 let ac, out, sfxB, musB, ambB, echo, nb; const store = (k, d) => { try { return localStorage[k] === undefined ? d : localStorage[k] === '1'; } catch { return d; } }, keep = (k, v) => { try { localStorage[k] = v ? '1' : '0'; } catch { } };
 export const sound = { v: store('eden-zvuk', true), get on() { return this.v; }, set on(v) { this.v = v; keep('eden-zvuk', v); gate(); } }, music = { v: store('eden-hudba', true), get on() { return this.v; }, set on(v) { this.v = v; keep('eden-hudba', v); gate(); } };
 const gate = () => { if (!ac) return; const t = ac.currentTime; musB.gain.setTargetAtTime(music.v && sound.v ? .34 : 0, t, .25); ambB.gain.setTargetAtTime(sound.v ? 1 : 0, t, .2); };
@@ -7,7 +7,7 @@ const gate = () => { if (!ac) return; const t = ac.currentTime; musB.gain.setTar
 export function setup(c) {
   ac = c; const g = (v, to) => { const q = ac.createGain(); q.gain.value = v; q.connect(to); return q; }, lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; lim.release.value = .2; lim.connect(ac.destination); out = g(.55, lim);
   sfxB = g(.36, out); musB = g(.5, out); ambB = g(1, out); { const d = ac.createDelay(1), f = ac.createBiquadFilter(), b = ac.createGain(), w = ac.createGain(); d.delayTime.value = .31; f.type = 'lowpass'; f.frequency.value = 1900; b.gain.value = .34; w.gain.value = .3; d.connect(f); f.connect(b); b.connect(d); f.connect(w); w.connect(musB); echo = d; }
-  nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } beds = null; gate();
+  nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } beds = null; gate(); pripoj(ac, sfxB, echo);
 }
 // na iPhone má hra znieť aj s vypnutým zvonením
 export function wakeAudio() { try { if (navigator.audioSession && !ac) navigator.audioSession.type = 'playback'; } catch { } try { if (!ac) setup(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== 'running') ac.resume(); } catch { } }
@@ -54,6 +54,7 @@ export const sfx = {
   stich: S(v => { for (const [i, f] of [330, 311, 294, 392].entries()) tone(f, i * .13, .12, 'triangle', .3 * v, f); }),
   rev: S(v => { tone(95, 0, 1.1, 'sawtooth', .3 * v, 150, { q: 500, q2: 1100, Q: 2, a: .12, vib: .06, vf: 22 }); tone(190, .1, .9, 'triangle', .3 * v, 330, { a: .1, vib: .05, vf: 18 }); noise(.15, .9, .22 * v, 900, { to: 2200, a: .2 }); tone(1320, .95, .4, 'sine', .1 * v, 1760); }),
   cink: S((v, f = 1047) => { tone(f * 2, 0, .7, 'sine', .3 * v); tone(f * 4.1, 0, .35, 'sine', .12 * v); tone(f * 2, .16, .5, 'sine', .14 * v); }),
+  kombajn: S(v => { tone(rr(58, 66), 0, .16, 'sawtooth', .16 * v, 48, { q: 420, Q: 1 }); noise(0, .1, .16 * v, 300); }),
   zvoncek: S(v => { for (let i = 0; i < 3; i++) { tone(2093, i * .2, .4, 'sine', .12 * v); tone(3140, i * .2, .25, 'sine', .06 * v); } }), lod: S(v => { tone(220, 0, .7, 'sawtooth', .17 * v, 215, { q: 700, a: .06 }); tone(277, 0, .7, 'sawtooth', .13 * v, 271, { q: 700, a: .06 }); }), plachta: S(v => noise(0, .5, .45 * v, 500, { to: 1400, a: .12 })), hrom: S(v => noise(0, 1.8, .9 * v, 160, { to: 60, type: 'lowpass', a: .05 }))
 };
 // ---------------- zvukové pozadie: vlny, vietor, potok, dážď ----------------
@@ -126,7 +127,8 @@ export function director(dt, c) {
 }
 // ---------------- hudobné nástroje: jeden tón daného nástroja; f výška, t kedy (s), d dĺžka, v sila ----------------
 const pluck = (f, t, d, v, type, q) => { tone(f, t, d, type, .5 * v, f, { q, q2: q * .35, a: .004, echo: 1 }); tone(f, t, d * .7, 'sine', .35 * v, f, { a: .004 }); };
-const HRA = {
+const HRA = { // náhradné zvuky, keď sa nahrávka nedá stiahnuť
+  bubienok: (f, t, d, v) => { noise(t, .09, .7 * v, 2600, { Q: .5 }); tone(190, t, .05, 'triangle', .3 * v, 150); },
   bubon: (f, t, d, v, k) => { if (k === 0) { tone(130, t, .2, 'sine', 1.1 * v, 48); noise(t, .03, .3 * v, 900); } else if (k === 1) { noise(t, .13, .75 * v, 1900, { Q: .6 }); tone(210, t, .09, 'triangle', .5 * v, 140); } else noise(t, .045, .3 * v, 7600, { type: 'highpass' }); },
   triangel: (f, t, d, v, k) => { for (const [m, g] of [[1, .2], [2.41, .13], [3.9, .08]]) tone(1870 * m, t, k ? 1.5 : .5, 'sine', g * v, 1870 * m, { a: .002 }); },
   gong: (f, t, d, v) => { for (const [m, g] of [[1, .5], [1.52, .32], [2.31, .2], [3.42, .12]]) tone(98 * m, t, 3.6 / Math.sqrt(m), 'sine', g * v, 97 * m, { a: .02, vib: .004, vf: 3 }); noise(t, 1.4, .22 * v, 900, { to: 260, a: .02 }); },
@@ -147,7 +149,7 @@ const HRA = {
   ponozkofon: (f, t, d, v) => { tone(f, t, d, 'sawtooth', .3 * v, f * (R() < .2 ? 1.08 : 1), { q: 900, q2: 1500, ft: 'bandpass', Q: 2.6, a: .02, vib: .035, vf: 23 }); }
 };
 // bručiaci spodný tón, ktorý znie počas celej pesničky
-export const bordun = (id, t, d, v) => { if (!ok()) return; if (id === 'gajdy') for (const f of [130.8, 196]) tone(f, t, d, 'sawtooth', .07 * v, f, { q: 700, a: .25 }); if (id === 'ninera') for (const f of [130.8, 196.4]) tone(f, t, d, 'sawtooth', .06 * v, f, { q: 1100, a: .2, vib: .004, vf: 9 }); };
-const ZOS = { gajdy: 2.4, ninera: 2.6, harmonika: 2.4, ponozkofon: 4.5, saxofon: 2, husle: 1.7, trubka: 1.8, triangel: 1.4 }; // tichšie farby zosilnené, aby v kapele nezanikli
-export const nota = (id, midi, t, d, v, k) => { if (ok() && v > .02) HRA[id]?.(440 * 2 ** ((midi - 69) / 12), t, d, v * (ZOS[id] || 1), k); };
+export const bordun = (id, t, d, v, r = 0) => { if (!ok()) return; const z = r > 7 ? 36 + r : 48 + r; if (id === 'gajdy' && drz(id, [z, z + 12, z + 19], t, d, .62 * v) || id === 'ninera' && drz(id, [z, z + 7], t, d, .4 * v)) return; if (id === 'gajdy') for (const f of [130.8, 196]) tone(f, t, d, 'sawtooth', .07 * v, f, { q: 700, a: .25 }); if (id === 'ninera') for (const f of [130.8, 196.4]) tone(f, t, d, 'sawtooth', .06 * v, f, { q: 1100, a: .2, vib: .004, vf: 9 }); };
+const ZOS = { gajdy: 2.4, ninera: 2.6, harmonika: 2.4, ponozkofon: 11, saxofon: 2, husle: 1.7, trubka: 1.8, triangel: 1.4 }; // tichšie farby zosilnené, aby v kapele nezanikli
+export const nota = (id, midi, t, d, v, k) => { if (ok() && v > .02 && !zahraj(id, midi, t, d, v, k)) HRA[id]?.(440 * 2 ** ((midi - 69) / 12), t, d, v * (ZOS[id] || 1), k); };
 export const stis = (x, s = 2.4) => { if (!ac) return; const t = ac.currentTime; musB.gain.setTargetAtTime((music.v && sound.v ? .34 : 0) * x, t, .3); clearTimeout(stis.t); stis.t = setTimeout(gate, s * 1000); };

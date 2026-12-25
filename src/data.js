@@ -6,7 +6,7 @@ export const ITEMS = {
   ryba: ['Rybka', '🐟'], pecena: ['Pečená rybka', '🍢'], kokos: ['Kokos', '🥥'], ananas: ['Ananás', '🍍'], musla: ['Mušľa', '🐚'], krystal: ['Krištáľ', '💎'], koktail: ['Kokosové smoothie', '🥤'], chmel: ['Kvety', '🌷'], pivo: ['Kytica', '💐'],
   lad: ['Kus ľadu', '🧊'], cukrik: ['Cukríky', '🍬'], hrib: ['Svietiaci hríbik', '🍄'], banan: ['Banány', '🍌'], zmrzlina: ['Zmrzlina', '🍦'], torta: ['Obria torta', '🎂'], elixir: ['Trpasličia limonáda', '🍋'],
   ponozka: ['Stratená ponožka', '🧦'], caj: ['Ponožkový čaj', '🍵'],
-  kukurica: ['Kukurica', '🌽'], popkorn: ['Popkorn', '🍿'], mrkva: ['Mrkva', '🥕'], muffin: ['Mrkvový muffin', '🧁']
+  kukurica: ['Kukurica', '🌽'], popkorn: ['Popkorn', '🍿'], mrkva: ['Mrkva', '🥕'], muffin: ['Mrkvový muffin', '🧁'], plast: ['Medový plást', '🐝'], med: ['Med', '🍯']
 };
 // need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
 export const BUILDS = {
@@ -24,6 +24,7 @@ export const BUILDS = {
   popkornaren: { n: 'Popkornáreň', i: '🍿', r: 3, after: 'kukurica', d: 'Puká popkorn. Kto si zobne, tomu dajú zvieratá všetkého dvakrát toľko.', need: { tehly: 8, dosky: 8, kvadre: 2 }, make: [[{ kukurica: 2, uhlie: 1 }, { popkorn: 2 }]] },
   mrkvy: { n: 'Mrkvové pole', i: '🥕', r: 4, after: 'kurin', d: 'Polejte ho. Mrkva rastie najrýchlejšie zo všetkých.', need: { dosky: 6, hlina: 8, voda: 6 }, field: ['mrkva', 6, 40] },
   muffinaren: { n: 'Muffináreň', i: '🧁', r: 3, after: 'pekaren', d: 'Pečie mrkvové muffiny. Po nich skáčeš dvakrát za sebou ako zajac.', need: { tehly: 10, dosky: 8, mrkva: 4 }, make: [[{ mrkva: 2, muka: 1, vajce: 1 }, { muffin: 2 }]] },
+  vcelin: { n: 'Včelín', i: '🐝', r: 4, after: 'chmelnica', d: 'Včely lietajú po kvetoch a plnia úle. Vyberieš plásty a vytočíš z nich med.', need: { dosky: 10, slama: 6, chmel: 6 }, field: ['plast', 4, 50], daj: { voda: 1, chmel: 1 }, make: [[{ plast: 2 }, { med: 1 }]] },
   kurin: { n: 'Kurín', i: '🐔', r: 4, after: 'zitne', d: 'Kŕmte sliepky a možno príde vzácna.', need: { dosky: 8, slama: 6 }, pen: ['sliepka', { zito: 1 }, { vajce: 1 }] },
   ovcin: { n: 'Ovčinec', i: '🐑', r: 4, after: 'kurin', d: 'Šťastné ovečky dávajú vlnu.', need: { dosky: 10, slama: 6, kvadre: 2 }, pen: ['ovecka', { slama: 1, voda: 1 }, { vlna: 1 }] },
   pavy: { n: 'Pávia záhrada', i: '🦚', r: 4, after: 'kurin', d: 'Ak sa pávy majú dobre, príde farebný.', need: { zlkvadre: 2, dosky: 8, voda: 4 }, pen: ['pav', { zito: 1, voda: 1 }, { pierko: 1 }] },
@@ -42,6 +43,7 @@ export const BUILDS = {
   lavicka: { n: 'Lavička', i: '🪑', r: 1.4, after: 'pila', d: 'Kto si na nej oddýchne, dlho rýchlo behá. Vo dvojici ešte dlhšie.', need: { dosky: 3 } },
   molo: { n: 'Mólo', i: '🎣', r: 3, after: 'pila', d: 'Postavte ho na brehu mora. Dobre sa z neho lovia ryby a kotví pri ňom loď.', need: { dosky: 14, drevo: 8, kamen: 6 }, sea: 1 },
   lod: { n: 'Loď Kačica', i: '⛵', r: 2.4, after: 'molo', d: 'Postaví sa pri móle. Zmestia sa do nej štyria a dopláva až na iný ostrov.', need: { dosky: 20, drevo: 10, vlna: 4, kvadre: 2 }, dock: 1 },
+  korab: { n: 'Pirátska loď', i: '🏴‍☠️', r: 6, after: 'lod', d: 'Veľká trojstĺpová nádhera pre siedmich. Ty stojíš pri kormidle, kamaráti sedia na palube aj v koši na stožiari a z boku strieľajú konfety.', need: { dosky: 80, drevo: 60, vlna: 24, kvadre: 24, zlkvadre: 10, krystal: 8 }, dock: 1 },
   koktail: { n: 'Kokosový stánok', i: '🥤', r: 3, after: 'lod', isle: 'ostrov', d: 'Mieša ovocné smoothie, po ktorom za tebou svieti dúha.', need: { drevo: 8, kokos: 4, slama: 6 }, make: [[{ kokos: 1, ananas: 1 }, { koktail: 1 }]] },
   kapybary: { n: 'Kapybarie kúpele', i: '🦫', r: 4, after: 'lod', isle: 'ostrov', d: 'Kapybary sú v pohode. Vždy.', need: { dosky: 10, kamen: 8, voda: 4 }, pen: ['kapybara', { ananas: 1 }, { ovocie: 2 }] },
   korytnacky: { n: 'Korytnačia pláž', i: '🐢', r: 4, after: 'lod', isle: 'ostrov', d: 'Nikam sa neponáhľajú. Nosia mušle a vo vode sú rýchle.', need: { dosky: 8, musla: 4, voda: 4 }, pen: ['korytnacka', { ryba: 1 }, { musla: 1 }] },
@@ -63,13 +65,13 @@ export const BUILDS = {
 export const CATS = [
   ['teraz', '✨', 'Teraz', 'Čo sa dá postaviť práve teraz'],
   ['dielne', '🪚', 'Dielne', 'Vyrábajú veci z toho, čo nazbierate', ['pila', 'tehelna', 'kamenar', 'mlyn', 'pekaren', 'vinaren', 'pivovar', 'krajcir', 'popkornaren', 'muffinaren']],
-  ['polia', '🌾', 'Polia', 'Polejete, chvíľu počkáte a zožnete', ['zitne', 'vinohrad', 'chmelnica', 'kukurica', 'mrkvy']],
+  ['polia', '🌾', 'Polia', 'Polejete, chvíľu počkáte a zožnete', ['zitne', 'vinohrad', 'chmelnica', 'vcelin', 'kukurica', 'mrkvy']],
   ['zver', '🐑', 'Zvieratá', 'Nakŕmite ich a niečo vám dajú. A dá sa na nich jazdiť', ['kurin', 'ovcin', 'kozy', 'pavy', 'poniky', 'prasata', 'kravy', 'pagoda']],
   ['domy', '🏡', 'Ozdoby', 'Aby bola záhrada útulná', ['tabula', 'stromcek', 'ohnisko', 'domcek', 'fontana', 'lampas', 'lavicka', 'zamok']],
-  ['more', '⛵', 'More', 'Ryby, plavba a cesta na ostrovy', ['molo', 'lod', 'delo', 'majak']],
+  ['more', '⛵', 'More', 'Ryby, plavba a cesta na ostrovy', ['molo', 'lod', 'korab', 'delo', 'majak']],
   ['ostrovy', '🏝️', 'Ostrovy', 'Každý ostrov má svoje zvieratá a stavby. Stavia sa priamo na ňom']
 ];
-export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'mrkvy', 'molo', 'kozy', 'ovcin', 'lod', 'pavy', 'kukurica', 'popkornaren', 'krajcir', 'muffinaren', 'prasata', 'kravy', 'zamok', 'pagoda'];
+export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'vcelin', 'mrkvy', 'molo', 'kozy', 'ovcin', 'lod', 'pavy', 'kukurica', 'popkornaren', 'krajcir', 'muffinaren', 'prasata', 'kravy', 'zamok', 'pagoda', 'korab'];
 // k čo zviera pri jazde nájde a po koľkých metroch, u ďalšie vlastnosti (sila zbiera za dvoch, cuch ukáže truhlicu, vytrva sa unaví pomalšie, pohoda si sama oddýchne)
 // zvieratá: meno, ikona, rod; jazda: v rýchlosť, j výskok, gl po výskoku plachtí, fly koľkokrát vie zamávať vo vzduchu, d čím je zvláštne
 export const KIND = {
@@ -107,7 +109,7 @@ export const MORSKE = {
 export const LIETA = {
   cina: { n: 'Čínsky drak', i: '🐲', v: 18, m: 4, t: ['🎆', 'Zarevať'], d: 'Zmestí sa vás naň päť', kde: 'postavte Dračiu pagodu' },
   jadrak: { n: 'Môj drak', i: '🐉', v: 21, m: 2, t: ['🌈', 'Kýchnuť'], d: 'Najrýchlejší na oblohe. Jeho kýchnutie zazelená okolie', kde: 'splň skúšky dračieho ducha na Dračej hore' },
-  sob: { n: 'Sob Rudko', i: '🦌', v: 16.5, m: 1, t: ['🔔', 'Zazvoniť'], d: 'Lieta a odvezie aj kamaráta', kde: 'splň Rudkovu úlohu na námestí' }
+  sob: { n: 'Sob Rudko', i: '🦌', v: 16.5, m: 1, t: ['🔔', 'Zazvoniť'], d: 'Lieta a odvezie aj kamaráta', kde: 'v decembri na námestí, keď splníš jeho úlohu', sez: 12 }
 };
 export const letKey = k => 'let:' + k;
 export const moreKey = k => 'more:' + k; // vlastná predpona: staršia otvorená verzia ju len preskočí

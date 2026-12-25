@@ -2,7 +2,7 @@
 import * as T from 'three'; import { mesh, hi, free, label, clamp, lerp } from './util.js'; import { ISLES, isleAt, SIZE, FARX, height } from './zem.js'; import { Dav } from './skriatok.js';
 const R = Math.random, TAU = Math.PI * 2, two = f => [...f(1), ...f(-1)], ring = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * TAU, i)).flat(), rr = (a, b) => a + R() * (b - a), any = a => a[Math.floor(R() * a.length)];
 // uzavretá trasa s rovnomernou rýchlosťou: body → tabuľka podľa prejdenej dĺžky
-function trasa(B, v) {
+export function trasa(B, v) {
   const N = 900, P = [], n = B.length; for (let i = 0; i < N; i++) { const u = i / N * n, k = Math.floor(u), t = u - k, [a, b, c, d] = [-1, 0, 1, 2].map(j => B[(k + j + n) % n]), f = q => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); P.push([f(0), f(1)]); }
   const S = [0]; for (let i = 0; i < N; i++) S.push(S[i] + Math.hypot(P[(i + 1) % N][0] - P[i][0], P[(i + 1) % N][1] - P[i][1])); const L = S[N];
   return { L, v, at(s) { s = (s % L + L) % L; let a = 0, b = N; while (b - a > 1) { const m = a + b >> 1; S[m] <= s ? a = m : b = m; } const t = (s - S[a]) / (S[a + 1] - S[a]), p = P[a], q = P[(a + 1) % N], w = P[(a + 2) % N], r1 = Math.atan2(q[0] - p[0], q[1] - p[1]), r2 = Math.atan2(w[0] - q[0], w[1] - q[1]); let d = r2 - r1; d -= Math.round(d / TAU) * TAU; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, r1 + d * t]; } };

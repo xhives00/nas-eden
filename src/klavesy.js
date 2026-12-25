@@ -10,6 +10,8 @@ const MODY = {
   jazda: K => r('w', 'jazda') + r('_', K.fly ? 'skok, vo vzduchu mávaš krídlami' : 'skok') + r('K', 'nakŕmiš ovocím') + r('X', 'zosadneš'),
   lod: () => r('w', 'plavba') + r('F', 'loviť ryby') + r('X', 'vystúpiš'),
   more: () => r('w', 'plavba') + r('_', 'vyskočíš z vody') + r('X', 'zosadneš'),
+  kombajn: () => r('w', 'jazda, žne samo') + r('_', 'vyletí, dá sa stále dokola') + r('X', 'zosadneš') + OKO,
+  sarkan: () => r('_', 'pustíš sa a zletíš na dáždniku') + OKO,
   lov: () => r('_', 'ťukaj a drž, podľa rybky') + r('X', 'koniec lovenia'),
   stavba: () => r('w', 'choď tam, kde má stáť') + r('R', 'otočiť') + r('Enter', 'postaviť') + r('Esc', 'zrušiť'),
   hra: () => r('w', 'pohyb') + r('_', 'skok') + r('E', 'akcia, dá sa aj podržať'),
@@ -23,7 +25,7 @@ export function createKeys({ S, onPet, leta, sea, arena, ref, ghost, sfx }) {
   for (const q in TL) $(q).dataset.k = TL[q]; set(kb); W.dotyk = () => !kb;
   // rozhoduje to, čo má hráč naozaj v ruke: prst schová klávesy, myš alebo klávesa ich vráti
   addEventListener('pointerdown', e => set(e.pointerType === 'mouse'), true); addEventListener('keydown', e => { if (e.code && e.code !== 'Unidentified' && !/INPUT|TEXTAREA/.test(e.target.tagName)) set(true); }, true);
-  const mod = () => { if (ghost()) return 'stavba'; if (S.fish) return 'lov'; if (arena()) return ref() ? 'rozhodca' : S.match?.game === 'hradby' ? 'hradby' : 'hra'; const l = leta.on(); if (l) return l === 'ja' ? 'let' : 'pas'; if (sea.sailing()) return S.ride.sea ? 'more' : 'lod'; return onPet() ? 'jazda' : 'chodza'; };
+  const mod = () => { if (ghost()) return 'stavba'; if (S.fish) return 'lov'; if (arena()) return ref() ? 'rozhodca' : S.match?.game === 'hradby' ? 'hradby' : 'hra'; const l = leta.on(); if (l) return l === 'ja' ? 'let' : 'pas'; if (S.sark) return 'sarkan'; if (S.ride?.komb) return 'kombajn'; if (sea.sailing()) return S.ride.sea ? 'more' : S.ride.d ? 'pas' : 'lod'; return onPet() ? 'jazda' : 'chodza'; };
   $('#kl button').onclick = () => { sfx.tap(); skryte = !skryte; try { if (skryte) localStorage[KEY] = 1; else delete localStorage[KEY]; } catch { } was = ''; W.tick(); };
   W.tick = () => { if (!kb || S.mode !== 'play') return; const m = mod(), K = onPet(), k = skryte ? '-' : m + (K?.fly ? 1 : 0); if (k === was) return; was = k; box.classList.toggle('mini', skryte); $('#kl div').innerHTML = skryte ? '' : MODY[m](K || {}); if (!skryte && m !== 'chodza') { box.classList.remove('nove'); void box.offsetWidth; box.classList.add('nove'); } };
   return W;

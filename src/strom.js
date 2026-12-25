@@ -14,7 +14,7 @@ export function strom(names = {}) {
 }
 // v ktorej stavbe sa surovina vyrába (nič = nájdeš ju vonku)
 export const odkial = k => Object.keys(BUILDS).find(t => { const b = BUILDS[t]; return b.make?.some(m => k in m[1]) || b.field?.[0] === k || (b.pen && k in b.pen[2]); });
-export const dava = t => { const b = BUILDS[t]; return b.make ? [...new Set(b.make.flatMap(m => Object.keys(m[1])))] : b.field ? [b.field[0]] : b.pen ? Object.keys(b.pen[2]) : []; };
+export const dava = t => { const b = BUILDS[t]; return b.make ? [...new Set([...(b.field ? [b.field[0]] : []), ...b.make.flatMap(m => Object.keys(m[1]))])] : b.field ? [b.field[0]] : b.pen ? Object.keys(b.pen[2]) : []; };
 export const skupina = t => CATS.find(c => c[4]?.includes(t))?.[0] || (BUILDS[t]?.isle ? 'ostrovy' : 'domy');
 export const cena = (o, m = 1) => Object.entries(o).map(([k, n]) => `${n * m > 1 ? n * m + '× ' : ''}${ITEMS[k][1]} ${ITEMS[k][0].toLowerCase()}`).join(', ');
 // čiary medzi uzlami

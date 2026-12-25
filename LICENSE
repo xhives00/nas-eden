@@ -16,3 +16,6 @@ copy, modify, redistribute, sell or present the game or any part of it as your o
 Hra používa knižnice iných autorov, ktoré majú vlastné licencie:
 three.js (MIT), Firebase JavaScript SDK (Apache 2.0), písmo Baloo 2 (SIL Open Font License 1.1,
 celé znenie je v súbore pismo-licencia.txt).
+Nahrávky hudobných nástrojov (zvuky/*.mp3) pochádzajú zo zvukovej banky FluidR3 GM, autor Frank Wen,
+licencia Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/). Upravené:
+orezané, vyrovnaná hlasitosť, spojené do jedného súboru pre každý nástroj.

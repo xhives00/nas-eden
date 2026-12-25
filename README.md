@@ -17,6 +17,10 @@
 
 `straz/straz.mjs` beží každú hodinu cez GitHub Actions. Skontroluje, či stránka beží a či je v nej presne nasadený súbor, sčíta hráčov a stavby a upozorní na nezvyčajné skoky. Ukladá len súčty, do vetvy `statistika` (`stav.json`, `hodiny.json`, `dni.json`). Hru vypne hodnota `cfg/on = false` v databáze (voliteľne `cfg/msg` s oznamom), jedného hráča záznam `ban/<uid>`.
 
+## Hudobné nástroje
+
+Každý nástroj má v `src/kusy.js` vlastnú známu melódiu a povahu. Kto sa pridá k hrajúcemu, dostane sprievod k jeho melódii (`noty` v `src/nastroje.js`). Hrajú skutočné nahrávky zo `static/zvuky/`, ktoré sa sťahujú až pri hraní (`src/nahravky.js`); keď sa nestiahnu, zaznie náhradný zvuk zo `src/zvuky.js`. Súbory vyrába `node nahravky.mjs` zo zvukovej banky FluidR3 GM (Frank Wen, CC BY 3.0). Hlasitosť a ukážky kontroluje `node test/hudba.mjs`.
+
 ## Skúšky
 
 `node build.mjs emu` a potom napríklad `Q='?q=1' node test/hraj.mjs 5` (roboti odohrajú celý postup), `test/kolo.mjs varenie,preteky` (celé kolá minihier), `test/n2.mjs` (plavba na ostrov), `test/n9.mjs plavba` (ostrovy; aj `skok`, `poklad`, `delo`, `dobroty`, `stavby`, `zvery`), `test/isl.mjs lad,cuk` (obrázky ostrovov), `test/ruiny.mjs` (pozostatky; aj `naopak`, `tanec`, `caj` pre Ostrov škriatkov), `test/skr.mjs disko` (škriatkovia; aj `prosba`, `lod`), `test/more.mjs` (vodné zvieratá), `test/srv.mjs` (dva servery), `test/n10.mjs` (nič nevhodné pre deti), `test/kat.mjs` (okno stavieb), `test/prenos.mjs` (presun stavieb), `test/profil.mjs` (kde sa míňa čas procesora).
@@ -26,6 +30,10 @@ Stavby: `node test/budovy.mjs pila,mlyn` nakreslí ich zblízka do `test/shots/b
 Lietanie: čínsky drak (`src/cinan.js`, telo na reťazi kostí, päť miest) a sob Rudko pre dvoch. Let, prisadanie a zosadanie je v `src/lietavci.js`, úloha so zvončekmi, kašou a obručami v `src/rudko.js`. Skúšky: `N=5 node test/let.mjs` (päť hráčov na drakovi), `node test/rudko.mjs` (celá úloha), `node test/tvar.mjs cina 5` a `node test/tvar.mjs sob 2` (zblízka), `VYS=1 Q='?q=1' node test/rych.mjs` (záhrada z výšky).
 
 Oblačné mesto je v `src/oblaky.js`, texty úloh, ceny a vtipy v `src/oblaky-ulohy.js`, tvar oblakov v `src/zem.js` (`OBL`). Leží ďaleko na západe (x < -600), ale hráč tam vystúpi dúhou z námestia. Skúša ho `node test/oblaky.mjs` (časti 1, 2 a 3 sa dajú pustiť naraz).
+
+Lode, kombajn a šarkan: pirátska loď je v `src/korab.js` (stavba `korab`, plavba v `src/more.js`), tri neznáme lode s pevnými trasami v `src/tajlode.js` (trasy prepočíta `node test/trasy.mjs`), kombajn správcu v `src/kombajn.js`, včielky po mede v `src/vcielky.js`, veľký šarkan so zastávkami na kopcoch v `src/sarkan.js`, kraby v `src/kraby.js`. Čo je v hre len časť roka, riadi `src/sezony.js` (`?mesiac=4` to na skúšku prestaví). Skúšky: `node test/korab.mjs` (aj `taj`), `node test/kombajn.mjs` (aj `med`), `node test/sarkan.mjs` (aj `kraby`), `node test/rudko.mjs`.
+
+Veľká mapa sa pri približovaní iba zväčšuje z hotovej predlohy a ostrá sa dokreslí v pokoji (`src/mapa.js`), rýchlosť kreslenia meria `node test/mapa.mjs`.
 
 Vzácne farby zvierat: rebríček, šance a schopnosti sú v `src/data.js` (`REBRIK`, `VIE`, `PERK`, `vzacna`), kovový a diamantový odlesk v `src/kov.js`. Podoby 1 až 8 sa zapisujú ako `v` pri zvierati vo výbehu, druhá rovnaká k tomu istému druhu nepríde (`navsteva` v `game.js`). Skúša to `node test/vzacne.mjs` (časti `cisla` a `hra`).
 

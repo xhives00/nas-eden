@@ -18,7 +18,7 @@ export function createFlyers(X) {
   // čo stojí v ceste: stromy, stavby a pozostatky sa preletia ponad
   const vrch = (x, z) => { let m = 0; for (const b of Object.values(S.builds)) { const B = BUILDS[b.t]; if (!B || b.p < 1) continue; if (Math.hypot(b.x - x, b.z - z) < B.r + .9) m = Math.max(m, TOP[b.t] ?? (B.field || B.pen ? 4.2 : 7)); } for (const o of world.around(x, z)) { const N = NODE[o.type]; if (!N.rad || o.cov || (o.f ?? 1) < .5) continue; if (Math.hypot(o.x - x, o.z - z) < (TALL[o.type] ? 1.7 : 1.1) * o.s) m = Math.max(m, (TALL[o.type] ? 5.4 : 1.8) * o.s); } if (m < 7) { const q = X.pevne(x, z); if (Math.abs(q[0] - x) + Math.abs(q[1] - z) > .01) m = 7; } return m; };
   const pocet = () => { let n = S.ride?.let === 'cina' ? 1 : 0; for (const o of others.values()) if (kto(o.pk) === 'cina') n++; return n; }, pagody = () => Object.entries(S.builds).filter(([, b]) => b.t === 'pagoda' && b.p >= 100 && !b.bad).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  W.volny = () => pagody().length > pocet(); W.ma = k => k === 'cina' ? pagody().length > 0 : X.own('l_' + k); W.moje = () => Object.keys(LIETA).filter(W.ma);
+  W.volny = () => pagody().length > pocet(); W.ma = k => k === 'cina' ? pagody().length > 0 : X.own('l_' + k); W.moje = () => Object.keys(LIETA).filter(k => !LIETA[k].sez && W.ma(k)); /* sezónne zvieratá sa z batoha volať nedajú */
   const pilot = () => { for (const [id, o] of others) if (kto(o.pk) === 'cina') return id; return ''; };
   W.call = (k, silent, hned) => {
     const L = LIETA[k]; if (!L || S.mode !== 'play' || S.fly) return; if (S.x > FARX) return toast('V minihre sa nelieta 🙂'); if (S.ride?.let === k) return; if (X.sea.sailing()) return toast('Najprv vystúp na breh ⛵'); if (S.ride?.l) return toast('Najprv zosadni 🙂'); if (W.on() && !W.nizko()) return toast('Najprv pristaň 🙂'); if (height(S.x, S.z) < -.4 && X.onPier(S.x, S.z, S.y) == null) return toast('Zavolaj ho na súši 🏝️');
@@ -28,9 +28,10 @@ export function createFlyers(X) {
   const hlas = (k, v) => { if (velky(k)) sfx.rev(v); else { sfx.zvoncek(v * 1.6); } };
   // na zem: rovno pod seba, a ak je tam voda, na najbližší breh
   const breh = () => { if (naObl(S.x)) return; const d = Math.hypot(S.x, S.z); if (height(S.x, S.z) > -.4 || X.onPier(S.x, S.z, S.y) != null) return; const q = shore(S.x, S.z, 12); if (q) { [S.x, S.z] = q; return; } if (d < SIZE + 5 || isleAt(S.x, S.z)) return; let bx = 0, bz = 0, br = SIZE - 10, bd = d - SIZE; for (const I of ISLES) { const e = Math.hypot(S.x - I.x, S.z - I.z) - I.r; if (e < bd) { bd = e; bx = I.x; bz = I.z; br = I.r - 8; } } const e = Math.hypot(S.x - bx, S.z - bz) || 1, ux = (S.x - bx) / e, uz = (S.z - bz) / e; while (br > 0 && height(bx + ux * br, bz + uz * br) < .3) br -= 2; S.x = bx + ux * br; S.z = bz + uz * br; S.y = Math.max(S.y, 9); toast('🌬️ Vietor ťa odniesol na breh'); };
+  W.breh = breh;
   W.off = force => {
     const r = S.ride; if (!r?.let && !r?.l) return false; if (!force) { const mokro = !naObl(S.x) && height(S.x, S.z) < -.35 && X.onPier(S.x, S.z, S.y) == null; if (mokro) { sfx.no(); toast('Pod nami je voda, zosadneš nad pevninou 🌊'); return false; } if (r.let && prek > 2 && alt > .5) { sfx.no(); toast('Tu sa nedá pristáť, nájdi voľnú lúku 🌼'); return false; } }
-    S.ride = null; dole = hore = 0; breh(); const g = floor(S.x, S.z, S.y); S.pad = S.y - g > 3 ? 1 : 0; S.vy = S.pad ? 2 : 4; if (S.pad) toast('☂️ Zlietame na dáždniku!'); sfx.pop(); X.push(true); return true;
+    const ide = LIETA[r.let]?.sez && !S.pretek; S.ride = null; dole = hore = 0; breh(); const g = floor(S.x, S.z, S.y); S.pad = S.y - g > 3 ? 1 : 0; S.vy = S.pad ? 2 : 4; if (S.pad) toast('☂️ Zlietame na dáždniku!'); else if (ide && !force) toast('🦌 Rudko odletel späť na námestie'); sfx.pop(); X.push(true); return true;
   };
   // riadenie: palec ukazuje smer, zviera sa doň plynulo stočí
   W.move = (dt, dx, dz, l) => {
