@@ -14,6 +14,7 @@ export const BUILDS = {
   pila: { n: 'Píla', i: '🪚', r: 3, d: 'Z dreva reže dosky.', need: { drevo: 6, kamen: 4 }, make: [[{ drevo: 1 }, { dosky: 2 }]] },
   kamenar: { n: 'Kamenárstvo', i: '⛏️', r: 3, after: 'pila', d: 'Z kameňa robí rovné kvádre.', need: { dosky: 6, kamen: 6 }, make: [[{ kamen: 2 }, { kvadre: 1 }], [{ zlatak: 2 }, { zlkvadre: 1 }]] },
   tehelna: { n: 'Tehelňa', i: '🧱', r: 3, after: 'pila', d: 'Z hliny, slamy a uhlia páli tehly.', need: { kamen: 8, hlina: 6, dosky: 4 }, make: [[{ hlina: 2, slama: 1, uhlie: 1 }, { tehly: 3 }]] },
+  sklad: { n: 'Sklad', i: '📦', r: 3, after: 'kamenar', d: 'Odložíte si sem suroviny a kedykoľvek ich zase vyberiete.', need: { dosky: 12, kvadre: 6, tehly: 6 }, sklad: 1 },
   zitne: { n: 'Žitné pole', i: '🌾', r: 4, after: 'pila', d: 'Polejte ho a vyrastie žito.', need: { dosky: 4, hlina: 4, voda: 2 }, field: ['zito', 6, 45] },
   vinohrad: { n: 'Vinohrad', i: '🍇', r: 4, after: 'zitne', d: 'Polejte ho a dozrie hrozno.', need: { dosky: 8, hlina: 6, voda: 4 }, field: ['hrozno', 6, 60] },
   mlyn: { n: 'Veterný mlyn', i: '🌬️', r: 3, after: 'zitne', d: 'Zo žita melie múku.', need: { dosky: 10, kvadre: 6, tehly: 4 }, make: [[{ zito: 2 }, { muka: 1 }]] },
@@ -30,7 +31,7 @@ export const BUILDS = {
   ovcin: { n: 'Ovčinec', i: '🐑', r: 4, after: 'kurin', d: 'Šťastné ovečky dávajú vlnu.', need: { dosky: 10, slama: 6, kvadre: 2 }, pen: ['ovecka', { slama: 1, voda: 1 }, { vlna: 1 }] },
   pavy: { n: 'Pávia záhrada', i: '🦚', r: 4, after: 'kurin', d: 'Ak sa pávy majú dobre, príde farebný.', need: { zlkvadre: 2, dosky: 8, voda: 4 }, pen: ['pav', { zito: 1, voda: 1 }, { pierko: 1 }] },
   poniky: { n: 'Poníkovo', i: '🐴', r: 4, after: 'ovcin', d: 'Vraj sem občas príde jednorožec.', need: { dosky: 14, slama: 8, kvadre: 4 }, pen: ['ponik', { zito: 1, slama: 1 }, { ovocie: 2 }] },
-  pagoda: { n: 'Dračia pagoda', i: '🐲', r: 3.5, after: 'molo', obj: 5, d: 'Býva v nej čínsky drak. Odvezie päť kamarátov naraz a poletí, kam len budete chcieť.', need: { tehly: 16, dosky: 16, zlkvadre: 6, krystal: 4, pierko: 3, vlna: 3 } },
+  pagoda: { n: 'Dračia pagoda', i: '🐲', r: 3.5, after: 'molo', plan: 1, d: 'Býva v nej čínsky drak. Odvezie päť kamarátov naraz a poletí, kam len budete chcieť.', need: { tehly: 16, dosky: 16, zlkvadre: 6, krystal: 4, pierko: 3, vlna: 3 } },
   kozy: { n: 'Kozí dvor', i: '🐐', r: 4, after: 'kurin', d: 'Kozy dávajú mlieko a skúšajú zjesť plot.', need: { dosky: 10, slama: 4, kamen: 4 }, pen: ['koza', { slama: 1, voda: 1 }, { mlieko: 1 }] },
   prasata: { n: 'Prasací raj', i: '🐷', r: 4, after: 'ovcin', d: 'Prasatá ryjú a občas vyryjú zlatý kameň.', need: { dosky: 12, hlina: 8, voda: 6 }, pen: ['prasa', { zito: 1, voda: 1 }, { zlatak: 1 }] },
   kravy: { n: 'Kravín', i: '🐮', r: 4, after: 'prasata', d: 'Najrýchlejšia krava široko-ďaleko.', need: { dosky: 16, slama: 10, kvadre: 6 }, pen: ['krava', { slama: 2, voda: 1 }, { mlieko: 2 }] },
@@ -66,14 +67,14 @@ export const BUILDS = {
 // ako sú stavby roztriedené v okne „Čo postavíme?“; stavby z ostrovov sa pridajú samy podľa toho, na ktorý patria
 export const CATS = [
   ['teraz', '✨', 'Teraz', 'Čo sa dá postaviť práve teraz'],
-  ['dielne', '🪚', 'Dielne', 'Vyrábajú veci z toho, čo nazbierate', ['pila', 'tehelna', 'kamenar', 'mlyn', 'pekaren', 'vinaren', 'pivovar', 'krajcir', 'popkornaren', 'muffinaren']],
+  ['dielne', '🪚', 'Dielne', 'Vyrábajú veci z toho, čo nazbierate, a sklad ich stráži', ['pila', 'tehelna', 'kamenar', 'sklad', 'mlyn', 'pekaren', 'vinaren', 'pivovar', 'krajcir', 'popkornaren', 'muffinaren']],
   ['polia', '🌾', 'Polia', 'Polejete, chvíľu počkáte a zožnete', ['zitne', 'vinohrad', 'chmelnica', 'vcelin', 'kukurica', 'mrkvy']],
   ['zver', '🐑', 'Zvieratá', 'Nakŕmite ich a niečo vám dajú. A dá sa na nich jazdiť', ['kurin', 'ovcin', 'kozy', 'pavy', 'poniky', 'prasata', 'kravy', 'pagoda']],
   ['domy', '🏡', 'Ozdoby', 'Aby bola záhrada útulná', ['tabula', 'stromcek', 'ohnisko', 'domcek', 'fontana', 'lampas', 'lavicka', 'zamok']],
   ['more', '⛵', 'More', 'Ryby, plavba a cesta na ostrovy', ['molo', 'lod', 'korab', 'delo', 'majak']],
   ['ostrovy', '🏝️', 'Ostrovy', 'Každý ostrov má svoje zvieratá a stavby. Stavia sa priamo na ňom']
 ];
-export const ORDER = ['pila', 'tehelna', 'kamenar', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'molo', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'vcelin', 'mrkvy', 'kozy', 'ovcin', 'pavy', 'kukurica', 'popkornaren', 'krajcir', 'muffinaren', 'prasata', 'kravy', 'zamok', 'pagoda', 'korab'];
+export const ORDER = ['pila', 'tehelna', 'kamenar', 'sklad', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'molo', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'vcelin', 'mrkvy', 'kozy', 'ovcin', 'pavy', 'kukurica', 'popkornaren', 'krajcir', 'muffinaren', 'prasata', 'kravy', 'zamok', 'pagoda', 'korab'];
 // k čo zviera pri jazde nájde a po koľkých metroch, u ďalšie vlastnosti (sila zbiera za dvoch, cuch ukáže truhlicu, vytrva sa unaví pomalšie, pohoda si sama oddýchne)
 // zvieratá: meno, ikona, rod; jazda: v rýchlosť, j výskok, gl po výskoku plachtí, fly koľkokrát vie zamávať vo vzduchu, d čím je zvláštne
 export const KIND = {

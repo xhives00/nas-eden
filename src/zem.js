@@ -5,7 +5,7 @@ export const SIZE = 156, ARENA = 1200, FARX = 900; // polomer záhrady, stred mi
 export const ISLES = [
   { id: 'ostrov', n: 'Rajský ostrov', i: '🏝️', b: 5, x: 318, z: 236, r: 62, H: [[-14, -16, 27, 19], [26, -24, 14, 5], [-32, 20, 14, 5]], L: [[18, 16, 11]], d: 'Dedinka ostrovanov, hula pri bubnoch, kokosy a papagáje.' },
   { id: 'lad', n: 'Ľadový ostrov', i: '❄️', b: 6, x: -230, z: -185, r: 50, H: [[-16, -12, 25, 15], [15, -24, 16, 8], [-26, 18, 14, 5]], L: [], ice: [13, 12, 13], d: 'Polárna žiara, tučniaky a z kopca sa kĺže na nafukovačke.' },
-  { id: 'cuk', n: 'Cukrový ostrov', i: '🍭', b: 7, x: -250, z: 165, r: 48, H: [[-16, 15, 18, 7], [19, 18, 14, 5], [-14, -22, 12, 4]], L: [[5, -4, 9]], d: 'Želé, na ktorom sa skáče, čokoládové jazero a medvedíky.' },
+  { id: 'cuk', n: 'Cukrový ostrov', i: '🍭', b: 7, x: -250, z: 165, r: 48, H: [[-16, 15, 18, 7], [19, 18, 14, 5], [-14, -22, 12, 4]], L: [[5, -4, 9]], d: 'Želé, na ktorom sa skáče, jazero z milkshaku a medvedíky.' },
   { id: 'hrib', n: 'Hríbikový ostrov', i: '🍄', b: 8, x: 245, z: -175, r: 50, H: [[18, -14, 20, 9], [15, 21, 14, 5], [-16, -22, 14, 6]], L: [[-5, 5, 8]], d: 'Vždy je tu súmrak, hríby svietia a dráčiky sa dajú osedlať.' },
   { id: 'pir', n: 'Pirátsky ostrov', i: '⚓', b: 9, x: 60, z: 300, r: 46, H: [[11, 11, 18, 8], [-17, 9, 12, 4]], L: [], d: 'Stroskotaná loď, opice, zakopaný poklad a kapitán, ktorý predáva mapy pokladov.' },
   { id: 'skr', n: 'Ostrov škriatkov', i: '🧝', b: 10, x: 325, z: 30, r: 46, H: [[-13, -17, 17, 7], [20, 14, 13, 5], [16, -20, 11, 4]], L: [[-12, 16, 7.5]], d: 'Všetko je tu naopak. Ponožky rastú na stromoch, dážď padá hore a niekto sa ti zakráda za chrbtom.' },

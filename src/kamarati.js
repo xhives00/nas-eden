@@ -33,7 +33,7 @@ export function createKamarati(X) {
     if (!m) { W.miesta(); m = new T.InstancedMesh(zrkadielko(), zrkM(), N); m.frustumCulled = false; scene.add(m); } m.visible = true; cas.value = t / 1000 % 1000;
     L.forEach(([x, z], i) => { const ma = mam(i), y = height(x, z) + .95 + Math.sin(t / 500 + i * 2) * .12; V.compose(p.set(x, y, z), q.setFromEuler(e.set(-.25, t / 900 + i, Math.sin(t / 800 + i) * .2)), k3.setScalar(ma ? .001 : 1)); m.setMatrixAt(i, V); if (!ma && play() && !X.flying() && Math.hypot(S.x - x, S.z - z) < 1.5 && Math.abs(S.y - y + .9) < 2.4) vezmi(i); }); m.instanceMatrix.needsUpdate = true;
     if ((sp -= dt) < 0) { sp = .22; const i = Math.floor(R() * N); if (!mam(i)) { const [x, z] = L[i]; fx.add(x + (R() - .5) * 1.1, height(x, z) + .6 + R() * .9, z + (R() - .5) * 1.1, { vy: .9, l: .9, s: .2, c: '#' + CLR[i].getHexString(), w: .8, sp: 1 }); } }
-    if (!uvod && play() && d < I.r - 4 && !W.pocet() && (caka += dt) > 14) { uvod = 1; toast('🎧 DJ Ponožka na parkete niečo hľadá pod pultom. Opýtaj sa ho, čo sa stalo.', 'big'); }
+    if (!uvod && play() && d < I.r - 4 && !W.pocet() && (caka += dt) > 14) { uvod = 1; X.ukaz('🎧', { x: X.gobl.dj()?.[0] ?? I.x, z: X.gobl.dj()?.[1] ?? I.z }); }
   };
   return W;
 }

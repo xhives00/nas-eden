@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { litM, dom } from './domy.js';
 import { blob, rim, E, P } from './blob.js';
-import { TREES, TS, ROCKS, DECO, JUMP } from './priroda.js';
+import { hladina } from './milkshake.js'; import { TREES, TS, ROCKS, DECO, JUMP } from './priroda.js';
 import { farbaDrahy } from './drahy.js'; import { SKOK, ostrovcek, SIZE, ARENA, FARX, ISLE, ISLES, SPAWN, SQUARE, CRATER, ICE, ICE2, LAKES, BRIDGES, NODE, vn, riverX, desert, isleAt, isleById, height, season, seasonAt, biome, deck, snowy, TALL, OBEC, hora, odChodnika } from './zem.js';
 import { clamp, lerp, smooth, rng, hash, geo, mat, mesh, sfx } from './util.js';
 import { createDazd } from './dazd.js';
@@ -181,13 +181,13 @@ ${see ? `{float e2=dot(eye,eye);if(e2>1.&&e2<700.){float u=dot(vViewPosition,eye
   W.stump = (n, on) => { const p = n.pen; if (p && (p.f > 0) !== on) { p.f = on ? 1 : 0; place(p, p.f); } };
   // sopka na ostrove: teplá láva a obláčiky dymu
   { const y = height(...CRATER) + .9, lava = new T.Mesh(new T.CircleGeometry(3.4, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ff8a4a' })); lava.position.set(CRATER[0], y, CRATER[1]); root.add(lava); const puff = new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: .7, emissive: '#c9a8b8', emissiveIntensity: .35 }), PG = new T.SphereGeometry(1, 10, 8), L = [0, 1, 2, 3, 4].map(() => { const m = new T.Mesh(PG, puff); root.add(m); return m; }); W.vol = t => { lava.material.color.setHSL(.05 + Math.sin(t * 1.3) * .015, 1, .62 + Math.sin(t * 2.1) * .04); L.forEach((m, i) => { const u = (t * .07 + i / 5) % 1; m.position.set(CRATER[0] + Math.sin(u * 6 + i) * 1.2 + u * 6, y + 1 + u * 17, CRATER[1] + u * 2); m.scale.setScalar((1 + u * 3.4) * Math.min(1, (1 - u) * 4)); }); }; }
-  // čokoládové a svietiace jazierko, skákadlá zo želé a z klobúkov hríbov
+  // milkshakové a svietiace jazierko, skákadlá zo želé a z klobúkov hríbov
   const swirl = (a, b, d) => { // hladina s vírmi namiesto plochej farby
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256; x.fillStyle = a; x.fillRect(0, 0, 256, 256); x.lineCap = 'round';
     for (let i = 0; i < 26; i++) { const R = 12 + i * 4.6, w = i * 1.9; x.strokeStyle = i % 2 ? b : d; x.globalAlpha = .55; x.lineWidth = 3 + (i * 7) % 5; x.beginPath(); for (let j = 0; j <= 24; j++) { const q = w + j / 24 * (1.5 + (i * 3) % 4 * .5), r = R + j * .5; x[j ? 'lineTo' : 'moveTo'](128 + Math.cos(q) * r, 128 + Math.sin(q) * r); } x.stroke(); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   };
-  const pools = []; for (const I of ISLES) if (I !== ISLE) for (const [i, j, q] of I.L) { const m = new T.Mesh(new T.CircleGeometry(q * 1.2, 36).rotateX(-Math.PI / 2), new T.MeshLambertMaterial(I.id === 'cuk' ? { map: swirl('#8a5230', '#a96a42', '#6d3d22'), emissive: '#331808' } : I.id === 'skr' ? { map: swirl('#c9822f', '#e8a84a', '#a9621f'), emissive: '#3a1c06' } : { map: swirl('#27bdb6', '#6ff5e4', '#139a9e'), emissive: '#0d6f70' })); m.position.set(I.x + i, .13, I.z + j); m.receiveShadow = I.id === 'cuk'; root.add(m); pools.push([m, I]); }
+  const pools = []; for (const I of ISLES) if (I !== ISLE) for (const [i, j, q] of I.L) { const m = new T.Mesh(new T.CircleGeometry(q * 1.2, 36).rotateX(-Math.PI / 2), new T.MeshLambertMaterial(I.id === 'cuk' ? { map: hladina(), emissive: '#5a2036', emissiveIntensity: .35 } : I.id === 'skr' ? { map: swirl('#c9822f', '#e8a84a', '#a9621f'), emissive: '#3a1c06' } : { map: swirl('#27bdb6', '#6ff5e4', '#139a9e'), emissive: '#0d6f70' })); m.position.set(I.x + i, .13, I.z + j); m.receiveShadow = I.id === 'cuk'; root.add(m); pools.push([m, I]); }
   W.boing = j => { j.t = 1; };
   const JG = {}, jumpTick = (dt, px, pz) => { for (const [m] of pools) { m.visible = Math.abs(m.position.x - px) < 140 && Math.abs(m.position.z - pz) < 140; m.rotation.y += dt * .05; } for (const j of W.jumpy) { if (j.vlastna) continue; const near = Math.abs(j.x - px) < 85 && Math.abs(j.z - pz) < 85; if (!near) { if (j.m) j.m.visible = false; continue; } if (!j.m) { const g = JG[j.k] ||= (() => { const b = soft(JUMP[j.k], .13); if (j.k === 'klobuk') glowUp(b); return b; })(), v = j.k !== 'klobuk' ? ['#ff7fae', '#7fe0b0', '#ffc94a', '#8fb8ff'][j.i % 4] : '#ffffff'; j.m = new T.Mesh(g, JG[v] ||= new T.MeshLambertMaterial({ vertexColors: true, color: v })); j.m.castShadow = true; j.m.position.set(j.x, j.y - .06, j.z); j.m.rotation.y = j.i * 1.7; root.add(j.m); } j.m.visible = true; j.t = Math.max(0, (j.t || 0) - dt * 1.4); const q = j.t ? Math.sin((1 - j.t) * 22) * j.t * .34 : Math.sin(wu.t.value * 2 + j.i) * .02; j.m.scale.set(1 + q * .5, 1 - q, 1 + q * .5); } };
   // živé tvory

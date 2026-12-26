@@ -1,9 +1,10 @@
 // Hudobné nástroje: skrývajú sa v truhliciach a darčekoch, hráč ich zbiera a kedykoľvek na nich zahrá krátku pesničku. Kto hrá blízko iného, pridá sa k nemu do rytmu.
-import { NASTROJE, nastroj } from './nastroje-tvary.js'; import { KUSY, kedy, akord } from './kusy.js'; import { free } from './util.js'; import { nota, bordun, stis, nahravka, pripravNastroj } from './zvuky.js'; import { FARX } from './zem.js'; import { BUILDS } from './data.js';
-const IDS = Object.keys(NASTROJE), TAU = Math.PI * 2, R = Math.random, KU = IDS.map(id => KUSY[id]), dl = k => KU[k].L, tep = h => KU[h.k].p;
+import { NASTROJE, nastroj } from './nastroje-tvary.js'; import { KUSY, kedy, akord } from './kusy.js'; import { SPOLU } from './spolocna.js'; import { free } from './util.js'; import { nota, bordun, stis, nahravka, pripravNastroj } from './zvuky.js'; import { FARX } from './zem.js'; import { BUILDS } from './data.js';
+const IDS = Object.keys(NASTROJE), TAU = Math.PI * 2, R = Math.random, KU = [...IDS.map(id => KUSY[id]), SPOLU], SPOL = IDS.length, dl = k => KU[k].L, tep = h => KU[h.k].p;
 // tóny kusu k na danom nástroji: [kedy v ms, midi, dĺžka v ms, sila, druh úderu]. Sám hrá každý svoj kus, v kapele sa ostatní pridajú sprievodom podľa toho, čo vedia
-export function noty(id, k, kapela) {
+export function noty(id, k, kapela, vedie) {
   const N = NASTROJE[id], P = KU[k], h = N.h, o = [], von = L => L.map(([u, m, l, v, q]) => { const a = kedy(P, Math.max(0, u)); return [a, m, kedy(P, Math.max(0, u) + l) - a, v, q]; }), svoj = KUSY[id] === P;
+  if (P.hlasy) return von(P.hlasy(id, N, !!kapela, NASTROJE[vedie]?.h === 'bic'));
   if (svoj) { let L = P.sam ? P.sam(P.n0) : P.n0; if (P.basy || P.brnk) { L = [...L]; for (let u = P.brnk ? 2 : 0; u < P.b - 6; u += P.t) { const [r, q] = akord(ak(P, u)), d = (u / P.t) % 2 < 1; if (P.basy) L.push(...(d ? [[u, r + 36 + (r < 5 ? 12 : 0), P.t * .8, .6]] : q.map(x => [u, r + 48 + x, P.t * .5, .4]))); else if (u % 4 === 2) q.forEach((x, i) => L.push([u + 1 + i * .12, r + 60 + x, 3, .4])); } } return von(L); }
   const T = P.t, takt = P.tk || (T === 3 ? 2 : 4), c = N.c; for (let u = P.od || 0, i = 0; u < P.b - T * 1.5; u += T, i++) {
     const [r, q] = akord(ak(P, u)), prva = i % takt === 0, zem = x => { let m = c + (x % 12); while (m < c) m += 12; return m; };
@@ -34,10 +35,12 @@ export function createMusic(X) {
     if (m && n < m.t + dl(m.k) - 250) { if (m.id === id) { znova = id; X.fly('🎵 ešte raz'); return; } zober(m); hra.delete(X.net.uid); }
     const B = blizko()[0], h = B?.[1], zv = h ? h.t + dl(h.k) - n : 0; if (h && zv > 1400) return vysli(id, h.k, h.t, true); if (h) return vysli(id, IDS.indexOf(id), h.t + dl(h.k), true);
     // sólo začne, až keď sú nahrávky pripravené; dlhšie ako chvíľku sa nečaká
-    let ide = 0; const hop = () => { if (!ide++ && S.mode === 'play') vysli(id, IDS.indexOf(id), t0() + 90, false); }; if (nahravka(id) === 2) hop(); else { pripravNastroj(id).then(hop, hop); setTimeout(hop, 700); }
+    let ide = 0; const hop = () => { if (!ide++ && S.mode === 'play') vysli(id, X.kapela?.spolu() ? SPOL : IDS.indexOf(id), t0() + 90, false); }; if (nahravka(id) === 2) hop(); else { pripravNastroj(id).then(hop, hop); setTimeout(hop, 700); }
   };
   // rad: koľký raz za sebou hrám, kratšia prestávka ako minúta nevadí; od tretieho razu sa pridáva kapela škriatkov (kapela.js)
   let rad = 0, radT = 0; const vysli = (id, k, T0, kap) => { rad = T0 - radT < 60000 ? rad + 1 : 1; radT = T0 + dl(k); start(X.net.uid, id, k, T0, kap); hra.get(X.net.uid).p = rad; S.hud = [++cis, id, k, Math.round(T0), rad]; X.push(true); hudba(kap); X.cirk.hudba(); };
+  // celá kapela pohromade: hneď po dohratom kuse zahrajú všetci spoločnú pesničku
+  W.SPOL = SPOL; W.spolu = T0 => { const m = hra.get(X.net.uid); if (!m || S.mode !== 'play') return false; znova = null; vysli(m.id, SPOL, Math.max(t0() + 60, T0), false); return true; };
   // účinok hudby: zvieratá vo výbehu sú spokojnejšie, kapela povzbudí všetkých
   let ucT = 0; const hudba = kap => { const n = performance.now(); if (n > ucT) { ucT = n + 20000; const p = Object.entries(S.builds).find(([, b]) => BUILDS[b.t]?.pen && b.p >= 100 && Math.hypot(b.x - S.x, b.z - S.z) < BUILDS[b.t].r + 7); if (p && X.potes(p[0], 12)) setTimeout(() => toast('🎶 Zvieratká milujú hudbu, sú spokojnejšie!'), 900); } if (kap && n > kapT) { kapT = n + 60000; S.boost = Math.max(S.boost || 0, n + 45000); setTimeout(() => { toast('🎶 Kapela! Hráte spolu a nohy vám samy behajú rýchlejšie.', 'big'); sfx.magic(); X.burst(S.x, S.y + 2, S.z, 24, 6); }, 700); } };
   // iný hráč začal hrať
