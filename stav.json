@@ -1,0 +1,91 @@
+{
+ "cas": "2026-12-26T21:32:42.497Z",
+ "web": {
+  "ok": true,
+  "ms": 402,
+  "nasa": true
+ },
+ "zapnuta": true,
+ "vlastne": {
+  "zalozene": 5,
+  "stropu": 1000,
+  "zmazane": 0,
+  "konci": 0,
+  "dnes": 1,
+  "tyzden": 5
+ },
+ "servery": [
+  {
+   "hraci": 0,
+   "stavby": 27,
+   "najviac": 27,
+   "kB": 7
+  },
+  {
+   "hraci": 0,
+   "stavby": 0,
+   "najviac": 0,
+   "kB": 0
+  },
+  {
+   "hraci": 0,
+   "stavby": 0,
+   "najviac": 0,
+   "kB": 0
+  }
+ ],
+ "dnes": {
+  "g_0chod": 1,
+  "g_0dom": 1,
+  "g_0hra": 1,
+  "g_0lov": 1,
+  "g_0m15": 1,
+  "g_0m5": 1,
+  "g_0post": 1,
+  "g_0start": 1,
+  "g_0stavba": 1,
+  "g_0uhra1": 1,
+  "g_0uhra2": 1,
+  "g_0ukurin1": 1,
+  "g_0upila1": 1,
+  "g_0upila2": 1,
+  "g_0uzber1": 1,
+  "g_0uzber2": 1,
+  "g_0zber": 1,
+  "g_hradby": 1,
+  "g_varenie": 1,
+  "h11": 1,
+  "h15": 1,
+  "h17": 2,
+  "h20": 1,
+  "h7": 1,
+  "h8": 1,
+  "mob": 7,
+  "n": 7,
+  "t": 27,
+  "u": 1,
+  "z": 1
+ },
+ "vcera": {
+  "h10": 1,
+  "h11": 1,
+  "h14": 2,
+  "h17": 1,
+  "h18": 3,
+  "h19": 3,
+  "h20": 5,
+  "h21": 5,
+  "mob": 15,
+  "n": 21,
+  "pc": 6,
+  "t": 6,
+  "u": 11,
+  "z": 5
+ },
+ "hodina": {
+  "vstupy": 0,
+  "novi": 0
+ },
+ "pozor": [],
+ "predtym": []
+}
