@@ -6,7 +6,7 @@ import { BUILDS, LIETA, letKey } from './data.js';
 import { Cinan, chystaj } from './cinan.js'; import { petGeo } from './critters.js'; import { Char } from './chars.js'; import { tvar } from './letuni.js';
 const R = Math.random, two = v => (R() - .5) * 2 * v, STROP = 38, any = a => a[Math.floor(R() * a.length)];
 // aké vysoké sú stavby: nad nimi sa už dá preletieť
-export const TOP = { majak: 15.5, zamok: 13, mlyn: 10, stromcek: 9, pagoda: 11, fontana: 5, lavicka: 2, lampas: 4, tabula: 3, ohnisko: 2.5, molo: 1.5 };
+export const TOP = { majak: 15.5, zamok: 13, mlyn: 10, stromcek: 9, pagoda: 11, smykla: 5, hojdy: 5.6, retiaz: 9, konicky: 8.4, kolo: 13, husenka: 6.5, aquapark: 8.5, fontana: 5, lavicka: 2, lampas: 4, tabula: 3, ohnisko: 2.5, molo: 1.5 };
 const DUHA = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'];
 export function createFlyers(X) {
   const { S, scene, fx, sfx, world, toast, others, floor } = X, W = {}, uid = () => X.net.uid, dist = (x, z) => Math.hypot(x - S.x, z - S.z);

@@ -84,6 +84,8 @@ const PD = {
 };
 const petMesh = (kind, v, seed) => { const s = SP[v], bs = BASE[kind], c = s ? s[0] : bs[seed % bs.length], l = s ? s[1] : mix(c, '#fffdf6', .4), at = i => s ? s[i % s.length] : c; const m = make(`p${kind}${v}${c}`, () => { const d = PD[kind](c, l, at, !!s); if (jeKov(v)) { d.kov = new Set(s); for (const p of d.s) p[p.ed === undefined ? 'f' : 'ff'] = d.kov.has(p.c) ? 1 : v === 8 ? .12 : .3; } return d; }, ['krava', 'ponik', 'kapybara', 'drak', 'medvedik'].includes(kind) ? .066 : .054); weigh(m.geometry, kind); if (jeKov(v)) m.material = kovMat(v); return m; };
 export const petGeo = (kind, v = 0, seed = 0) => petMesh(kind, v, seed).geometry;
+// hrubšia socha zvieraťa bez kovového lesku a bez kostí (koníčky na kolotoči)
+export const socha = (kind, v, seed, cell) => { const s = SP[v], bs = BASE[kind], c = s ? s[0] : bs[seed % bs.length], l = s ? s[1] : mix(c, '#fffdf6', .4); return make(`soch${kind}${v}${c}`, () => PD[kind](c, l, i => s ? s[i % s.length] : c, !!s), cell).geometry; };
 export function petModel(kind, v = 0, seed = 0) { const m = petMesh(kind, v, seed); if (v) m.scale.setScalar(1.18); return m; }
 // ---------------- veci do minihier (kľúč je smajlík, ktorý sa posiela v hre) ----------------
 const ID = {

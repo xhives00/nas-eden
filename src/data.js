@@ -62,7 +62,15 @@ export const BUILDS = {
   cajnik: { n: 'Čajovňa U krivej ponožky', i: '🫖', r: 3, after: 'molo', isle: 'skr', d: 'Varí ponožkový čaj. Kto ho vypije, na minútu je z neho škriatok.', need: { ponozka: 6, tehly: 4, voda: 4 }, make: [[{ ponozka: 1, voda: 1, ovocie: 1 }, { caj: 1 }]] },
   turbodrom: { n: 'Turbodrom', i: '🐌', r: 4, after: 'molo', isle: 'skr', d: 'Najrýchlejšie slimáky na svete. Kto im namontoval turbo, to nikto nevie.', need: { ponozka: 4, dosky: 8, slama: 6 }, pen: ['turbo', { ovocie: 1 }, { ponozka: 1 }] },
   delo: { n: 'Konfetové delo', i: '🎊', r: 3, after: 'molo', obj: 1, d: 'Fúkne ťa s kopou konfiet na ktorýkoľvek objavený ostrov alebo domov. Pristaneš ako do perín. Opice si za obsluhu pýtajú banány.', need: { kvadre: 6, dosky: 8, vlna: 2, banan: 2 } },
-  zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Srdce záhrady. Zvolávajú sa v ňom hostiny, na trón si môže sadnúť kráľ a každý deň je tu nová truhlica.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } }
+  zamok: { n: 'Náš zámok', i: '🏰', r: 6, after: 'pekaren', d: 'Srdce záhrady. Zvolávajú sa v ňom hostiny, na trón si môže sadnúť kráľ a každý deň je tu nová truhlica.', need: { kvadre: 20, zlkvadre: 6, tehly: 20, dosky: 20, chlieb: 6, vino: 4, kolac: 2, svetre: 2, pierko: 2, mlieko: 4 } },
+  // zábavný park: neskoré stavby, hv sú hviezdičky toho, kto ich postaví (park.js)
+  hojdy: { n: 'Dúhové hojdačky', i: '🌈', r: 3.8, hv: 10, d: 'Tri hojdačky pod dúhou. Zhúpni sa čo najvyššie a v najlepšom vyskoč.', need: { drevo: 60, dosky: 40, vlna: 10, slama: 30 } },
+  smykla: { n: 'Slonia šmykľavka', i: '🐘', r: 3.6, hv: 12, d: 'Vylezieš slonovi na chrbát a po chobote zletíš dolu.', need: { dosky: 50, kamen: 60, kvadre: 20, hlina: 40 } },
+  konicky: { n: 'Koníčkový kolotoč', i: '🎠', r: 4.8, hv: 25, d: 'Osem koníkov, každý iný. Hrá hudba a koníky poskakujú hore-dolu.', need: { dosky: 90, drevo: 80, slama: 60, vlna: 20, kvadre: 20, zlkvadre: 6 } },
+  retiaz: { n: 'Reťazový kolotoč', i: '🎪', r: 5, hv: 30, d: 'Osem sedačiek na reťaziach. Čím rýchlejšie, tým vyššie letia.', need: { dosky: 80, kvadre: 50, tehly: 40, kamen: 80, uhlie: 40 } },
+  kolo: { n: 'Ruské kolo', i: '🎡', r: 5, hv: 40, d: 'Pomaly ťa vynesie nad celú záhradu. V každej kabínke sú dve miesta.', need: { dosky: 120, drevo: 100, kvadre: 60, kamen: 60, uhlie: 60, zlkvadre: 8 } },
+  husenka: { n: 'Húseničková dráha', i: '🐛', r: 6.8, hv: 45, d: 'Húsenica uháňa cez kopce okolo obrieho jablka. Vozí piatich naraz.', need: { dosky: 140, drevo: 120, kamen: 100, tehly: 50, uhlie: 60 } },
+  aquapark: { n: 'Aquapark', i: '🛝', r: 7.2, hv: 60, d: 'Točený tobogan, dúhová šmykľavka a bazén s nafukovacími kruhmi.', need: { tehly: 90, kvadre: 90, dosky: 100, voda: 120, hlina: 80, kamen: 80 } }
 };
 // ako sú stavby roztriedené v okne „Čo postavíme?“; stavby z ostrovov sa pridajú samy podľa toho, na ktorý patria
 export const CATS = [
@@ -72,6 +80,7 @@ export const CATS = [
   ['zver', '🐑', 'Zvieratá', 'Nakŕmite ich a niečo vám dajú. A dá sa na nich jazdiť', ['kurin', 'ovcin', 'kozy', 'pavy', 'poniky', 'prasata', 'kravy', 'pagoda']],
   ['domy', '🏡', 'Ozdoby', 'Aby bola záhrada útulná', ['tabula', 'stromcek', 'ohnisko', 'domcek', 'fontana', 'lampas', 'lavicka', 'zamok']],
   ['more', '⛵', 'More', 'Ryby, plavba a cesta na ostrovy', ['molo', 'lod', 'korab', 'delo', 'majak']],
+  ['park', '🎡', 'Lunapark', 'Atrakcie, na ktorých sa dá voziť. Stoja hviezdičky a kopu surovín', ['hojdy', 'smykla', 'konicky', 'retiaz', 'kolo', 'husenka', 'aquapark']],
   ['ostrovy', '🏝️', 'Ostrovy', 'Každý ostrov má svoje zvieratá a stavby. Stavia sa priamo na ňom']
 ];
 export const ORDER = ['pila', 'tehelna', 'kamenar', 'sklad', 'zitne', 'kurin', 'mlyn', 'vinohrad', 'pekaren', 'molo', 'vinaren', 'stromcek', 'chmelnica', 'pivovar', 'vcelin', 'mrkvy', 'kozy', 'ovcin', 'pavy', 'kukurica', 'popkornaren', 'krajcir', 'muffinaren', 'prasata', 'kravy', 'zamok', 'pagoda', 'korab'];

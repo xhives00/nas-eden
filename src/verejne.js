@@ -2,7 +2,7 @@
 // V databáze: u/<hráč>/{p, store} vidí len hráč sám, srv/<1..3>/… je spoločný svet, stat/ sú súčty bez údajov o ľuďoch, cfg/ je vypínač.
 import { meno, veta, zobraz, kanon } from './mena.js'; import { JAZYK, poJaz, poSk } from './jazyk.js'; import { zalohuj, zabudni, obnov } from './zaloha.js'; import { CONFIG } from './config.js';
 import * as K from './kody.js';
-export const VEREJNA = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__, MIEST = 10, STAVIEB = 30, SPOLU = 140, KAMOSI = 60;
+export const VEREJNA = typeof __VEREJNA__ !== 'undefined' && __VEREJNA__, MIEST = 10, STAVIEB = 30, ATRAKCII = 8, SPOLU = 140, KAMOSI = 60;
 const KODY = CONFIG?.kody !== false, HOD = 36e5, KEY = 'bupici-server', VIDNO = ['name', 'animal', 'color', 'hat', 'buddy', 'wear', 'sobt'], OSOB = new Set(['name', 'animal', 'color', 'hat', 'buddy', 'wear', 'farba', 'zac']), ZLE = /[<>&"'`\\]/;
 export const SRVV = { 1: ['🌷', 'Tulipán'], 2: ['🌻', 'Slnečnica'], 3: ['🍀', 'Štvorlístok'] };
 // všetko, čo prišlo od cudzích hráčov, prejde sitom: mená, vety a nápisy len zo zoznamov, žiadne značky a cudzie kľúče
@@ -34,9 +34,9 @@ export function verejne(net, z, napisy, { stop, full, von, info }) {
   // schovaná karta po piatich minútach pustí spojenie, naraz ich môže byť len sto
   let spanok = 0; addEventListener('visibilitychange', () => { clearTimeout(spanok); if (document.hidden) spanok = setTimeout(() => net.spi?.(true), 3e5); else net.spi?.(false); });
   // stavby: každý hráč má najviac 30 čísel (na vlastnom serveri 60), takže nikto nezastavia celú záhradu
-  q.moja = id => id.startsWith(uid + '_'); q.bid = B => { if (Object.keys(B).length >= SPOLU) return ['Záhrada je plná stavieb. Skús iný server 🌻']; for (let i = 0; i < MOJICH; i++) if (!B[uid + '_' + i]) return [null, uid + '_' + i]; return [`Máš už ${MOJICH} stavieb. Najprv nejakú svoju zbúraj 🙂`]; };
+  q.moja = id => id.startsWith(uid + '_'); q.bid = (B, atr) => { if (Object.keys(B).length >= SPOLU) return ['Záhrada je plná stavieb. Skús iný server 🌻']; /* atrakcie za hviezdičky majú navyše vlastné miesta */ for (let i = 0; i < MOJICH + (atr ? ATRAKCII : 0); i++) if (!B[uid + '_' + i]) return [null, uid + '_' + i]; return [`Máš už ${MOJICH} stavieb. Najprv nejakú svoju zbúraj 🙂`]; };
   // opustené stavby po troch dňoch zmiznú (keď je plno, skôr); moje sa pri každej návšteve obnovia
-  q.uprac = B => { if (sukr) return; const t = net.now(), L = Object.entries(B), stare = L.filter(([id, b]) => !q.moja(id) && (b.u || 0) < t - (b.sk ? 720 : 72) * HOD); for (const [id, b] of L) if (q.moja(id) && (b.u || 0) < t - 6 * HOD) net.set(`${W}builds/${id}/u`, t); let n = L.length - stare.length - 110; const viac = n > 0 ? L.filter(([id, b]) => !q.moja(id) && !b.sk && b.u > t - 72 * HOD && b.u < t - 12 * HOD).sort((a, b) => a[1].u - b[1].u).slice(0, n) : []; for (const [id] of [...stare, ...viac].slice(0, 40)) net.set(`${W}builds/${id}`, null); };
+  q.uprac = B => { if (sukr) return; const t = net.now(), L = Object.entries(B), stare = L.filter(([id, b]) => !q.moja(id) && (b.u || 0) < t - (b.sk || b.hv ? 720 : 72) * HOD); for (const [id, b] of L) if (q.moja(id) && (b.u || 0) < t - 6 * HOD) net.set(`${W}builds/${id}/u`, t); let n = L.length - stare.length - 110; const viac = n > 0 ? L.filter(([id, b]) => !q.moja(id) && !b.sk && !b.hv && b.u > t - 72 * HOD && b.u < t - 12 * HOD).sort((a, b) => a[1].u - b[1].u).slice(0, n) : []; for (const [id] of [...stare, ...viac].slice(0, 40)) net.set(`${W}builds/${id}`, null); };
   q.dotkni = (id, b) => { const t = net.now(); if ((b.u || 0) < t - 6 * HOD) net.set(`${W}builds/${id}/u`, t); };
   // súčty za deň, bez toho, kto to bol
   const den = () => new Date(net.now()).toISOString().slice(0, 10).replaceAll('-', ''); q.plus = k => net.inc(`stat/d/${den()}/${k}`, 1);
