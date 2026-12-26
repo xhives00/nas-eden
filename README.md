@@ -70,6 +70,10 @@ Rajský ostrov: dedinka ostrovanov je v `src/raj.js` (miesto si vyberie z `MIEST
 
 Priateľstvo so škriatkami: diskotéka je model v `src/disko.js` (tam je aj to, kde sa dá stáť, aby nikto netancoval v pulte), tanečníci a diskotéka v lese v `src/skriatkovia.js`, pomoc DJ-ovi s piatimi zrkadielkami v `src/kamarati.js`. Stav hráča: `zrk/z0..z4`, `skam` (patrí k nim), `bskr` (bol na Ostrove škriatkov). Skúšky: `node test/kamarat.mjs ostrov` a `les`, fotky `node test/disko-foto.mjs`.
 
+Škriatkovský cirkus: stan, náčinie a maringotka sú tvary v `src/cirkus-tvary.js`, predstavenie aj hľadanie artistov na Ostrove škriatkov v `src/cirkus.js`. Stav hráča: `cir/a0..a3` (nájdení artisti), `cirk` (deň, keď sa cirkus poskladal), `cirr` (posledné predstavenie s pukancami). Prichádza cez deň asi každý druhý deň v hre, kým je pri polohe niekoho z hráčov príznak `f` (1 priateľ škriatkov, 2 pozval cirkus, 4 dnes príde istotne). Hneď ho privolá aj tlačidlo v admin móde. Skúšky: `node test/cirkus.mjs ostrov` a `stan`, fotky `node test/cirkus-foto.mjs`, plynulosť `node test/cirkus-cpu.mjs`.
+
+Kapela škriatkov (`src/kapela.js`): koľký raz za sebou kto hrá, sa posiela v `pos.h[4]`, od tretieho razu pribiehajú škriatkovia a sprevádzajú tú istú pesničku, po minúte ticha sa rozutekajú. Skúša to `node test/kapela.mjs`.
+
 Batoh sa plní postupne: priečinky dáždniky, nástroje a tance ukáže `src/batoh.js`, až keď má hráč prvú vec (tance od prvej návštevy Ostrova škriatkov). Prvý dáždnik je darček v Oblačnom meste, prvý nástroj je za úlohu `hudba` z tabule. Kto nemá dáždnik, pri páde sa len odrazí. Skúša to `node test/batoh-postup.mjs`; ostatné skúšky majú dáždnik od začiatku (`PRVY=1` to vypne).
 
 Oznamy a bublinky ostávajú na obrazovke podľa dĺžky textu (`citaj` v `src/util.js`), oznamy navyše čakajú v rade, aby sa nevytláčali (`toast` v `src/game.js`, `node test/napisy.mjs`). Roh na strome skúša `node test/roh.mjs`, uloženie nových vecí vo verejnej verzii `node test/emu-kamarat.mjs`.
