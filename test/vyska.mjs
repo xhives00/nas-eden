@@ -1,0 +1,19 @@
+// Z výšky sa neťaží, ponad most, stromy a stavby sa dá letieť a nad morom lietajú len čajky; node test/vyska.mjs
+import { start } from './lib.mjs'; const { P: [a], run, shot, stop } = await start(['Ema']); let zle = 0; const ok = (n, v, ...x) => { console.log(v ? 'ok ' : 'ZLE', n, ...x.map(e => JSON.stringify(e))); if (!v) zle++; }, ev = (f, x) => a.evaluate(f, x), kl = (k, v) => ev(([k, v]) => { __g.X.keys[k] = v; }, [k, v]);
+await run(1);
+// ťaženie: na zemi áno, z výšky nie
+const strom = await ev(() => { const n = __g.world.nodes.find(n => n.type === 'drevo' && (n.f ?? 1) > .9 && Math.hypot(n.x, n.z) < 70 && Math.hypot(n.x + 6, n.z - 2) > 20); return { x: n.x, z: n.z, y: n.y }; });
+const daj = (x, y, z, vy = 0) => ev(([x, y, z, vy]) => { const s = __g.S; s.x = x; s.z = z; s.y = y; s.vy = vy; s.ride = null; s.pad = s.padZ = s.sp = 0; s.pv = null; }, [x, y, z, vy]), tg = () => ev(() => __g.target()?.n || '');
+await daj(strom.x + 1.4, strom.y, strom.z); await run(.2); ok('na zemi sa strom ponúkne', /Drevo/i.test(await tg()), await tg()); await daj(strom.x + 1.2, strom.y + 9, strom.z, 1); ok('z deviatich metrov nie', !/Drevo/i.test(await tg()), await tg());
+await ev(() => { __g.S.ride = { k: 'pet:papagaj:0', kind: 'papagaj', v: 9.5, j: 9, st: 100, fl: 7 }; }); ok('ani z papagája', !/Drevo/i.test(await tg()), await tg());
+// ponad most: papagáj zľava doprava naprieč mostom, vo výške aj po moste
+const M = await ev(() => { const B = __g.BRIDGES[0]; return { x: B.x, z: B.z, dx: B.dx, dz: B.dz, y: Math.max(B.a, B.b) + 1.1 }; });
+const cez = async (y, kind) => { await daj(M.x - M.dz * -7, y, M.z - M.dx * 7, .5); await ev(([M, y, kind]) => { const s = __g.S; if (kind) s.ride = { k: 'pet:papagaj:0', kind: 'papagaj', v: 9.5, j: 9, st: 100, fl: 7 }; s.yaw = s.r = Math.atan2(-M.dz, M.dx); }, [M, y, kind]); await kl('KeyW', 1); let v0 = null; await run(2.2, async () => { const q = await ev(([M, y]) => { const s = __g.S; if (y > 3.6) { s.y = y; s.vy = .3; } return (s.z - M.z) * M.dx - (s.x - M.x) * M.dz; }, [M, y]); v0 = q; return q > 5; }); await kl('KeyW', 0); return v0; };
+let v = await cez(M.y + 6, 1); ok('ponad most sa dá preletieť', v > 4.5, v); v = await cez(M.y + 2.4, 0); ok('aj bez zvieraťa', v > 4.5, v);
+await daj(M.x, M.y + .2, M.z); await ev(M => { const s = __g.S; s.yaw = s.r = Math.atan2(-M.dz, M.dx); }, M); await run(.6); await kl('KeyW', 1); await run(1); await kl('KeyW', 0); v = await ev(M => { const s = __g.S; return Math.abs((s.z - M.z) * M.dx - (s.x - M.x) * M.dz); }, M); ok('kto po moste ide, ten z neho nespadne', v < 1.3, v);
+// strom sa dá preletieť, na zemi prekáža
+await daj(strom.x + .1, strom.y + 14, strom.z, .5); await run(.1); let q = await ev(() => [__g.S.x, __g.S.z]); ok('ponad strom', Math.hypot(q[0] - strom.x, q[1] - strom.z) < .3, q, strom, await ev(() => [__g.S.y, __g.S.vy, __g.S.pad, __g.S.ride])); await daj(strom.x + .1, strom.y, strom.z); await kl('KeyW', 1); await run(.2); await kl('KeyW', 0); q = await ev(() => [__g.S.x, __g.S.z]); ok('na zemi strom stojí', Math.hypot(q[0] - strom.x, q[1] - strom.z) > .5, q);
+// vtáky
+const ptaci = () => ev(() => __g.world.birds.map(b => [+b.o.far.visible, +b.o.caj.visible, +__g.height(b.o.position.x, b.o.position.z).toFixed(1)])); await daj(0, 3, 30); await run(3); let P = await ptaci(); ok('nad záhradou sú farebné', P.every(p => p[2] < -1.9 || p[0] && !p[1]), P);
+await ev(() => { const s = __g.S; s.x = -20; s.z = 270; s.y = 0; s.bv = 0; s.ride = { k: 'lod', v: 13, st: 100, boat: 1 }; s.pitch = -.25; }); await run(3); P = await ptaci(); ok('nad morom len čajky', P.every(p => p[2] > -1.9 || p[1] && !p[0]), P); let n = 0; await run(8, async () => { if (++n % 12 === 0) await shot(a, 'vyska-cajky' + n / 12); });
+console.log(zle ? `ZLE ${zle}` : 'VŠETKO OK'); await stop(); process.exit(zle ? 1 : 0);

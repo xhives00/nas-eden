@@ -1,0 +1,4 @@
+// príchod na Rajský ostrov: ako dlho trvá najdlhšia snímka, kým sa postaví dedinka (bez grafiky, procesor spomalený 4×)
+import { start } from './lib.mjs'; const { P: [a], run, stop } = await start(['Ema']); await run(3); const c = await a.context().newCDPSession(a); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+const r = await a.evaluate(async () => { const s = __g.S, L = []; __g.X.closeSheet(); s.ride = null; for (let i = 0; i < 700; i++) { const u = Math.min(1, i / 520); s.x = 120 + (290 - 120) * u; s.z = 110 + (222 - 110) * u; s.y = 30; s.vy = 1; __adv(33); const t = performance.now(); __g.tick(.033, t); __g.scene.updateMatrixWorld(); L.push([performance.now() - t, i]); if (i % 10 === 0) await new Promise(q => setTimeout(q, 0)); } L.sort((p, q) => q[0] - p[0]); return [L.slice(0, 8).map(q => q[0].toFixed(0) + ' ms v snímke ' + q[1]), L[350][0].toFixed(1)]; });
+console.log('najdlhšie:', r[0].join(', '), '· medián', r[1], 'ms'); await stop();

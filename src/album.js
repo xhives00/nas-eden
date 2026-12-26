@@ -5,7 +5,7 @@ export function createAlbum(X) {
   const { S, fx, sfx } = X, W = {}, ja = () => S.players[X.net.uid] || {}, mam = id => X.own(id), pokl = id => POKLAD[id]; let key = '', U = {}, t2 = 3, q = 0, mz = 0, halo = null, sv = 0, kt = 0;
   // koľko toho hráč urobil: časť je zapísaná v počítadle, časť sa vyčíta z denníkov
   const pocet = () => POKLADY.filter(([, o]) => mam(o.id)).length; W.pocet = pocet; W.vsetko = POKLADY.length;
-  const stav = k => { const P = ja(); return k === 'ryb' ? Object.keys(P.ryby || {}).filter(f => X.FISH[f]).length : k === 'ruin' ? Object.keys(P.ruiny || {}).length : k === 'hodi' ? P.hodi || 0 : k === 'hud' ? Object.keys(P.hud || {}).length : k === 'obj' ? X.ostr.pocet() : k === 'foto' ? X.tvory.pocet() : k === 'plav' ? Object.keys(P.plav || {}).length : k === 'album' ? pocet() : P.poc?.[k] || 0; }; W.stav = stav;
+  const stav = k => { const P = ja(); return k === 'ryb' ? Object.keys(P.ryby || {}).filter(f => X.FISH[f]).length : k === 'ruin' ? Object.keys(P.ruiny || {}).length : k === 'hodi' ? P.hodi || 0 : k === 'hud' ? Object.keys(P.hud || {}).length : k === 'obj' ? X.ostr.pocet() : k === 'plav' ? Object.keys(P.plav || {}).length : k === 'album' ? pocet() : P.poc?.[k] || 0; }; W.stav = stav;
   W.plus = (k, n = 1) => X.net.inc(`game/players/${X.net.uid}/poc/${k}`, n);
   const ciel = id => { const [a, b] = pokl(id)[1]; return [a, b || X.ruinN()]; }, zdroj = id => { const s = pokl(id)[1]; return Array.isArray(s) ? s[0] : s; };
   const kde = id => { const s = pokl(id)[1]; if (!Array.isArray(s)) return `${ZDROJ[s][0]} ${ZDROJ[s][1]}`; const [k, n] = ciel(id), z = ZDROJ[k]; return `${z[0]} ${z[1]}: ${Math.min(stav(k), n)} z ${n}`; };
@@ -15,7 +15,7 @@ export function createAlbum(X) {
   W.obleč = (k, id) => { S.look[k] = id; X.me.set(S.look); X.net.set(`game/players/${X.net.uid}/${k}`, id); sfx.magic(); X.burst(S.x, S.y + 1.4, S.z, 16, 4); };
   // náhodný poklad z daného miesta; bežné chodia častejšie ako legendárne
   const volne = src => POKLADY.map(([, o]) => o.id).filter(id => pokl(id)[1] === src && !mam(id)); W.volne = volne; W.vec = id => ZOZ.get(id); W.umie = id => umie(pokl(id)[3]).join(' ');
-  W.odmena = (src, title) => { const L = volne(src); if (!L.length) return false; let s = 0; const w = L.map(id => s += [0, 5, 3, 1][pokl(id)[2]]), r = R() * s; return W.daj(L[w.findIndex(v => r < v)], title); };
+  W.odmena = (src, title, max = 3) => { const L = volne(src).filter(id => pokl(id)[2] <= max); if (!L.length) return false; let s = 0; const w = L.map(id => s += [0, 5, 3, 1][pokl(id)[2]]), r = R() * s; return W.daj(L[w.findIndex(v => r < v)], title); };
   // schopnosti
   W.um = () => { const L = S.look || {}, k = L.hat + '|' + L.buddy + '|' + L.wear; if (k === key) return U; key = k; U = { beh: 0, skok: 0, plav: 0, zber: 0, stast: 0, jazda: 0, dobro: 0, luk: 0, zlato: 0, dvoj: 0, kompas: 0, svetlo: 0, plach: 0, stopa: 0 }; for (const id of [L.wear, L.buddy, L.hat]) for (const [n, v] of Object.entries(POKLAD[id]?.[3] || {})) U[n] = n === 'plach' ? U.plach ? Math.min(U.plach, v) : v : n === 'stopa' ? v : U[n] + v; U.jazda = Math.min(.7, U.jazda); U.luk = Math.min(.4, U.luk); return U; };
   W.tick = (dt, t) => {

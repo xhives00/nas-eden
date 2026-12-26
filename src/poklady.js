@@ -56,13 +56,13 @@ export const PB = {
 };
 // odkiaľ sa berú: ikona, kde to je, a čo treba urobiť
 export const ZDROJ = {
-  more: ['🏝️', 'Poklady na malých ostrovčekoch na šírom mori'], obj: ['🧭', 'Objav malé ostrovčeky na mori', ''], foto: ['📷', 'Odfoť vzácne morské tvory', ''],
+  more: ['🏝️', 'Poklady na malých ostrovčekoch na šírom mori'], obj: ['🧭', 'Objav malé ostrovčeky na mori', ''],
   truhla: ['🗝️', 'Ukryté truhlice v záhrade, splnené želania, darčeky a škriatkovské odmeny'], den: ['🎁', 'Truhlica dňa na zámku'], oblak: ['☁️', 'Úlohy a obchodík na oblačnom ostrove'], drak: ['🐲', 'Skúšky dračieho ducha na Dračej hore'],
   hodi: ['🍰', 'Hoduj na zámku', '×'], krm: ['🥣', 'Nakŕm zvieratá vo výbehu', '×'], ryb: ['🎣', 'Chyť rôzne druhy rýb', ' druhov'], hry: ['🎲', 'Dohraj spoločné hry', '×'], mapa: ['🗺️', 'Poklady z máp kapitána Makrelu na Pirátskom ostrove'], hradby: ['✨', 'Zahraj si Hruhrady', '×'], hradvyh: ['🏆', 'Vyhraj Hruhrady', '×'], hud: ['🎵', 'Nájdi hudobné nástroje', ''], plav: ['🥞', 'Naskoč na škriatkovské plavidlá', ''], zatva: ['🌾', 'Zober úrodu z poľa', '×'], popk: ['🍿', 'Zjedz popkorn', '×'], ruin: ['🏺', 'Preskúmaj pozostatky', ''], album: ['📖', 'Pozbieraj poklady do albumu', '']
 };
 // druh (hat, buddy, wear), odkiaľ, vzácnosť 1 až 3, schopnosti; pri počítaných je [čo, koľko]
 export const POKLAD = {
-  potapac: ['hat', 'more', 1, { plav: .4 }], krabik: ['buddy', 'more', 2, { beh: .08 }], namor: ['wear', 'more', 2, { plav: .5 }], majacik: ['hat', ['obj', 9], 3, { svetlo: 1, kompas: 1 }], fotak: ['buddy', ['foto', 6], 2, { stast: .15 }], koral: ['hat', ['foto', 12], 3, { plav: .8, stopa: 2 }],
+  potapac: ['hat', 'more', 1, { plav: .4 }], krabik: ['buddy', 'more', 2, { beh: .08 }], namor: ['wear', 'more', 2, { plav: .5 }], majacik: ['hat', ['obj', 9], 3, { svetlo: 1, kompas: 1 }], fotak: ['buddy', 'more', 2, { stast: .15 }], koral: ['hat', 'more', 3, { plav: .8, stopa: 2 }],
   torta: ['hat', 'truhla', 1, { dobro: .3 }], kaktus: ['hat', 'truhla', 1, { zber: .2 }], chobotnica: ['hat', 'truhla', 1, { plav: .3 }], gulas: ['hat', 'truhla', 1, { jazda: .25 }], ohnostroj: ['hat', 'truhla', 1, { skok: .1 }],
   zlkuzel: ['hat', 'truhla', 2, { zlato: 1 }], duha: ['hat', 'truhla', 2, { skok: .1, stopa: 2 }], planeta: ['hat', 'truhla', 2, { skok: .16 }], kralik: ['hat', 'truhla', 2, { stast: .15 }],
   budik: ['hat', 'den', 1, { beh: .06 }], hniezdo: ['hat', ['krm', 25], 1, { jazda: .3 }], snehulka: ['hat', ['hry', 3], 1, { zber: .2 }], robin: ['hat', ['hradby', 1], 1, { luk: .1 }], jahoda: ['hat', ['zatva', 10], 1, { stast: .1 }], popkorn: ['hat', ['popk', 5], 1, { dobro: .4 }],

@@ -9,7 +9,7 @@ export const ITEMS = {
   ponozka: ['Stratená ponožka', '🧦'], caj: ['Ponožkový čaj', '🍵'],
   kukurica: ['Kukurica', '🌽'], popkorn: ['Popkorn', '🍿'], mrkva: ['Mrkva', '🥕'], muffin: ['Mrkvový muffin', '🧁'], plast: ['Medový plást', '🐝'], med: ['Med', '🍯']
 };
-// obj = treba už mať objavený aspoň jeden ostrov; need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
+// obj = koľko ostrovov už musí byť objavených, po = koľko stavieb musí stáť v záhrade; need = čo treba na stavbu, after = ktorá stavba musí stáť predtým, make = premena surovín, field/pen = pole/výbeh, r = polomer
 export const BUILDS = {
   pila: { n: 'Píla', i: '🪚', r: 3, d: 'Z dreva reže dosky.', need: { drevo: 6, kamen: 4 }, make: [[{ drevo: 1 }, { dosky: 2 }]] },
   kamenar: { n: 'Kamenárstvo', i: '⛏️', r: 3, after: 'pila', d: 'Z kameňa robí rovné kvádre.', need: { dosky: 6, kamen: 6 }, make: [[{ kamen: 2 }, { kvadre: 1 }], [{ zlatak: 2 }, { zlkvadre: 1 }]] },
@@ -30,7 +30,7 @@ export const BUILDS = {
   ovcin: { n: 'Ovčinec', i: '🐑', r: 4, after: 'kurin', d: 'Šťastné ovečky dávajú vlnu.', need: { dosky: 10, slama: 6, kvadre: 2 }, pen: ['ovecka', { slama: 1, voda: 1 }, { vlna: 1 }] },
   pavy: { n: 'Pávia záhrada', i: '🦚', r: 4, after: 'kurin', d: 'Ak sa pávy majú dobre, príde farebný.', need: { zlkvadre: 2, dosky: 8, voda: 4 }, pen: ['pav', { zito: 1, voda: 1 }, { pierko: 1 }] },
   poniky: { n: 'Poníkovo', i: '🐴', r: 4, after: 'ovcin', d: 'Vraj sem občas príde jednorožec.', need: { dosky: 14, slama: 8, kvadre: 4 }, pen: ['ponik', { zito: 1, slama: 1 }, { ovocie: 2 }] },
-  pagoda: { n: 'Dračia pagoda', i: '🐲', r: 3.5, after: 'molo', d: 'Býva v nej čínsky drak. Odvezie päť kamarátov naraz a poletí, kam len budete chcieť.', need: { tehly: 16, dosky: 16, zlkvadre: 6, krystal: 4, pierko: 3, vlna: 3 } },
+  pagoda: { n: 'Dračia pagoda', i: '🐲', r: 3.5, after: 'molo', obj: 5, d: 'Býva v nej čínsky drak. Odvezie päť kamarátov naraz a poletí, kam len budete chcieť.', need: { tehly: 16, dosky: 16, zlkvadre: 6, krystal: 4, pierko: 3, vlna: 3 } },
   kozy: { n: 'Kozí dvor', i: '🐐', r: 4, after: 'kurin', d: 'Kozy dávajú mlieko a skúšajú zjesť plot.', need: { dosky: 10, slama: 4, kamen: 4 }, pen: ['koza', { slama: 1, voda: 1 }, { mlieko: 1 }] },
   prasata: { n: 'Prasací raj', i: '🐷', r: 4, after: 'ovcin', d: 'Prasatá ryjú a občas vyryjú zlatý kameň.', need: { dosky: 12, hlina: 8, voda: 6 }, pen: ['prasa', { zito: 1, voda: 1 }, { zlatak: 1 }] },
   kravy: { n: 'Kravín', i: '🐮', r: 4, after: 'prasata', d: 'Najrýchlejšia krava široko-ďaleko.', need: { dosky: 16, slama: 10, kvadre: 6 }, pen: ['krava', { slama: 2, voda: 1 }, { mlieko: 2 }] },
@@ -42,7 +42,7 @@ export const BUILDS = {
   tabula: { n: 'Tabuľa', i: '🪧', r: .8, after: 'pila', d: 'Napíš na ňu, čo len chceš, a postav ju hocikam.', need: { dosky: 2 }, hned: 1 },
   lampas: { n: 'Lampáš', i: '🏮', r: 1, after: 'pila', d: 'Škriatkovia sa boja svetla. Stavby okolo neho nechajú v noci na pokoji.', need: { dosky: 2, uhlie: 1 } },
   lavicka: { n: 'Lavička', i: '🪑', r: 1.4, after: 'pila', d: 'Kto si na nej oddýchne, dlho rýchlo behá. Vo dvojici ešte dlhšie.', need: { dosky: 3 } },
-  molo: { n: 'Lodenica', i: '⛵', r: 4, after: 'pila', po: 8, d: 'Postavte ju na brehu mora. Hneď pri nej kotví loď Kačica pre štyroch a s ňou sa dá plávať na všetky ostrovy.', need: { dosky: 26, drevo: 16, kamen: 8, kvadre: 4 }, sea: 1 },
+  molo: { n: 'Lodenica', i: '⛵', r: 4, after: 'pila', po: 12, d: 'Postavte ju na brehu mora. Hneď pri nej kotví loď Kačica pre štyroch a s ňou sa dá plávať na všetky ostrovy.', need: { dosky: 36, drevo: 20, kamen: 10, kvadre: 8, tehly: 6 }, sea: 1 },
   // loď sa už nestavia zvlášť, patrí k lodenici; staršie servery ju ešte majú
   lod: { n: 'Loď Kačica', i: '⛵', r: 2.4, after: 'molo', stare: 1, d: 'Postaví sa pri lodenici. Zmestia sa do nej štyria a dopláva až na iný ostrov.', need: { dosky: 20, drevo: 10, vlna: 4, kvadre: 2 }, dock: 1 },
   korab: { n: 'Pirátska loď', i: '🏴‍☠️', r: 6, after: 'molo', d: 'Veľká trojstĺpová nádhera pre siedmich. Ty stojíš pri kormidle, kamaráti sedia na palube aj v koši na stožiari a z boku strieľajú konfety.', need: { dosky: 80, drevo: 60, vlna: 24, kvadre: 24, zlkvadre: 10, krystal: 8 }, dock: 1 },
@@ -55,7 +55,7 @@ export const BUILDS = {
   iglu: { n: 'Zmrzlináreň Iglu', i: '🍦', r: 3, after: 'molo', isle: 'lad', d: 'Zmrzlina, po ktorej letíš ako fujavica a mrzne za tebou cesta.', need: { lad: 10, dosky: 6, kamen: 4 }, make: [[{ lad: 1, mlieko: 1, ovocie: 1 }, { zmrzlina: 2 }]] },
   medvede: { n: 'Medvedíkovo', i: '🧸', r: 4, after: 'molo', isle: 'cuk', d: 'Gumené medvedíky. Pružia a sladko voňajú.', need: { cukrik: 6, dosky: 8, ovocie: 4 }, pen: ['medvedik', { ovocie: 1 }, { cukrik: 2 }] },
   cukraren: { n: 'Cukráreň', i: '🎂', r: 3, after: 'molo', isle: 'cuk', d: 'Kto zje obriu tortu, na minútu z neho bude obor.', need: { cukrik: 10, tehly: 6, dosky: 6 }, make: [[{ cukrik: 2, muka: 1, vajce: 1 }, { torta: 1 }]] },
-  draky: { n: 'Dračie hniezdo', i: '🐉', r: 4, after: 'molo', isle: 'hrib', d: 'Kto sa s dráčikmi spriatelí, bude lietať.', need: { hrib: 6, krystal: 4, kamen: 8 }, pen: ['drak', { uhlie: 1 }, { krystal: 1 }] },
+  draky: { n: 'Dračie hniezdo', i: '🐉', r: 4, after: 'molo', obj: 3, isle: 'hrib', d: 'Kto sa s dráčikmi spriatelí, bude lietať.', need: { hrib: 6, krystal: 4, kamen: 8 }, pen: ['drak', { uhlie: 1 }, { krystal: 1 }] },
   kotol: { n: 'Čarovný kotol', i: '🍋', r: 3, after: 'molo', isle: 'hrib', d: 'Varí limonádu, po ktorej si na minútu malý ako trpaslík a skáčeš ako blcha.', need: { hrib: 8, kvadre: 4, uhlie: 4 }, make: [[{ hrib: 1, ovocie: 1, voda: 1 }, { elixir: 1 }]] },
   opice: { n: 'Opičia posádka', i: '🐒', r: 4, after: 'molo', isle: 'pir', d: 'Kapitánovi zjedli všetky banány. Teraz hľadajú prácu.', need: { banan: 6, drevo: 10, dosky: 6 }, pen: ['opica', { banan: 1 }, { kokos: 2 }] },
   cajnik: { n: 'Čajovňa U krivej ponožky', i: '🫖', r: 3, after: 'molo', isle: 'skr', d: 'Varí ponožkový čaj. Kto ho vypije, na minútu je z neho škriatok.', need: { ponozka: 6, tehly: 4, voda: 4 }, make: [[{ ponozka: 1, voda: 1, ovocie: 1 }, { caj: 1 }]] },
@@ -98,14 +98,14 @@ export const REBRIK = [[5, 28, 1], [4, 23, 1], [3, 17, 2], [2, 12, 2], [6, 8, 3]
 export const poradie = v => REBRIK.findIndex(q => q[0] === v);
 // príde vzácne zviera? mam = podoby, ktoré už na farme bývajú, tie sa neopakujú. Čím viac ich je, tým zriedkavejšia je ďalšia návšteva. 0 = nikto
 export const vzacna = (mam, sanca, R = Math.random) => { const L = REBRIK.filter(q => !mam.includes(q[0])), w = L.reduce((a, q) => a + q[1], 0); if (!w || R() >= sanca * Math.max(.35, w / 100)) return 0; let r = R() * w; for (const q of L) if ((r -= q[1]) < 0) return q[0]; return L[L.length - 1][0]; };
-// vodné zvieratá na plavbu po mori: v rýchlosť, j výskok, t čo vie, kde býva (ostrov a smer od móla v radiánoch)
+// vodné zvieratá na plavbu po mori: v rýchlosť, j výskok, t čo vie, ch maškrta (tri razy toľko a je kamarát), kde býva (ostrov a smer od móla v radiánoch)
 export const MORSKE = {
-  delfin: { n: 'Delfín', i: '🐬', v: 20, j: 11.5, t: ['🐬', 'Zapískať'], at: ['ostrov', .8], d: 'Najrýchlejší v mori a skáče ponad vlny' },
-  velryba: { n: 'Veľryba', i: '🐋', v: 13.5, j: 7, t: ['⛲', 'Fontána'], at: ['lad', .85], d: 'Odvezie štyroch naraz a strieka fontánu' },
-  kacka: { n: 'Obria gumená kačka', i: '🦆', v: 15, j: 9.5, t: ['🦆', 'Pípnuť'], at: ['cuk', -.85], d: 'Pípa a odráža sa od vĺn' },
-  konik: { n: 'Morský koník', i: '🎠', v: 17, j: 10, t: ['✨', 'Čarovať'], at: ['hrib', .9], d: 'Necháva za sebou trblietavú dúhu' },
-  chobotnica: { n: 'Chobotnica', i: '🐙', v: 14.5, j: 8.5, t: ['🫧', 'Bublinky'], at: ['pir', -.9], d: 'Osem nôh, osem veslárov' },
-  vana: { n: 'Škriatkovská vaňa', i: '🛁', v: 16, j: 7.5, t: ['🚿', 'Sprcha'], at: ['skr', .7], d: 'Deravá, ale teplá. Diery zapchali ponožky' }
+  delfin: { n: 'Delfín', i: '🐬', v: 20, j: 11.5, t: ['🐬', 'Zapískať'], ch: ['ryba', 1], at: ['ostrov', .8], d: 'Najrýchlejší v mori a skáče ponad vlny' },
+  velryba: { n: 'Veľryba', i: '🐋', v: 13.5, j: 7, t: ['⛲', 'Fontána'], ch: ['ryba', 2], at: ['lad', .85], d: 'Odvezie štyroch naraz a strieka fontánu' },
+  kacka: { n: 'Obria gumená kačka', i: '🦆', v: 15, j: 9.5, t: ['🦆', 'Pípnuť'], ch: ['cukrik', 1], at: ['cuk', -.85], d: 'Pípa a odráža sa od vĺn' },
+  konik: { n: 'Morský koník', i: '🎠', v: 17, j: 10, t: ['✨', 'Čarovať'], ch: ['hrib', 2], at: ['hrib', .9], d: 'Necháva za sebou trblietavú dúhu' },
+  chobotnica: { n: 'Chobotnica', i: '🐙', v: 14.5, j: 8.5, t: ['🫧', 'Bublinky'], ch: ['musla', 2], at: ['pir', -.9], d: 'Osem nôh, osem veslárov' },
+  vana: { n: 'Škriatkovská vaňa', i: '🛁', v: 16, j: 7.5, t: ['🚿', 'Sprcha'], ch: ['ponozka', 1], at: ['skr', .7], d: 'Deravá, ale teplá. Diery zapchali ponožky' }
 };
 // lietavé zvieratá: v rýchlosť, m koľko spolujazdcov, t čo vie, d popis
 export const LIETA = {

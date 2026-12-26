@@ -23,7 +23,7 @@ const MODY = {
   hradby: () => r('w', 'pohyb') + r('E', 'čaruješ') + r('_', 'dúhové kúzlo'),
   rozhodca: () => r('w', 'pohyb') + r('_', 'spustíš dážď') + r('E', 'žartíky')
 };
-export const ZOZNAM = () => MODY.chodza() + r('B', 'stavby') + r('I', 'batoh') + r('H', 'spoločné hry') + r('T', 'povedať niečo') + r('M', 'mapa') + r('N', 'nastavenia') + r('R', 'zavolať posledné zvieratko') + r('F', 'loviť ryby') + r('Esc', 'zavrieť okno');
+export const ZOZNAM = () => MODY.chodza() + r('B', 'stavby') + r('I', 'batoh') + r('H', 'spoločné hry') + r('T', 'povedať niečo') + r('G', 'zatancovať') + r('M', 'mapa') + r('N', 'nastavenia') + r('R', 'zavolať posledné zvieratko') + r('F', 'loviť ryby') + r('Esc', 'zavrieť okno');
 export function createKeys({ S, onPet, leta, sea, pal, arena, ref, ghost, sfx, motor }) {
   const W = {}, H = document.documentElement; let kb = !matchMedia('(pointer:coarse)').matches, was = '', skryte = false; try { skryte = !!localStorage[KEY]; } catch { }
   const box = $('#kl'), set = on => { if (on === kb && H.classList.contains('kb') === on) return; kb = on; H.classList.toggle('kb', on); };

@@ -99,6 +99,7 @@ const SONG = {
   noc: { k: 60, sc: MAJ, bpm: 58, n: 6, lead: 'hracia', acc: 'pad', ch: '05340540', mel: ['7---5-', '4-----', '5---4-', '2-----', '3---5-', '7---5-', '4---1-', '2-----', '7---9-', 'b-----', '9---7-', '5-----', '4---5-', '3---2-', '1---4-', '0-----'] },
   skriatkovia: { k: 57, sc: DOR, bpm: 126, n: 8, lead: 'marimba', acc: 'bubon', ch: '00340034', mel: ['0.2.4.2.', '5.4.2...', '3.5.7.5.', '8.7.4...', '7.7.8.7.', '5.4.2.4.', '3.2.1.3.', '0-..0...'] },
   disko: { k: 57, sc: DOR, bpm: 122, n: 8, lead: 'syntak', acc: 'disko', ch: '00350034', mel: ['0.0.2.0.', '4.2.0...', '0.0.2.4.', '5-4-2...', '7.7.5.4.', '5.4.2...', '4.4.2.1.', '0..0..0.', '7.9.7.5.', '7-4-....', '7.9.b.9.', '7-5-4...', '4.5.7.5.', '4.2.0...', '3.3.2.1.', '0.7.0...'] },
+  hula: { k: 65, sc: MAJ, bpm: 122, n: 8, lead: 'havaj', acc: 'gitara', ch: '00334400', mel: ['4---5-7-', '7-----..', '5---4-2-', '4-----..', '3---5-8-', '7---5---', '4-5-4-2-', '4-----..', '9---7-5-', '7-----..', '8---7-5-', '5-----..', '6---8-7-', '5---4---', '2-3-4-1-', '0-----..'] },
   hry: { k: 62, sc: MAJ, bpm: 138, n: 8, lead: 'marimba', acc: 'gitara', ch: '00430043', mel: ['4.4.7.4.', '5.4.2...', '4.4.7.9.', '8-7-....', '9.9.7.9.', '8.7.5...', '4.5.6.8.', '7---....'] }
 };
 const hz = m => 440 * 2 ** ((m - 69) / 12), note = (s, d) => s.k + s.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7), M = (e, o) => ({ bus: musB, echo: e, ...o });
@@ -109,6 +110,7 @@ const PLAY = {
   klavir: (f, t, d, v) => { tone(f, t, 1.6, 'triangle', .24 * v, f, M(1, { a: .006, q: 1700 })); tone(f * 2, t, .7, 'sine', .07 * v, f * 2, M()); }, hracia: (f, t, d, v) => { tone(f, t, 1.5, 'sine', .2 * v, f, M(1, { a: .004 })); tone(f * 2.76, t, .5, 'sine', .04 * v, f * 2.76, M()); tone(f * 4, t, .2, 'sine', .03 * v, f * 4, M()); },
   oud: (f, t, d, v) => { tone(f * .985, t, .7, 'sawtooth', .13 * v, f, M(1, { a: .005, q: 1900, q2: 500, Q: 2 })); tone(f, t, .5, 'triangle', .13 * v, f, M()); }, steel: (f, t, d, v) => { tone(f, t, .75, 'sine', .27 * v, f, M(1, { a: .005 })); tone(f * 2.01, t, .45, 'sine', .12 * v, f * 2, M()); tone(f * 3.02, t, .2, 'sine', .05 * v, f * 3, M()); }
 };
+PLAY.havaj = (f, t, d, v) => { tone(f * .89, t, .1, 'sine', .17 * v, f, M(0, { a: .02 })); tone(f, t + .07, Math.max(.5, d * 1.1), 'sine', .25 * v, f, M(1, { a: .04, vib: .011, vf: 5.4 })); tone(f * 2, t + .07, Math.max(.35, d * .8), 'triangle', .05 * v, f * 2, M(0, { a: .05, vib: .011, vf: 5.4 })); };
 PLAY.syntak = (f, t, d, v) => { tone(f, t, Math.max(.12, d * .9), 'square', .07 * v, f, M(1, { a: .006, q: 2600, q2: 900, Q: 3 })); tone(f * 2.005, t, Math.max(.1, d * .7), 'sawtooth', .035 * v, f * 2, M(0, { a: .006, q: 3200 })); };
 const bass = (f, t, d, v = 1) => tone(f, t, d, 'sine', .3 * v, f, M(0, { a: .02 })), pad = (L, t, d, v = 1) => L.forEach((f, i) => { tone(f * (1 + (i - 1) * .0015), t, d, 'triangle', .062 * v, f, M(0, { a: d * .35, q: 1100 })); });
 const ACC = { // sprievod jedného taktu: c = tri tóny akordu, e = osminka v sekundách, n = počet osminiek
