@@ -86,6 +86,8 @@ Zdroj aj databáza sú po slovensky. `build.mjs` obalí texty, ktoré sú v slov
 
 Prihlasovanie (`src/prihlas.js`) zapína `ucet: true` v `src/config.js`. Kto hral pred jeho zavedením bez účtu, môže ho odložiť. Prehľad svetov `prehlad.html` stavia `prehlad/build.mjs`; kódy svetov vidí len zariadenie zapísané v databáze v `spravca/`.
 
+Súhrnné počty (`src/sucty.js`): kam sa noví hráči vo verejnej hre dostanú, kde prestanú, čo vyskúšajú a ako dlho vydržia. Do databázy ide len `stat/d/<deň>/g_0<krok>` + 1, kľúče sa zmestia do dnešných pravidiel. Aby sa hráč nerátal dvakrát, má pri postavičke `u/<uid>/p/kr`. Starí hráči a správca sa nerátajú. Nový krok patrí do `KROKY` v `src/sucty.js` a jeho názov do `prehlad/prehlad.js`, názov novej úlohy z tabule do `ULOHY` tamtiež (stráži to `node test/sucty.mjs` v emulátore). Keď sa začne počítať niečo iné, treba upraviť aj `verejna/rodicia*.html`.
+
 ## Hlasy a zvuky
 
 Nič sa nesťahuje okrem nástrojov a dažďa. `src/hlasy.js` skladá hlasy (mrmlanie postáv, jupííí, smiech), `src/rec.js` rozhoduje, čo zaznie pri vete, smajlíku alebo trúbení, a ostatní hráči to počujú podľa vzdialenosti. Skúšky: `node test/hlasy.mjs` (hlasitosť a ukážky), `node test/zvuky-hra.mjs`.
