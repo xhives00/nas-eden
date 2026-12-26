@@ -33,7 +33,7 @@ export function createFlyers(X) {
   W.breh = breh;
   W.off = force => {
     const r = S.ride; if (!r?.let && !r?.l) return false; if (!force) { const mokro = !naObl(S.x) && height(S.x, S.z) < -.35 && X.onPier(S.x, S.z, S.y) == null; if (mokro) { sfx.no(); toast('Pod nami je voda, zosadneš nad pevninou 🌊'); return false; } if (r.let && prek > 2 && alt > .5) { sfx.no(); toast('Tu sa nedá pristáť, nájdi voľnú lúku 🌼'); return false; } }
-    const ide = LIETA[r.let]?.sez && !S.pretek; S.ride = null; dole = hore = 0; breh(); const g = floor(S.x, S.z, S.y); S.pad = S.y - g > 3 ? 1 : 0; S.vy = S.pad ? 2 : 4; if (S.pad) toast('☂️ Zlietame na dáždniku!'); else if (ide && !force) toast('🦌 Rudko odletel späť na námestie'); sfx.pop(); X.push(true); return true;
+    const ide = LIETA[r.let]?.sez && !S.pretek; S.ride = null; dole = hore = 0; breh(); const g = floor(S.x, S.z, S.y); S.pad = S.y - g > 3 ? 1 : 0; S.vy = S.pad ? 2 : 4; if (S.pad && X.dazd.pocet()) toast('☂️ Zlietame na dáždniku!'); else if (ide && !force) toast('🦌 Rudko odletel späť na námestie'); sfx.pop(); X.push(true); return true;
   };
   // riadenie: palec ukazuje smer, zviera sa doň plynulo stočí
   W.move = (dt, dx, dz, l) => {

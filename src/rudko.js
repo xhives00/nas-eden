@@ -1,6 +1,6 @@
 // Santov stratený sob: na námestí je len v decembri, zvyšok roka býva u Santu. Úloha je hneď od začiatku: Nájsť sedem zvončekov, nakŕmiť Rudka a zvládnuť skúšobný let. Odmena lieta a odvezie aj kamaráta.
 import * as T from 'three';
-import { clamp, lerp, angLerp, geo, mat, label, free } from './util.js';
+import { clamp, lerp, angLerp, geo, mat, label, free, citaj } from './util.js';
 import { SPAWN, FARX, BRIDGES, height, deck } from './zem.js'; import { Zver } from './jazda.js'; import { ITEMS } from './data.js'; import { vianoce } from './sezony.js';
 const R = Math.random, TAU = Math.PI * 2, FARBY = ['#ff6b7f', '#ffa53d', '#ffe066', '#6fc96b', '#5bb8f0', '#8f7bf0', '#ff8fd0'], TON = [523, 587, 659, 698, 784, 880, 988], JEDLO = { ovocie: 6, slama: 4, voda: 3 }, CAS = 55, OBR = 14;
 const [mx, mz] = [BRIDGES[5], BRIDGES[6]];
@@ -22,7 +22,7 @@ export function createRudko(X) {
   // 0 nezačaté, 1 hľadanie zvončekov, 2 hladný, 3 skúšobný let, 4 hotovo
   const st = W.st = () => mam() ? 4 : !u().s ? 0 : pocet() < 7 ? 1 : u().s < 2 ? 2 : 3;
   // ---------------- Rudko na námestí ----------------
-  let npc = null, bub = null, bT = 6, privitanie = 7; const hovor = s => { if (bub) { npc.g.remove(bub); free(bub); } bub = label(s, { h: .46 }); bub.position.set(0, 3.05, .5); npc.g.add(bub); bub.t = 3.4; X.rec('rudko', s, dist(NX, NZ)); };
+  let npc = null, bub = null, bT = 6, privitanie = 7; const hovor = s => { if (bub) { npc.g.remove(bub); free(bub); } bub = label(s, { h: .46 }); bub.position.set(0, 3.05, .5); npc.g.add(bub); bub.t = citaj(s, 3.4); X.rec('rudko', s, dist(NX, NZ)); };
   const sob = (dt, on) => { if (!on) { if (npc) npc.g.visible = false; return; } if (!npc) { npc = new Zver('sob', 0, 0, false); npc.g.scale.setScalar(1.35); npc.sc = 1.35; npc.g.position.set(NX, height(NX, NZ), NZ); npc.g.rotation.y = Math.PI + .5; scene.add(npc.g); } npc.g.visible = true; let d = 8, r = Math.PI + .5; for (const o of [X.me, ...others.values()]) { if (!o) continue; const p = o.g.position, e = Math.hypot(p.x - NX, p.z - NZ); if (e < d && e > .5) { d = e; r = Math.atan2(p.x - NX, p.z - NZ); } } npc.g.rotation.y = angLerp(npc.g.rotation.y, r, Math.min(1, dt * 2.4)); npc.update(dt, 0, { eat: st() === 3 && Math.sin(up() / 2600) > .7 }); if (bub && (bub.t -= dt) < 0) { npc.g.remove(bub); free(bub); bub = null; } if ((bT -= dt) < 0) { bT = 9 + R() * 9; if (dist(NX, NZ) < 22) { const L = mam() ? REC2 : REC; hovor(L[Math.floor(R() * L.length)]); if (dist(NX, NZ) < 12) sfx.zvoncek(.5); } } };
   // ---------------- zvončeky ----------------
   const zg = c => { const g = geo([['H', '#ffcf4d', 0, .06, 0, .32, .36, .32], ['D', '#ffcf4d', 0, -.1, 0, .44, .36, .44], ['Q', '#ffb02e', 0, -.27, 0, .4, .4, .22, Math.PI / 2], ['s', '#8a5a3c', 0, -.33, 0, .11], ['t', '#ffb02e', 0, .47, 0, .09, .09, .1], ['s', c, .16, .43, .04, .16, .1, .09, 0, 0, .4], ['s', c, -.16, .43, .04, .16, .1, .09, 0, 0, -.4], ['s', c, 0, .42, .08, .08]]); return g; }; const B = ZV.map(() => null); let cT = 0, rada = null;

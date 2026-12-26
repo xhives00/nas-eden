@@ -64,7 +64,7 @@ export function createPranks(X) {
     const lok = p => o.g.worldToLocal(p.clone()), pal = (x, y, z, dx, dy, dz) => { v0.set(x, y, z); o.g.localToWorld(v0); v1.set(dx, dy, dz).transformDirection(o.g.matrixWorld); luc.set(v0, v1); luc.far = 60; const h = luc.intersectObject(m, true).find(q => q.object.isMesh && q.object.visible); return h && lok(h.point); };
     const k = { o, m, g, c, S, fx, sfx, H, R: B.r, r: Math.min(B.r, 3.2), x: b.x, z: b.z, y: o.g.position.y, y0: b.t === 'molo' ? .75 : 0, sea: !!B.sea, open: op, n: 0, vek: 0, bubQ: 0, txt,
       vrch: () => k.v_ ||= (pal(0, H + 3, 0, 0, -1, 0) || { x: 0, y: H, z: 0 }), celo: q => { for (const y of [q, q * .8, q * .6, .3]) { const p = pal(0, H * y, B.r + 4, 0, 0, -1); if (p) return p; } return { y: H * q, z: B.r * .7 }; }, povrch: (a, q) => pal(Math.cos(a) * (B.r + 3), H * q, Math.sin(a) * (B.r + 3), -Math.cos(a), 0, -Math.sin(a)),
-      bub: s => { if (k.d > 26) return; const l = label(s, { h: .55, size: 40, bg: null, fg: FAR[Math.floor(R() * 6)] }); l.material.depthTest = false; l.position.set(rr(-1, 1), Math.min(H, 5) * .7 + 1, rr(-.5, .5)); g.add(l); (k.B ||= []).push([l, 0]); } };
+      bub: s => { if (k.d > 26) return; const l = label(s, { h: .55, size: 40, bg: null, fg: FAR[Math.floor(R() * 6)] }); l.material.depthTest = false; l.position.set(rr(-1, 1), Math.min(H, 5) * .7 + 1, rr(-.5, .5)); g.add(l); (k.B ||= []).push([l, 0, 1 / Math.max(1, .7 + s.length * .06)]); } };
     k.f = E[druh](k); k.druh = druh; k.bad = b.bad; o.sib = k; L.set(id, k); return k;
   };
   const zrus = (id, k) => { L.delete(id); const o = k.o; if (o.sib === k) o.sib = null; k.mats?.forEach(m => m.dispose()); free(k.g); k.g.removeFromParent(); o.m.position.set(0, 0, 0); o.m.rotation.set(0, 0, 0); };
@@ -73,7 +73,7 @@ export function createPranks(X) {
   W.tick = (dt, t) => {
     const bobj = X.bobj; for (const [id, k] of L) if (bobj.get(id) !== k.o || S.builds[id]?.bad !== k.bad) zrus(id, k); let made = 0;
     for (const id in S.builds) { const b = S.builds[id]; if (!b.bad) continue; const o = bobj.get(id); if (!o?.done || !BUILDS[b.t]) continue; const d = Math.hypot(b.x - S.x, b.z - S.z); if (o.lb) o.lb.visible = d < BUILDS[b.t].r + 13; let k = L.get(id); if (d > 75 || !o.g.visible) { if (k) k.g.visible = false; continue; } if (!k) { if (made++) continue; k = nove(id, o, b); } k.g.visible = true; k.d = d; k.n = Math.min(1, k.n + dt * 2); k.g.rotation.set(0, 0, 0); k.f(t / 1000, Math.min(dt, .1), d < 22 && S.mode === 'play' ? .55 * (1 - d / 24) : 0); if (k.kop > 0) { k.kop -= dt * 5; k.m.rotation.z += Math.sin(k.kop * 20) * .05 * k.kop; }
-      if (k.B) k.B = k.B.filter(q => { q[1] += dt; q[0].position.y += dt * 1.1; q[0].material.opacity = Math.min(1, 2.4 - q[1] * 1.6); if (q[1] < 1.5) return true; k.g.remove(q[0]); free(q[0]); return false; }); }
+      if (k.B) k.B = k.B.filter(q => { q[1] += dt * q[2]; q[0].position.y += dt * 1.1 * q[2]; q[0].material.opacity = Math.min(1, 2.4 - q[1] * 1.6); if (q[1] < 1.5) return true; k.g.remove(q[0]); free(q[0]); return false; }); }
   };
   W.klop = id => { const k = L.get(id); if (k) k.kop = 1; }; W.L = L; W.E = E; return W;
 }

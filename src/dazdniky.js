@@ -3,7 +3,7 @@ import * as T from 'three'; import { geo, hi, mat, lerp, sfx } from './util.js';
 const PI = Math.PI, TAU = PI * 2, R = Math.random, K = '#3a3040', two = f => [...f(1), ...f(-1)], ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * TAU / n, i)).flat();
 // vz vzácnosť, vy ako rýchlo klesá, v ako rýchlo letí dopredu, ob obratnosť, m motor: n koľkokrát, up ako rýchlo stúpa, s koľko sekúnd, dop násobok rýchlosti; nm výška menovky
 export const DAZD = {
-  duha: { n: 'Dúhový dáždnik', i: '☂️', vz: 0, vy: 4.2, v: 7.6, ob: 1, d: 'Ten, ktorý má každý. Poslušný a farebný.' },
+  duha: { n: 'Dúhový dáždnik', i: '☂️', vz: 0, vy: 4.2, v: 7.6, ob: 1, d: 'Darček na uvítanie z Oblačného mesta. Poslušný a farebný.' },
   oblak: { n: 'Obláčikový dáždnik', i: '☁️', vz: 1, vy: 1.7, v: 6.2, ob: .9, d: 'Znáša ťa pomaličky ako pierko a trúsi srdiečka.' },
   padak: { n: 'Padák', i: '🪂', vz: 1, vy: 2.5, v: 8.4, ob: .8, d: 'Veľký ako stan. Klesá pokojne a rozhliadneš sa z neho po celom svete.', nm: 1.5 },
   vrtula: { n: 'Vrtuľový dáždnik', i: '🚁', vz: 2, vy: 3.2, v: 8.6, ob: 1.5, m: { n: 5, up: 6, s: .8, i: '🌀', t: 'Roztočiť' }, d: 'Roztoč vrtuľu a vynesie ťa vyššie. Zatáča na mieste.' },
@@ -36,11 +36,11 @@ export function dazdnik(id = 'duha') {
 }
 // ---------------- hra ----------------
 export function createDazdniky(X) {
-  const { S, fx, toast } = X, W = {}, ja = () => S.players?.[X.net?.uid] || {}, mam = id => id === 'duha' || !!ja().dzd?.[id], pocet = () => DIDS.filter(mam).length; W.mam = mam; W.pocet = pocet; W.vsetko = DIDS.length;
+  const { S, fx, toast } = X, W = {}, ja = () => S.players?.[X.net?.uid] || {}, /* prvý dáždnik je darček na uvítanie v Oblačnom meste, dovtedy ho nikto nemá */ mam = id => !!ja().dzd?.[id] || id === 'duha' && (!!ja().obl?.bol || Object.keys(ja().dzd || {}).length > 0), pocet = () => DIDS.filter(mam).length; W.mam = mam; W.pocet = pocet; W.vsetko = DIDS.length;
   W.typ = () => { const id = ja().dz; return id && mam(id) && DAZD[id] ? id : 'duha'; }; const D = () => DAZD[W.typ()];
   W.vyska = () => Math.max(-1, D().nm || 0); W.kam = () => [D().v * (S.mot > 0 ? D().m?.dop || 1 : 1), D().ob, D().sam || 0];
   // motor sa dá pustiť aj zo zeme: skok a vo vzduchu ešte raz skok
-  W.motor = () => !!D().m;
+  W.motor = () => pocet() > 0 && !!D().m;
   // zvislý pohyb na dáždniku; motor chvíľu ťahá hore, potom sa zase klesá
   W.let = dt => { const d = D(); if (!d.m) S.mot = 0; if (S.mot > 0) { S.mot -= dt; const up = S.y > 135 ? 0 : d.m.up; S.vy = lerp(S.vy, up, 1 - Math.exp(-dt * 6)); if (!S.vy) S.vy = .01; if (R() < dt * 40) { const s = Math.sin(S.r), c = Math.cos(S.r), b = d.chrbat ? .23 : 1.08, q = (R() < .5 ? 1 : -1) * b, w = W.typ() === 'vrtula'; if (w) fx.add(S.x + (R() - .5) * 2, S.y + 3, S.z + (R() - .5) * 2, { vy: -5, l: .4, s: .2, c: '#ffffff', a: .6 }); else fx.add(S.x + c * q - s * (d.chrbat ? .6 : 0), S.y + (d.chrbat ? .1 : 1.2), S.z - s * q - c * (d.chrbat ? .6 : 0), { vy: -4 - R() * 3, vx: (R() - .5) * 1.4, vz: (R() - .5) * 1.4, l: .7, s: .42, gr: 1.1, sh: 4, c: ['#ffffff', '#ffe0a8', '#e9e4ef'][R() * 3 | 0], a: .75 }); } }
     else if (S.vy < -d.vy) S.vy = Math.min(-d.vy, S.vy + 60 * dt); if (W.typ() === 'oblak' && R() < dt * 3) fx.hearts(S.x + (R() - .5), S.y + 2.6, S.z + (R() - .5), 1); };
@@ -52,7 +52,7 @@ export function createDazdniky(X) {
   W.daj = (id, od = '☂️ Nový dáždnik!') => { if (mam(id)) return false; const P = `game/players/${X.net.uid}/`; X.net.set(P + 'dzd/' + id, true); X.net.set(P + 'dz', id); sfx.win(); X.burst(S.x, S.y + 2, S.z, 34, 7); const d = DAZD[id], n = pocet() + (mam(id) ? 0 : 1);
     X.show(() => X.sheet(od, `<div class="prize r${d.vz}"><b>${X.pic('d', id, d.i)}</b><strong>${d.n}</strong><em>${n} z ${DIDS.length} dáždnikov</em></div><p class="note" style="text-align:center">${d.d} ${d.m ? 'Vyskoč a vo vzduchu skoč ešte raz, potom použi veľké tlačidlo.' : 'Otvorí sa sám, keď skočíš z výšky.'}</p><div class="row"><button class="btn" data-a="ok">Super</button><button class="btn soft" data-a="dzd">☂️ Všetky dáždniky</button></div>`, a => { if (a === 'dzd') return X.album.otvor('dzd'); X.closeSheet(); }, 'hold')); return true; };
   // náhodný, ktorý ešte chýba; vzácnejšie chodia menej často
-  W.najdi = (od, max = 3) => { const L = DIDS.filter(id => !mam(id) && DAZD[id].vz <= max); if (!L.length) return false; let s = 0; const w = L.map(id => s += [0, 5, 3, 1.4][DAZD[id].vz]), r = R() * s; return W.daj(L[w.findIndex(v => r < v)], od); };
+  W.najdi = (od, max = 3) => { if (!pocet()) return false; const L = DIDS.filter(id => !mam(id) && DAZD[id].vz <= max); if (!L.length) return false; let s = 0; const w = L.map(id => s += [0, 5, 3, 1.4][DAZD[id].vz]), r = R() * s; return W.daj(L[w.findIndex(v => r < v)], od); };
   // do Oblačného mesta sa žiadny nenájde, potom len bežné a na konci hry aj vzácne; legendárne sú len za hviezdičky
   W.skus = (p, od) => { const max = X.postup.dazd(); return max > 0 && R() < p && W.najdi(od, max); };
   W.CENY = [0, 15, 25, 45]; W.cena = id => W.CENY[DAZD[id].vz];
@@ -61,7 +61,7 @@ export function createDazdniky(X) {
   let det = null; const VZ = ['', 'Bežný', 'Vzácny', 'Legendárny'], pas = (i, v) => `<s>${i}<i style="--v:${Math.round(Math.min(1, v) * 100)}%"></i></s>`;
   const karta = a => id => { const d = DAZD[id], m = mam(id), on = W.typ() === id; return `<button class="pok r${d.vz} ${m ? '' : 'no'} ${on ? 'on' : ''} ${det === id ? 'det' : ''}" data-a="${a}" data-v="${id}">${X.pic('d', id, d.i)}<span>${d.n}</span>${on ? '<em>✓</em>' : ''}</button>`; };
   const detail = () => { if (!det) return '<p class="note">Dáždniky predáva hviezdny obchodík v Oblačnom meste za ⭐. Ťukni na dáždnik a uvidíš, ako lieta.</p>'; const d = DAZD[det], m = mam(det), on = W.typ() === det; return `<div class="deta r${d.vz}"><div class="${m ? '' : 'no'}">${X.pic('d', det, d.i)}</div><div><strong>${d.n}</strong> <i>${VZ[d.vz]}</i><p>${d.d}</p><div class="zv" style="padding:0;background:none"><u>${pas('💨', d.v / 17)}${pas('🪶', 1.5 / d.vy)}${pas('↩️', d.ob / 1.7)}${d.m ? pas('🔥', d.m.n * d.m.up * d.m.s / 42) : ''}</u></div></div>${m ? `<button class="btn ${on ? 'soft' : ''}" data-a="dz1" data-v="${det}">${on ? 'Vybraný ✓' : 'Vybrať'}</button>` : ''}</div>`; };
-  X.albumy.push({ id: 'dzd', i: '☂️', n: 'Dáždniky', c: () => `${pocet()}/${DIDS.length}`, html: () => `<div class="stp">${detail()}</div><div class="pok-g">${DIDS.map(karta('dz0')).join('')}</div>`, act: (a, v) => { if (a === 'dz0') { det = v; return true; } if (a === 'dz1') { zvol(v); return true; } } });
+  X.albumy.push({ id: 'dzd', vid: () => pocet() > 0, i: '☂️', n: 'Dáždniky', c: () => `${pocet()}/${DIDS.length}`, html: () => `<div class="stp">${detail()}</div><div class="pok-g">${DIDS.map(karta('dz0')).join('')}</div>`, act: (a, v) => { if (a === 'dz0') { det = v; return true; } if (a === 'dz1') { zvol(v); return true; } } });
   W.bag = () => `<p class="note">Ťukni na dáždnik a budeš na ňom zlietať z výšky.</p><div class="pok-g">${DIDS.filter(mam).map(karta('dz1')).join('')}</div><div class="row"><button class="btn soft" data-a="dzd">☂️ Všetkých ${DIDS.length} dáždnikov</button></div>`;
   W.act = (a, v) => { if (a === 'dz1') { zvol(v); setTimeout(() => X.batoh.sheet(), 60); return true; } if (a === 'dzd') { X.album.otvor('dzd'); return true; } return false; };
   // čo vidia ostatní: ktorý dáždnik a či ide motor

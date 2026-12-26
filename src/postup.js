@@ -19,7 +19,7 @@ export function createPostup(X) {
   W.suroviny = od => { const k = W.kde(), L = BALIK[k && R() < .3 ? k - 1 : k], q = L[Math.floor(R() * L.length)]; for (const a in q) a === 'hv' ? X.net.inc(P() + 'obl/h', q[a]) : X.net.inc('game/store/' + a, q[a]); X.fly(Object.entries(q).map(([a, n]) => `+${n} ${a === 'hv' ? '⭐' : ITEMS[a][1]}`).join(' ')); toast(`${od} ${popis(q)}`, 'big'); return q; };
   // jeden nález. T: nadpisy podľa toho, čo z neho vypadne; ist = 1 znamená, že to určite nebudú suroviny
   W.nalez = (T, ist = 0) => {
-    const s = SANCE[W.kde()], n = ja().smola || 0, spolu = s.p + s.m + s.dz, r = R() * (ist || n >= s.ist - 1 ? spolu : 1), poklad = () => X.album.odmena('truhla', T.p, s.r), nastroj = () => X.muzika.najdi(T.m), dazdnik = () => s.d > 0 && X.dazd.najdi(T.d, s.d);
+    const s = SANCE[W.kde()], n = ja().smola || 0, spolu = s.p + s.m + s.dz, r = R() * (ist || n >= s.ist - 1 ? spolu : 1), poklad = () => X.album.odmena('truhla', T.p, s.r), /* prvý nástroj je za úlohu z tabule (src/ulohy.js); kto ju vynechá, nájde ho až na mori */ nastroj = () => (X.muzika.pocet() > 0 || W.kde() > 0) && X.muzika.najdi(T.m), dazdnik = () => s.d > 0 && X.dazd.najdi(T.d, s.d);
     const L = r < s.dz ? [dazdnik, poklad, nastroj] : r < s.dz + s.m ? [nastroj, poklad] : r < spolu ? [poklad, nastroj] : [];
     if (L.some(f => f())) { if (n) X.net.set(P() + 'smola', 0); return true; }
     X.net.set(P() + 'smola', n + 1); W.suroviny(T.s); return false;

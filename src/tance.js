@@ -1,6 +1,6 @@
 // Tanečné figúry. Hulu naučia ostrovania na Rajskom ostrove za hostinu, ostatné DJ Ponožka na ostrove škriatkov za ⭐. Hráč má v players/<uid>/tc/<tanec> true.
 // Všetci tancujú podľa toho istého času servera, takže kto spustí rovnaký tanec, tancuje presne s ostatnými. Vidno ich cez pohyb 'tc:<tanec>'.
-import { hash } from './util.js'; import { nota, pripravNastroj } from './zvuky.js'; import { FARX, isleById, OBEC } from './zem.js';
+import { hash } from './util.js'; import { nota, pripravNastroj } from './zvuky.js'; import { FARX, isleById, OBEC } from './zem.js'; import { DJZ } from './disko.js';
 export const TANCE = {
   hula: { n: 'Hula', i: '🌺', d: 'Vlníš sa ako palma vo vetre.', raj: 1 },
   vlnka: { n: 'Vlnka', i: '🌊', c: 20, d: 'Vlna prejde z jednej ruky do druhej.' },
@@ -59,11 +59,15 @@ export function createTance(X) {
     hudba();
   };
   // ---------------- výber v okne 💬 ----------------
-  W.html = () => { const L = W.zname(); return `<h3>🕺 Tance</h3>${L.length ? `<div class="vety">${L.map(id => `<button class="btn soft" data-a="tc" data-v="${id}">${TANCE[id].i} ${TANCE[id].n}</button>`).join('')}</div>` : ''}${L.length < TIDS.length ? `<p class="note">${L.length ? '' : 'Zatiaľ žiadny nevieš. '}${viem('hula') ? '' : 'Hulu ťa naučia na Rajskom ostrove 🌺. '}Ďalšie tance učí DJ Ponožka na Ostrove škriatkov za ⭐.</p>` : ''}`; };
+  W.vidno = () => !!ja().bskr || W.pocet() > 0; // tance sa ukážu, až keď hráč objaví Ostrov škriatkov (alebo už nejaký vie)
+  const kdeT = id => TANCE[id].raj ? 'Učia ho na Rajskom ostrove za hostinu 🌺' : `Učí ho DJ Ponožka na Ostrove škriatkov za ⭐ ${TANCE[id].c}`;
+  W.bag = () => { const L = W.zname(), N = TIDS.filter(id => !viem(id)); return `${L.length ? `<p class="note">Ťukni na tanec a postavička zatancuje. Kto sa pridá rovnakým tancom, tancuje presne s tebou.</p><div class="blds">${L.map(id => `<div class="jz"><b>${TANCE[id].i}</b><div><strong>${TANCE[id].n}</strong><small>${TANCE[id].d}</small></div><button class="btn" data-a="tanc" data-v="${id}">Zatancovať</button></div>`).join('')}</div>` : '<p class="note">Zatiaľ nevieš žiadny tanec. Tu je zoznam všetkých, ktoré sa dajú naučiť.</p>'}${N.length ? `<h3>Čo sa ešte dá naučiť</h3>${N.map(id => `<div class="jz no"><b>${TANCE[id].i}</b><div><strong>${TANCE[id].n}</strong><small>${kdeT(id)}</small></div></div>`).join('')}` : ''}`; };
+  W.batoh = (a, id) => { if (a !== 'tanc') return false; X.closeSheet(); W.zac(id); return true; };
+  W.html = () => { if (!W.vidno()) return ''; const L = W.zname(); return `<h3>🕺 Tance</h3>${L.length ? `<div class="vety">${L.map(id => `<button class="btn soft" data-a="tc" data-v="${id}">${TANCE[id].i} ${TANCE[id].n}</button>`).join('')}</div>` : ''}${L.length < TIDS.length ? `<p class="note">${L.length ? '' : 'Zatiaľ žiadny nevieš. '}${viem('hula') ? '' : 'Hulu ťa naučia na Rajskom ostrove 🌺. '}Ďalšie tance učí DJ Ponožka na Ostrove škriatkov za ⭐.</p>` : ''}`; };
   // ---------------- DJ Ponožka ----------------
-  const SKR = isleById('skr'), PQ = OBEC.find(o => o[0] === 'parket'), DJ = (() => { const s = Math.sin(PQ[4]), c = Math.cos(PQ[4]), z = -4.5; return [SKR.x + PQ[1] + z * s, SKR.z + PQ[2] + z * c]; })(); W.dj = DJ;
-  W.near = () => S.ride || S.mode !== 'play' || Math.hypot(S.x - DJ[0], S.z - DJ[1]) > 4.1 ? null : { i: '🎧', n: 'DJ Ponožka', f: () => { sfx.hm(1.2); X.show(W.obchod); } };
+  const SKR = isleById('skr'), PQ = OBEC.find(o => o[0] === 'parket'), DJ = (() => { const s = Math.sin(PQ[4]), c = Math.cos(PQ[4]), z = DJZ; return [SKR.x + PQ[1] + z * s, SKR.z + PQ[2] + z * c]; })(); W.dj = DJ;
+  W.near = () => { const D = X.djKde?.(); return !D || S.ride || S.mode !== 'play' || Math.hypot(S.x - D[0], S.z - D[1]) > 4.3 ? null : { i: '🎧', n: 'DJ Ponožka', f: () => { sfx.hm(1.2); X.show(W.obchod); } }; };
   W.obchod = () => X.sheet('🎧 Tanečná škola DJ-a Ponožku', `<p>„Dunc, dunc! Naučím ťa figúry, z ktorých spadnú ponožky. Ale zadarmo to nebude.“</p><p class="note">Máš <b>${hv()} ⭐</b>. Hviezdičky sú z Oblačného mesta a z dráh na Trampolínovom ostrove. Vieš ${W.pocet()} z ${TIDS.length} tancov.</p><div class="blds">${TIDS.filter(id => TANCE[id].c).map(id => { const q = TANCE[id], ma = viem(id); return `<div class="bld tn"><b>${q.i}</b><div><strong>${q.n}</strong><p>${q.d}</p><div class="chips"><span class="chip ${ma || hv() >= q.c ? 'ok' : ''}">${ma ? '✓ vieš' : `⭐ ${q.c}`}</span></div><div class="row"><button class="btn soft" data-a="uk" data-v="${id}">👀 ${ma ? 'Zatancovať' : 'Skúsiť'}</button>${ma ? '' : `<button class="btn" data-a="kup" data-v="${id}">Naučiť sa</button>`}</div></div></div>`; }).join('')}</div>`, (a, id) => { const q = TANCE[id]; if (!q) return; if (a === 'uk') { X.closeSheet(); W.zac(id, !viem(id)); return; } if (a !== 'kup' || viem(id)) return; if (hv() < q.c) { sfx.no(); toast(`Chýba ti ešte ${q.c - hv()} ⭐. Hviezdičky sa zbierajú v oblakoch a na trampolínach.`); return; } X.net.inc(`game/players/${X.net.uid}/obl/h`, -q.c); W.oslava(id); });
-  W.oslava = id => { const q = TANCE[id]; W.nauc(id); X.closeSheet(); sfx.win(); X.burst(S.x, S.y + 2, S.z, 36, 7); toast(`${q.i} Už vieš tanec ${q.n}! Zatancuješ si cez 💬 kedykoľvek a uvidia ťa všetci.`, 'big'); setTimeout(() => W.zac(id), 500); };
+  W.oslava = id => { const q = TANCE[id]; W.nauc(id); X.closeSheet(); sfx.win(); X.burst(S.x, S.y + 2, S.z, 36, 7); toast(`${q.i} Už vieš tanec ${q.n}! Zatancuješ si z batoha 🎒 alebo cez 💬 a uvidia ťa všetci.`, 'big'); setTimeout(() => W.zac(id), 500); };
   return W;
 }

@@ -1,6 +1,6 @@
 // Ostrov škriatkov: dom hore nohami, topánka na bývanie, popletené tabuľky a škriatkovia, ktorí sa zakrádajú za chrbtom.
 import * as T from 'three';
-import { clamp, hash, angLerp, geo, mat, label, free, smooth } from './util.js';
+import { clamp, hash, angLerp, geo, mat, label, free, smooth, citaj } from './util.js';
 import { isleById, OBEC, FARX } from './zem.js'; import { dom } from './domy.js'; import { Dav } from './skriatok.js';
 const R = Math.random, PI = Math.PI;
 // [x, z od stredu ostrova, natočenie, dva riadky]; tabuľka sa posunie na najbližšie voľné miesto
@@ -24,7 +24,7 @@ export function createNaopak(X) {
     const M = new T.MeshLambertMaterial({ map: Object.assign(new T.CanvasTexture(c), { colorSpace: T.SRGBColorSpace, anisotropy: 4 }), transparent: true }), post = geo([['c', '#a87448', 0, .75, -.1, .09, 1.9, .09], ['b', '#e0ad78', 0, 1.62, 0, 2.5, .8, .13], ['b', '#c98d5a', 0, 2.02, 0, 2.6, .08, .18], ['b', '#c98d5a', 0, 1.22, 0, 2.6, .08, .18], ['s', '#ff6f91', 1.16, 2.1, 0, .11], ['s', '#6fd0e8', -1.16, 2.1, 0, .09]]);
     tabs.forEach((t, i) => { const q = new T.Group(), m = new T.Mesh(post, mat), p = new T.PlaneGeometry(2.4, .68), a = p.attributes.uv, n = tabs.length; for (let j = 0; j < a.count; j++) a.setY(j, 1 - (i + 1 - a.getY(j)) / n); m.castShadow = true; q.add(m); const w = new T.Mesh(p, M); w.position.set(0, 1.62, .072); q.add(w); q.position.set(t.x, height(t.x, t.z), t.z); q.rotation.set((hash(i, 4) - .5) * .12, t.r, (i % 2 ? 1 : -1) * (.06 + hash(i, 3) * .1)); gg.add(q); }); yield; lud = new Dav(scene, LUD.length + 1, low, 'dolu'); five = new Dav(scene, KTO, low, 'hore'); lud.p = LUD.map(L => { const [x, z] = loc(L[0], L[1], L[3]); return { x, z, y: L[0] === 'skrsnura' || L[0] === 'skrbota' ? gg.children[L[0] === 'skrsnura' ? 2 : 1].position.y + L[2] : height(x, z), r: at[L[0]].r + L[4], q: 3 + R() * 5 }; }); scene.add(g = gg); plan = null;
   };
-  const speak = (o, txt, h = 2.6) => { if (sp) { scene.remove(sp.m); free(sp.m); } const m = label(txt, { h: .74 }); m.position.set(o.x, o.y + h, o.z); scene.add(m); sp = { m, t: Math.max(2.6, txt.length * .085), o, h }; };
+  const speak = (o, txt, h = 2.6) => { if (sp) { scene.remove(sp.m); free(sp.m); } const m = label(txt, { h: .74 }); m.position.set(o.x, o.y + h, o.z); scene.add(m); sp = { m, t: citaj(txt), o, h }; };
   // ---------------- „cukor, káva, limonáda“: hýbu sa, len keď sa nikto nepozerá ----------------
   const KTO = low ? 3 : 5, Z = Array.from({ length: KTO }, (_, i) => ({ i, k: 'skryty', t: 2 + i * 3 + R() * 3, x: 0, z: 0, y: 0, r: 0, c: 0, p: 0 })), vidim = o => Math.cos(Math.atan2(o.x - S.x, o.z - S.z) - S.r) > .2;
   const utec = o => { o.k = 'uteka'; o.t = 0; o.away = Math.atan2(o.x - S.x, o.z - S.z) + (R() - .5) * .9; };
@@ -56,7 +56,7 @@ export function createNaopak(X) {
     lud.p.forEach((p, i) => { const m = LUD[i][5], n = dist(p.x, p.z), j = p.joy = Math.max(0, (p.joy || 0) - dt), hop = (j ? Math.abs(Math.sin(t / 95)) * .4 : 0) + X.hop(p.x, p.z), r = n < 8 && m !== 'visi' ? Math.atan2(S.x - p.x, S.z - p.z) : p.r + Math.sin(t / 1500 + i) * .4; p.a = angLerp(p.a ?? r, r, Math.min(1, dt * 5)); if (m === 'visi') lud.set(i, p.x, p.y + Math.sin(t / 700) * .04, p.z, p.r, 1.35, PI + Math.sin(t / 640) * .16, Math.sin(t / 900) * .1); else lud.set(i, p.x, p.y + hop, p.z, p.a, 1.45, m === 'sedi' ? -.12 : 0, Math.sin(t / 520 + i) * .07); if (n < 9 && !sp && (p.q -= dt) < 0 && play()) { p.q = 9 + R() * 9; speak(p, X.any(LUD[i][6]), m === 'visi' ? .5 : 2.5); } });
     { const x = I.x - 12 + Math.sin(t / 4200) * 1.5, z = I.z + 16 + Math.cos(t / 5100) * 1.4; lud.set(LUD.length, x, .16 + Math.sin(t / 700) * .05, z, t / 6000, 1.4, -1.35, Math.sin(t / 900) * .1); if (R() < dt * .8) fx.ripple(x, z, .7); } lud.end(); dav(dt, t);
   };
-  W.solid = (x, z) => { if (Math.abs(x - I.x) > 60 || Math.abs(z - I.z) > 60) return [x, z]; for (const [a, b, r] of [...hard, ...tabs.map(t => [t.x, t.z, .25])]) { const dx = x - a, dz = z - b, d = Math.hypot(dx, dz), q = r + .4; if (d < q && d > .001) { x = a + dx / d * q; z = b + dz / d * q; } } return [x, z]; };
+  W.solid = (x, z) => { if (Math.abs(x - I.x) > 60 || Math.abs(z - I.z) > 60) return [x, z]; for (const [a, b, r] of [...hard.slice(0, -1) /* parket si stráži skriatkovia.js */, ...tabs.map(t => [t.x, t.z, .25])]) { const dx = x - a, dz = z - b, d = Math.hypot(dx, dz), q = r + .4; if (d < q && d > .001) { x = a + dx / d * q; z = b + dz / d * q; } } return [x, z]; };
   W.block = (x, z, r) => Math.abs(x - I.x) < 70 && Math.abs(z - I.z) < 70 && (OBEC.some(o => Math.hypot(I.x + o[1] - x, I.z + o[2] - z) < o[3] + r + .4) || tabs.some(t => Math.hypot(t.x - x, t.z - z) < r + 1.2));
   W.clear = () => dist(I.x, I.z) < 90 ? [...OBEC.filter(o => o[0] !== 'prvy' && o[0] !== 'skrsnura').map(o => [I.x + o[1], I.z + o[2], o[0] === 'parket' ? 4.1 : o[3] * .85]), [DX, DZ, .8]] : [];
   W.state = () => ({ Z, tabs, lud, at, hard, dig: [DX, DZ], g }); return W;

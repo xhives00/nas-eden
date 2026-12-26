@@ -1,0 +1,98 @@
+// Model škriatkovskej diskotéky: parket, pult DJ-a, reproduktory s očami, oblúk z dvoch stromov a na ňom na reťazi zrkadlová guľa.
+// Súradnice sú od stredu parketu, +z je smer k tancujúcim. Rovnaký model stojí v lese aj na Ostrove škriatkov.
+import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { geo, mat } from './util.js'; import { blob, E, C, B } from './blob.js'; import { litM } from './domy.js'; import { DECO } from './priroda.js'; import { Dav } from './skriatok.js';
+const PI = Math.PI, PI2 = PI * 2, K = '#3a3040', two = f => [...f(1), ...f(-1)], rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat(), R = Math.random;
+export const HALF = 2.86, TILE = HALF * 2 / 7, GULA = 4.35, PULT = -HALF - .95, DJZ = -HALF - 1.78, DJY = .36, CLR = ['#ff4f9a', '#ffd23f', '#3fd0ff', '#7bea6a', '#b06bff', '#ff8a3d'].map(c => new T.Color(c)), OFF = new T.Color('#4a4360');
+// kadiaľ sa nedá prejsť: pult s reproduktormi (polovičná šírka, zadok, predok) a štyri stĺpy [x, z, polomer]
+const ZA = -HALF - 2.45, PRED = -HALF - .42, SIR = 3.3, STLP = [...two(s => [[3.9 * s, -.1, .36]]), ...two(s => [[3.62 * s, 3.5, .3]])];
+export const prekaza = (x, z, r) => Math.abs(x) < SIR + r && z > ZA - r && z < PRED + r || STLP.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + r);
+// vytlačí hráča z prekážky, súradnice sú v smere parketu
+export const vytlac = (x, z, r = .4) => { if (Math.abs(x) < SIR + r && z > ZA - r && z < PRED + r) { const d = [SIR + r - x, SIR + r + x, PRED + r - z, z - ZA + r], i = d.indexOf(Math.min(...d)); if (i < 2) x = (i ? -1 : 1) * (SIR + r); else z = i === 2 ? PRED + r : ZA - r; } for (const [a, b, q] of STLP) { const u = x - a, v = z - b, d = Math.hypot(u, v); if (d < q + r && d > .001) { x = a + u / d * (q + r); z = b + v / d * (q + r); } } return [x, z]; };
+const cesta = (x, z, a, D = 17) => { for (let t = 0; t < D; t += .4) if (prekaza(x + Math.sin(a) * t, z + Math.cos(a) * t, .32)) return false; return true; };
+// smer, ktorým sa dá z miesta odísť bez toho, aby niekto prebehol cez pult; čo najbližšie k želanému
+export const smer = (x, z, a) => { for (let i = 0; i < 24; i++) { const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .26; if (cesta(x, z, q)) return q; } return a; };
+// miesta na tanec: od stredu von, nikto nestojí v pulte, v stĺpe ani na hrane parketu. Nulté miesto má DJ. [x, z, odkiaľ príde]
+export const miesta = n => { const L = [[0, DJZ, PI]]; for (let j = 0; L.length < n; j++) { const q = .8 * Math.sqrt(j + .3), a = j * 2.4 + .7, x = Math.sin(a) * q, z = Math.cos(a) * q + .2, e = Math.max(Math.abs(x), Math.abs(z)); if (prekaza(x, z, .66) || e > HALF - .1 && e < HALF + .72) continue; L.push([x, z, smer(x, z, Math.atan2(x, z))]); } return L; };
+// zrkadielka: každé je rovné a leskne sa celé naraz, farbu odlesku počíta program z vymyslených svetiel
+export const cas = { value: 0 }; let zm = null;
+export const zrkM = () => zm ||= (() => { const m = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }); m.onBeforeCompile = s => { s.uniforms.uT = cas; s.vertexShader = 'uniform float uT;varying vec3 vG;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+mat4 zM=modelMatrix;
+#ifdef USE_INSTANCING
+zM=modelMatrix*instanceMatrix;
+#endif
+vec3 zN=normalize(mat3(zM)*normal),zR=reflect(normalize((zM*vec4(position,1.)).xyz-cameraPosition),zN);float zS=sin(zR.x*7.+uT*1.7)*sin(zR.z*8.-uT*1.2)*sin(zR.y*6.+uT*.8);
+vG=vec3(.4,.42,.5)+.42*max(0.,zR.y)+smoothstep(.12,.55,abs(zS))*(.35+.95*(.5+.5*cos(6.2832*(zR.x*.6+zR.z*.45+uT*.05+vec3(0.,.33,.67)))));`); s.fragmentShader = 'varying vec3 vG;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=vG;'); }; return m; })();
+const V = new T.Vector3(), U = new T.Vector3(), N = new T.Vector3(), HORE = new T.Vector3(0, 1, 0), tc = new T.Color();
+// plôšky na guli s polomerom r: vyber(smer) povie, do ktorej kôpky plôška patrí (-1 = vynechať). Na konci je tmavé jadro.
+const plosky = (r, t, vyber, jadro) => { const Q = [], n = Math.round(PI * r / t); for (let i = 0; i <= n; i++) { const th = i / n * PI, m = Math.max(1, Math.round(PI2 * Math.sin(th) * r / t)); for (let j = 0; j < m; j++) { const a = (j + (i % 2) * .5) / m * PI2; N.set(Math.sin(th) * Math.sin(a), Math.cos(th), Math.sin(th) * Math.cos(a)); const k = vyber(N); if (k >= 0) Q.push([k, N.clone()]); } } Q.sort((a, b) => a[0] - b[0]);
+  const P = [], O = [], F = [], I = []; for (const [, q] of Q) { U.copy(HORE).cross(q); if (U.lengthSq() < .001) U.set(1, 0, 0); U.normalize(); V.copy(q).cross(U).normalize(); const v = .8 + R() * .2, b = P.length / 3, h = t * .455; tc.setRGB(v, v, v * 1.02); if (R() < .1) tc.lerp(CLR[Math.floor(R() * 6)], .4); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(q.x * r + (U.x * x + V.x * y) * h, q.y * r + (U.y * x + V.y * y) * h, q.z * r + (U.z * x + V.z * y) * h); O.push(q.x, q.y, q.z); F.push(tc.r, tc.g, tc.b); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(O, 3)); g.setAttribute('color', new T.Float32BufferAttribute(F, 3)); g.setIndex(I); const o = mergeGeometries([jadro, g]); o.zac = jadro.index.count; o.kop = Q.map(q => q[0]); return o; };
+const DIERY = [[.6, .35, .72], [-.75, .1, .65], [-.2, -.55, .8], [.9, -.2, -.35], [-.45, .5, -.74]].map(q => new T.Vector3(...q).normalize());
+// kúsok gule, ktorý z nej vypadol
+export const zrkadielko = () => plosky(1.5, .24, n => n.z > .93 && Math.abs(n.x) < .33 && Math.abs(n.y) < .33 ? 0 : -1, geo([['e', '#4a4170', 0, 0, 1.36, .86, .86, .16]])).translate(0, 0, -1.4);
+const LIS = ['#5fae58', '#7cc46a', '#93d67f'], OBLUK = [[3.85, -1.5, .4], [3.95, 1.5, .29], [3.62, 3.7, .25], [2.35, 5.35, .22], [0, 5.92, .2]], naObluku = u => { const q = u * 3.999, i = Math.floor(q), f = q - i, a = OBLUK[i], b = OBLUK[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+const model = low => {
+  const vrstvy = [
+    // oblúk: dva stromy, ktoré sa hore objímu
+    [...two(s => [...rep(4, i => { const a = OBLUK[i], b = OBLUK[i + 1]; return [C(a[0] * s, a[1], -.1, a[2], b[0] * s, b[1], -.1, b[2], { c: i % 2 ? '#bd8a5c' : '#ad7b4d', k: .12 })]; }), ...rep(3, i => [C(3.85 * s, .1, -.1, .2, (3.85 + Math.cos(i * 2.1 + .4) * .62) * s, -.45, -.1 + Math.sin(i * 2.1 + .4) * .62, .12, { c: '#a06f45', k: .12 })]), C(3.72 * s, 3.2, -.1, .1, 4.35 * s, 3.95, .1, .05, { c: '#ad7b4d', k: .08 })])],
+    // lístie
+    [...two(s => [[4.38, 4.05, .12, .36], [3.55, 4.15, -.2, .34], [2.75, 5.15, .08, .36], [1.75, 5.72, -.22, .32], [.75, 6.02, .02, .3]].flatMap(([x, y, z, r], i) => [E(x * s, y, z, r, r * .74, r, { c: LIS[i % 3], k: .1 }), E((x + r * .75) * s, y - .1, z + .16, r * .62, r * .5, r * .6, { c: LIS[(i + 1) % 3], k: .1 }), E((x - r * .7) * s, y + .02, z - .14, r * .6, r * .48, r * .62, { c: LIS[(i + 2) % 3], k: .1 })]))],
+    // pult z hrubého kmeňa a stupienok, na ktorom stojí DJ
+    [B(0, -.1, PULT, 1.72, 1, .5, { c: '#a8703f', r: .24 }), ...two(s => [E(1.45 * s, -.1, PULT + .42, .5, .28, .3, { c: '#8f5c33', k: .12 })]), B(0, -.62, DJZ - .1, 1.05, .98, .55, { c: '#8f5c33', r: .16, k: .05 })], [B(0, 1, PULT, 1.94, .1, .64, { c: '#f3d6a4', r: .09 })],
+    // reproduktory: dolu veľké ústa, hore oči
+    ...[1, -1].map(s => [B(2.64 * s, .22, PULT, .62, 1.05, .52, { c: s > 0 ? '#6f5bb8' : '#4f7fc9', r: .26 }), B(2.64 * s, 1.72, PULT, .54, .52, .46, { c: s > 0 ? '#8a76d2' : '#6b9ae0', r: .26, k: .03 })]),
+    // svietiace hríby na predných rohoch
+    [...two(s => [C(3.62 * s, -1.2, 3.5, .2, 3.6 * s, .98, 3.5, .13, { c: '#fff1da', k: .05 }), E(3.98 * s, -.05, 3.3, .1, .3, .1, { c: '#fff1da' })])]
+  ];
+  const D = HALF + .3, tvrde = [['b', '#4d3f80', 0, -.98, 0, D * 2, 2.08, D * 2], ['b', '#6b59a6', 0, -.55, D + .3, 2.5, .8, .72],
+    // pult: panel, gramofóny, mixér, trúba gramofónu, limonáda a zabudnutá ponožka
+    ['e', '#2b2442', 0, .42, PULT + .47, 2.62, .74, .1], ...two(s => [['e', '#4b3f70', .84 * s, 1.13, PULT, .92, .12, .86], ['c', '#8a7ab8', 1.2 * s, 1.24, PULT - .3, .06, .12, .06], ['e', '#d8d4ea', 1.1 * s, 1.27, PULT - .1, .05, .04, .46, 0, .35 * s]]), ['e', '#6a5a94', 0, 1.13, PULT, .58, .12, .8], ...rep(6, i => [['c', ['#ff6b9a', '#ffd84a', '#6fd8ff'][i % 3], (i % 3 - 1) * .15, 1.21, PULT - .2 + Math.floor(i / 3) * .19, .045, .06, .045]]), ...rep(3, i => [['e', '#ffffff', (i - 1) * .15, 1.2, PULT + .24 - (i % 2) * .06, .07, .05, .05]]),
+    ['c', '#d9a441', 1.72, 1.25, PULT - .1, .04, .4, .04], ['k', '#ffcf4d', 1.78, 1.62, PULT + .08, .3, .42, .3, -PI * .62, 0, -.25], ['c', '#fff6d8', -1.7, 1.24, PULT + .12, .13, .3, .13], ['c', '#ffd84a', -1.7, 1.25, PULT + .12, .115, .33, .115], ['c', '#ff6f91', -1.66, 1.5, PULT + .12, .02, .3, .02, 0, 0, -.25], ['e', '#ff6f91', -1.18, .84, PULT + .56, .22, .42, .12], ['e', '#ffffff', -1.18, .98, PULT + .565, .23, .09, .125], ['s', '#ff6f91', -1.1, .64, PULT + .6, .2, .11, .1],
+    // tváre a čiapky reproduktorov
+    ...two(s => { const x = 2.64 * s, c = s > 0 ? '#e8413f' : '#ffb52e'; return [...two(q => [['s', '#ffffff', x + .21 * q, 1.86, PULT + .43, .17, .19, .09], ['s', K, x + .19 * q - .04 * s, 1.85, PULT + .51, .085, .105, .045], ['l', '#ffffff', x + .19 * q - .04 * s + .03, 1.9, PULT + .55, .03], ['s', '#ff9eb5', x + .36 * q, 1.62, PULT + .43, .09, .06, .04]]), ['s', '#ff9eb5', x, 1.66, PULT + .47, .08, .06, .06], ['k', c, x, 2.62, PULT, .42, .86, .42, -.08, 0, -.12 * s], ['t', '#ffffff', x, 2.24, PULT, .4, .4, .32, PI / 2], ['s', '#ffffff', x + .06 * s, 3.08, PULT - .04, .13]]; }),
+    // tabuľa nad DJ-om, na nej svieti ponožka
+    ...two(s => [['c', '#8a5d38', 1.02 * s, .9, -HALF - 2.28, .085, 4.2, .085], ['s', '#ffcf4d', 1.02 * s, 3.02, -HALF - 2.28, .13]]), ['b', '#2f2650', 0, 2.62, -HALF - 2.26, 2.5, 1.36, .2], ['b', '#6b59a6', 0, 2.62, -HALF - 2.32, 2.7, 1.54, .16],
+    // záves gule: objímka na oblúku a poriadna reťaz
+    ['C', '#ffcf4d', 0, 5.86, -.1, .27, .34, .27, 0, 0, PI / 2], ['C', '#e0a92e', 0, 5.62, -.05, .15, .16, .15], ...rep(6, i => [['r', '#ffdf80', 0, 5.5 - i * .075, -.02, .07, .07, .1, 0, i % 2 ? PI / 2 : 0]]), ['C', '#ffcf4d', 0, GULA + .74, 0, .24, .1, .24], ['s', '#e0a92e', 0, GULA + .8, 0, .13, .1, .13],
+    ...two(s => [['H', s > 0 ? '#ff8fc4' : '#7fdcff', 3.98 * s, .18, 3.3, .22, .18, .22], ['l', '#ffffff', 4.04 * s, .33, 3.42, .045], ['H', '#e8544f', 4.24 * s, 1.0, .08, .2, .17, .2], ['l', '#ffffff', 4.32 * s, 1.13, .17, .04], ['H', '#e8544f', 3.7 * s, 2.25, .24, .15, .13, .15]])];
+  const g = mergeGeometries([...vrstvy.map((l, i) => { const b = blob(l, { cell: [.15, .15, .15, .12, .15, .15, .11][i] * (low ? 1.35 : 1) }).geo; b.deleteAttribute('fur'); return b; }), geo(tvrde)]);
+  const svet = geo([...two(s => [['H', s > 0 ? '#ff9ad0' : '#8fe6ff', 3.6 * s, .95, 3.5, .52, .42, .52], ...rep(5, i => [['l', '#ffffff', 3.6 * s + Math.sin(i * 1.3) * .33, 1.2 + (i % 2) * .08, 3.5 + Math.cos(i * 1.3) * .33, .075]]), ['e', '#ff9ad0', D * s, -.02, 0, .07, .07, D * 2], ['e', '#8fe6ff', 0, -.02, D * s, D * 2, .07, .07]]),
+    ['e', '#ff5fa8', -.1, 2.78, -HALF - 2.14, .38, .78, .07], ['e', '#ffffff', -.1, 3.08, -HALF - 2.12, .44, .16, .08], ['e', '#ffd84a', -.1, 2.84, -HALF - 2.115, .39, .1, .08], ['s', '#ff5fa8', -.08, 2.4, -HALF - 2.14, .22, .2, .05], ['e', '#ff5fa8', .16, 2.36, -HALF - 2.14, .6, .3, .07], ['s', '#ffd84a', .44, 2.36, -HALF - 2.125, .17, .15, .05],
+    ...[[-.82, 2.5, '#6fd8ff'], [.86, 2.72, '#ffd84a']].flatMap(([x, y, c]) => [['s', c, x - .1, y - .12, -HALF - 2.14, .11, .09, .05], ['e', c, x - .01, y + .12, -HALF - 2.14, .045, .5, .05], ['e', c, x + .08, y + .32, -HALF - 2.14, .22, .08, .05, 0, 0, -.4]])]);
+  return { g, svet };
+};
+export function postavDisko(scene, NUM, low) {
+  const g = new T.Group(), add = (q, m = mat, o = g) => { const n = new T.Mesh(q, m); o.add(n); return n; }, inst = (q, m, n, o = g) => { const k = new T.InstancedMesh(q, m, n); o.add(k); return k; }, m4 = new T.Matrix4(), biela = () => new T.MeshBasicMaterial({ vertexColors: true }), glow = o => new T.MeshBasicMaterial({ transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), q4 = new T.Quaternion(), e3 = new T.Euler(), v3 = new T.Vector3(), k3 = new T.Vector3(), dat = (k, i, x, y, z, a = 1, b = a, c = a, rx = 0, ry = 0, rz = 0) => k.setMatrixAt(i, m4.compose(v3.set(x, y, z), q4.setFromEuler(e3.set(rx, ry, rz)), k3.set(a, b, c)));
+  g.visible = false; scene.add(g); const M = model(low), telo = add(M.g); telo.receiveShadow = true; telo.castShadow = !low; add(M.svet, litM);
+  // parket 7 × 7 a dvanásť stĺpcov na pulte, ktoré skáču podľa hudby
+  const EQ = 12, tiles = inst(new T.BoxGeometry(TILE * .93, .07, TILE * .93), new T.MeshBasicMaterial(), 49 + EQ); for (let i = 0; i < 49; i++) { dat(tiles, i, (i % 7 - 3) * TILE, .06, (Math.floor(i / 7) - 3) * TILE); tiles.setColorAt(i, OFF); } const eq = (i, h) => dat(tiles, 49 + i, (i - 5.5) * .205, .12 + h / 2, PULT + .53, .2, h / .07, .06); for (let i = 0; i < EQ; i++) { eq(i, .3); tiles.setColorAt(49 + i, tc.copy(CLR[2]).lerp(CLR[0], i / 11)); }
+  const disc = inst(geo([['c', '#241d38', 0, 0, 0, .38, .05, .38], ['c', '#4a4068', 0, .012, 0, .27, .05, .27], ['c', '#241d38', 0, .018, 0, .25, .05, .25], ['c', '#ffffff', 0, .025, 0, .14, .05, .14], ['e', K, .07, .055, 0, .05, .02, .05]]), mat, 2); disc.setColorAt(0, new T.Color('#ff9ac4')); disc.setColorAt(1, new T.Color('#ffe066'));
+  const usta = inst(geo([['C', '#ffb3d6', 0, 0, 0, .47, .12, .47, PI / 2], ['C', '#2b2442', 0, 0, .035, .4, .12, .4, PI / 2], ['C', '#4b3f70', 0, 0, .05, .29, .12, .29, PI / 2], ['s', '#ff7f9f', 0, -.05, .1, .17, .13, .05]]), mat, 2);
+  // guľa: plôšky, ktoré z nej vypadli, sú na konci zoznamu
+  const bg = plosky(.76, .135, n => DIERY.some(d => d.dot(n) > .86) ? 1 : 0, geo([['s', '#241d3c', 0, 0, 0, .72]])), cela = bg.index.count, dier = bg.zac + bg.kop.filter(k => !k).length * 6, ball = add(bg, zrkM()); ball.position.set(0, GULA, 0);
+  const rays = inst(new T.ConeGeometry(.66, 5, 12, 1, true).translate(0, -2.5, 0), glow(1), 6), rg = new T.Group(); rays.frustumCulled = false; rg.position.y = GULA; g.add(rg); rg.add(rays); for (let i = 0; i < 6; i++) { rays.setMatrixAt(i, m4.makeRotationY(i / 6 * PI2).multiply(new T.Matrix4().makeRotationX(.48 + (i % 2) * .17))); rays.setColorAt(i, CLR[i]); }
+  // svetielka z gule behajú po parkete
+  const SP = low ? 12 : 22, body = inst(new T.CircleGeometry(1, 10).rotateX(-PI / 2), glow(.55), SP); body.frustumCulled = false; for (let i = 0; i < SP; i++) { dat(body, i, 0, .11, 0, .001); body.setColorAt(i, tc.set('#ffffff').lerp(CLR[i % 6], .45)); }
+  // farebné žiarovky na oblúku a na šnúrach k reproduktorom, k hríbom a k tabuli
+  const L = [], cary = [], snura = (a, b, n, sag) => { let p = a; for (let i = 0; i <= n; i++) { const u = i / n, q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * PI) * sag, a[2] + (b[2] - a[2]) * u]; if (i) cary.push(...p, ...q); if (i && i < n) L.push([q[0], q[1] - .07, q[2]]); p = q; } };
+  for (const s of [1, -1]) { for (let i = 0; i < 9; i++) { const [x, y] = naObluku(.3 + i * .077), t = .3; L.push([x * s - s * .12, y - .02, -.1 + t]); } snura([3.05 * s, 4.45, .05], [3.6 * s, 1.35, 3.5], 10, .5); snura([3.05 * s, 4.45, -.2], [2.7 * s, 3.06, PULT], 8, .35); snura([2.5 * s, 2.9, PULT], [1.02 * s, 3.05, -HALF - 2.24], 6, .22); }
+  const bulb = inst(geo([['m', '#ffffff', 0, 0, 0, .085, .105, .085]]), new T.MeshBasicMaterial(), L.length); L.forEach((q, i) => { dat(bulb, i, ...q); bulb.setColorAt(i, CLR[i % 6]); }); const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(cary, 3)); g.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#3a3040' })));
+  const sky = new T.ConeGeometry(3.2, 60, 14, 1, true).rotateX(PI).translate(0, 30, 0), beam = [0, 1].map(i => { const m = add(sky, glow(.13)); m.material.color.set(['#ff7fc0', '#6fd8ff'][i]); m.position.set(i ? 2.64 : -2.64, 1.6, -HALF - 1.5); return m; });
+  // slúchadlá a okuliare pre DJ-a, chodia s jeho hlavou
+  const slu = add(geo([['r', '#ff5fa8', 0, .7, 0, .225, .215, .3], ...two(s => [['s', '#ff5fa8', .225 * s, .67, .02, .05, .085, .085], ['s', '#ffd84a', .255 * s, .67, .02, .025, .05, .05], ['s', '#2b2442', .082 * s, .725, .2, .068, .055, .025], ['l', '#8fe6ff', .1 * s, .745, .222, .016]]), ['e', '#2b2442', 0, .735, .205, .08, .02, .02]]), mat, scene); slu.matrixAutoUpdate = false; slu.frustumCulled = false; slu.visible = false;
+  const bush = new T.InstancedMesh((() => { const q = blob(DECO.krik, { cell: .17 }).geo; q.deleteAttribute('fur'); return q; })(), mat, 6); bush.frustumCulled = false; bush.visible = false; scene.add(bush);
+  // vzory na parkete sa striedajú po šestnástich dobách: náhoda, štvorce od stredu, šikmé pásy, šachovnica
+  const vzor = (bt, i, on, hash) => { if (!on) return OFF; const x = i % 7 - 3, z = Math.floor(i / 7) - 3, k = Math.floor(bt / 16) % 4, m = q => (q % 6 + 6) % 6; if (k === 0) return tc.copy(CLR[Math.floor(hash(bt, i + 7) * 6)]).multiplyScalar((i + bt) % 2 ? 1 : .55); if (k === 1) { const r = Math.max(Math.abs(x), Math.abs(z)); return tc.copy(CLR[m(bt - r)]).multiplyScalar((r + bt) % 2 ? 1 : .6); } if (k === 2) return tc.copy(CLR[m(x + z + bt)]).multiplyScalar((x + z + bt) % 3 ? .62 : 1); return tc.copy(CLR[(x + z + bt) % 2 ? m(Math.floor(bt / 2)) : m(Math.floor(bt / 2) + 3)]).multiplyScalar((x + z + bt) % 2 ? 1 : .7); };
+  let mr = 0; const W = { g, tiles, ball, rays, beam, bush, slu, herd: new Dav(scene, NUM, low, 'hore') };
+  W.cela = v => { const n = v ? cela : dier; if (bg.drawRange.count !== n) bg.setDrawRange(0, n); };
+  W.doba = (bt, on, hash) => { for (let i = 0; i < 49; i++) tiles.setColorAt(i, vzor(bt, i, on, hash)); tiles.instanceColor.needsUpdate = true; for (let i = 0; i < L.length; i++) bulb.setColorAt(i, on ? tc.copy(CLR[i % 6]).multiplyScalar((i + bt) % 2 ? 1 : .35) : OFF); bulb.instanceColor.needsUpdate = true; };
+  // jedna snímka: b sú doby hudby, sila 0 až 1 hovorí, koľko lúčov svieti (deravá guľa má len polovicu)
+  W.snimka = (dt, b, on, dobra) => {
+    const bt = Math.floor(b), f = b - bt, hit = on ? (1 - f) ** 2 : 0; cas.value = b * .5 % 1000; W.cela(dobra); ball.rotation.y += dt * (on ? dobra ? 1.2 : .45 : .1); rg.rotation.y += dt * (bt % 16 < 8 ? .9 : -1.3) * (dobra ? 1 : .4); rays.visible = body.visible = on; mr += dt * (on ? 5 : 0);
+    if (on) { for (let i = 0; i < 6; i++) rays.setColorAt(i, tc.copy(CLR[i]).multiplyScalar(!dobra && i % 2 ? 0 : (.13 + .2 * hit * ((bt + i) % 2)) ** 2.2)); rays.instanceColor.needsUpdate = true; for (let i = 0; i < SP; i++) { const a = i * 2.4 + ball.rotation.y * (i % 2 ? 1 : -.8), r = .5 + (i * .618 % 1) * 2.9, x = Math.sin(a) * r, z = Math.cos(a) * r, v = Math.max(Math.abs(x), Math.abs(z)) < HALF - .12 && (dobra || i % 3 === 0) ? .1 + (i % 3) * .035 : .001; dat(body, i, x, .115, z, v * 1.25, 1, v, 0, a); } body.instanceMatrix.needsUpdate = true; }
+    for (let i = 0; i < EQ; i++) eq(i, on ? .1 + .48 * Math.abs(Math.sin(b * PI * (.5 + i % 3 * .25) + i * 1.9)) * (.55 + .45 * hit) : .06); tiles.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < 2; i++) { dat(disc, i, (i ? -.84 : .84), 1.22, PULT, 1, 1, 1, 0, mr * (i ? .8 : 1)); const k = 1 + hit * .13; dat(usta, i, (i ? -2.64 : 2.64), .5, PULT + .52 + hit * .05, k, k * (1 + hit * .06), 1); } disc.instanceMatrix.needsUpdate = usta.instanceMatrix.needsUpdate = true;
+  };
+  return W;
+}

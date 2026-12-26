@@ -54,6 +54,8 @@ export const sfx = {
   stich: S(v => { for (const [i, f] of [330, 311, 294, 392].entries()) tone(f, i * .13, .12, 'triangle', .3 * v, f); }),
   rev: S(v => { tone(95, 0, 1.1, 'sawtooth', .3 * v, 150, { q: 500, q2: 1100, Q: 2, a: .12, vib: .06, vf: 22 }); tone(190, .1, .9, 'triangle', .3 * v, 330, { a: .1, vib: .05, vf: 18 }); noise(.15, .9, .22 * v, 900, { to: 2200, a: .2 }); tone(1320, .95, .4, 'sine', .1 * v, 1760); }),
   // klaksóny: kombajn má veselú trúbku, pirátska loď hlboký lodný roh, Kačica gumenú húkačku
+  // lastúrový roh na strome: nádych a dva dlhé tóny, druhý vyššie, s ozvenou po celom ostrove
+  lastura: S(v => { for (const [t, f, d] of [[0, 233, 1.35], [1.5, 311, 2.3]]) { noise(t, .3, .22 * v, 700, { to: 1500, Q: .8, a: .06 }); tone(f * .9, t + .02, .2, 'sawtooth', .34 * v, f, { a: .05, q: 900 }); for (const k of [.996, 1.005]) tone(f * k, t + .13, d, 'sawtooth', .5 * v, f * k, { a: .16, drz: .7, q: 620, q2: 1700, Q: 1.3, vib: .007, vf: 4.6, echo: 1 }); tone(f, t + .1, d, 'triangle', .55 * v, f, { a: .14, drz: .7, echo: 1 }); tone(f * 2, t + .2, d * .85, 'triangle', .16 * v, f * 2, { a: .2, drz: .6 }); tone(f / 2, t + .1, d * .9, 'sine', .3 * v, f / 2, { a: .14, drz: .6 }); } }),
   klakson: S((v, k) => {
     const roh = (L, t, d, s, o) => { for (const f of L) { tone(f, t, d, 'sawtooth', s * v, f * .985, { a: .03, vib: .006, vf: 7, drz: .8, ...o }); tone(f * 1.006, t, d, 'square', s * .4 * v, f * .99, { a: .03, drz: .8, ...o }); } };
     if (k === 'komb') { for (const [f, t, d] of [[349, 0, .13], [349, .16, .13], [440, .32, .13], [523, .48, .62]]) roh([f, f * 1.26], t, d, .34, { q: 2600, Q: 1.4 }); }

@@ -1,7 +1,7 @@
 // Dračia hora: päť skúšok dračieho ducha (lampáše, gongy, perly, vajíčko, let) a za ne vlastný drak.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { clamp, lerp, angLerp, geo, hi, mat, label, free } from './util.js';
+import { clamp, lerp, angLerp, geo, hi, mat, label, free, citaj } from './util.js';
 import { FARX, HORA, OBL, OBLAK, OBEC, CRATER, chodnik, height, isleById, naObl } from './zem.js';
 import { blob, E, C } from './blob.js'; import { litM } from './domy.js'; import { Cinan, DFARBY } from './cinan.js'; import { BUILDS, ITEMS } from './data.js'; import { nota } from './zvuky.js';
 const R = Math.random, TAU = Math.PI * 2, OX = HORA.x, OZ = HORA.z, DUHA = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'], two = f => [...f(1), ...f(-1)], rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat(), fmt = s => s.toFixed(1).replace('.', ',') + ' s';
@@ -50,7 +50,7 @@ export function createHora(X) {
   W.solid = (x, z) => { const a = x - OX, b = z - OZ; if (a * a + b * b > 3400) return [x, z]; for (const [i, j, r] of PEVNE) { const p = a - i, q = b - j, d = Math.hypot(p, q), k = r + .35; if (d < k && d > .001) return [OX + i + p / d * k, OZ + j + q / d * k]; } return [x, z]; };
   // ---------------- dračí duch ----------------
   let duch = null, bub = null, bT = 5; const HLAS = [['Kto svieti, ten vidí. 🏮'], ['Počúvaj srdcom. A ušami. 🔔', 'Bim, bam… 🎶'], ['Moje perly… 🔮', 'Sedem ich bolo, sedem ich bude.'], ['Pššt, vajíčko spí. 🥚', 'Je mu zima. Brrr.'], ['Vietor je pripravený. 🌬️', 'Letíme? 🐉'], ['Počuješ? Ťuk, ťuk! 🥚'], ['Rastie ako z vody! 🐉', 'Hora zas dýcha. 💨', 'Pohladkaj odo mňa draka. ❤️']];
-  const hovor = s => { if (!duch) return; if (bub) { duch.g.remove(bub); free(bub); } bub = label(s, { h: .7 }); bub.position.set(0, 3, 2); duch.g.add(bub); bub.t = 4; X.rec('duch', s, stred(), null, 44); };
+  const hovor = s => { if (!duch) return; if (bub) { duch.g.remove(bub); free(bub); } bub = label(s, { h: .7 }); bub.position.set(0, 3, 2); duch.g.add(bub); bub.t = citaj(s, 4); X.rec('duch', s, stred(), null, 44); };
   const duchTik = (dt, t) => {
     const s = st(), on = s > 0 && !L && stred() < 150; if (!on) { if (duch) duch.g.visible = false; return; } if (!duch) { duch = { z: new Cinan(X.low, 'd'), g: new T.Group(), a: R() * 6 }; duch.g.add(duch.z.g); scene.add(duch.g); } duch.g.visible = true;
     const bl = stred() < 12 && hore(); duch.v = lerp(duch.v || 4.5, bl ? 3 : 4.6, Math.min(1, dt)); duch.a += dt * duch.v / 9.6; const r = 9.6 + Math.sin(duch.a * .7) * 1.2, y = HORA.v + (bl ? 4.4 : 6) + Math.sin(duch.a * 1.3) * 1.1; duch.y = lerp(duch.y ?? y, y, Math.min(1, dt * 1.5)); duch.g.rotation.y = -duch.a; duch.g.position.set(OX + Math.cos(duch.a) * r, duch.y, OZ + Math.sin(duch.a) * r); duch.z.update(dt, duch.v, {});

@@ -2,7 +2,7 @@
 import { sfx, hlas } from './zvuky.js';
 const EMO = {
   '❤️': (k, v) => { sfx.srdce(v); return hlas.vzdych(k, 'mua', v); }, '😂': (k, v) => hlas.smiech(k, v), '👋': (k, v) => hlas.vzdych(k, 'ahoj', v), '🎉': (k, v) => { sfx.frkacka(v); }, '😱': (k, v) => hlas.vzdych(k, 'zdes', v), '🤔': (k, v) => hlas.vzdych(k, 'hmm', v), '💤': (k, v) => { sfx.chrap(v); }, '🥳': (k, v) => { sfx.frkacka(v * .6); return hlas.vzdych(k, 'juchu', v); },
-  '🙈': (k, v) => hlas.vzdych(k, 'oj', v), '😝': (k, v) => hlas.vzdych(k, 'ble', v), '😌': (k, v) => hlas.vzdych(k, 'ach', v), '🤩': (k, v) => hlas.vzdych(k, 'ooo', v), '🫶': (k, v) => hlas.vzdych(k, 'mua', v), '💫': (k, v) => { sfx.vtaciky(v); return hlas.vzdych(k, 'oj', v * .8); }, '🍓': (k, v) => { sfx.mnam(v); }, '👑': (k, v) => { sfx.fanfara(v); }
+  '🙈': (k, v) => hlas.vzdych(k, 'oj', v), '😝': (k, v) => hlas.vzdych(k, 'ble', v), '😌': (k, v) => hlas.vzdych(k, 'ach', v), '🤩': (k, v) => hlas.vzdych(k, 'ooo', v), '🫶': (k, v) => hlas.vzdych(k, 'mua', v), '💫': (k, v) => { sfx.vtaciky(v); return hlas.vzdych(k, 'oj', v * .8); }, '🍓': (k, v) => { sfx.mnam(v); }, '👑': (k, v) => { sfx.fanfara(v); }, '📯': (k, v) => { sfx.lastura(v); }
 };
 // t: slovenský text z databázy, veta: ako ju vidí tento hráč, kto: zvieratko, v: hlasitosť podľa diaľky, jazda: na čom sa vezie (kvôli klaksónu). Vráti dĺžku hlasu, kým sa hýbu ústa.
 export function ozvi(t, veta, kto, v = 1, jazda = '') {
