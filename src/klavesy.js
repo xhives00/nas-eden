@@ -6,6 +6,7 @@ const SIP = '<span class="wasd"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
 const MODY = {
   chodza: () => r('w', 'chôdza') + r('_', 'skok') + r('E', 'podrž: zbieraj, stavaj, otvor') + OKO,
   let: () => r('w', 'smer letu') + r('_', '<b>drž: hore ⬆️</b>') + r('X', '<b>drž: dole ⬇️</b>, na zemi zosadneš') + r('R', 'zoskočíš na dáždniku') + r('E', 'kúsok parády'),
+  skoky: () => r('w', 'smer') + r('_', '<b>skok za skokom letíš vyššie</b>') + r('X', 'klesáš rýchlejšie, na zemi zosadneš') + r('R', 'zoskočíš na dáždniku') + r('E', 'kúsok parády'),
   pas: () => r('X', 'vystúpiš') + r('E', 'zakričíš juchú') + OKO,
   jazda: K => r('w', 'jazda') + r('_', K.fly ? 'skok, vo vzduchu mávaš krídlami' : 'skok') + r('K', 'nakŕmiš ovocím') + r('X', 'zosadneš'),
   fotak: () => r('E', 'cvakneš fotku') + r('X', 'zavrieš foťák'),
@@ -31,7 +32,7 @@ export function createKeys({ S, onPet, leta, sea, pal, arena, ref, ghost, sfx, m
   for (const q in TL) $(q).dataset.k = TL[q]; set(kb); W.dotyk = () => !kb;
   // rozhoduje to, čo má hráč naozaj v ruke: prst schová klávesy, myš alebo klávesa ich vráti
   addEventListener('pointerdown', e => set(e.pointerType === 'mouse'), true); addEventListener('keydown', e => { if (e.code && e.code !== 'Unidentified' && !/INPUT|TEXTAREA/.test(e.target.tagName)) set(true); }, true);
-  const mod = () => { if (ghost()) return 'stavba'; if (S.fly?.mier) return 'mier'; if (S.hlad) return 'fotak'; if (S.fish) return 'lov'; if (arena()) return ref() ? 'rozhodca' : S.match?.game === 'hradby' ? 'hradby' : 'hra'; const l = leta.on(); if (l) return l === 'ja' ? 'let' : 'pas'; if (S.sark) return 'sarkan'; if (S.ride?.komb) return 'kombajn'; if (sea.sailing()) return S.ride.sea ? 'more' : S.ride.d ? 'pas' : S.ride.pir ? 'korab' : 'lod'; if (pal.na) return 'paluba'; if (onPet()) return 'jazda'; return S.vy !== 0 && (S.pad || S.padZ) ? S.vzn === undefined ? 'dazdnik' : 'kridla' : S.vy !== 0 && S.vzn !== undefined ? 'kridla' : 'chodza'; };
+  const mod = () => { if (ghost()) return 'stavba'; if (S.fly?.mier) return 'mier'; if (S.hlad) return 'fotak'; if (S.fish) return 'lov'; if (arena()) return ref() ? 'rozhodca' : S.match?.game === 'hradby' ? 'hradby' : 'hra'; const l = leta.on(); if (l) return l === 'ja' ? leta.skokmi() ? 'skoky' : 'let' : 'pas'; if (S.sark) return 'sarkan'; if (S.ride?.komb) return 'kombajn'; if (sea.sailing()) return S.ride.sea ? 'more' : S.ride.d ? 'pas' : S.ride.pir ? 'korab' : 'lod'; if (pal.na) return 'paluba'; if (onPet()) return 'jazda'; return S.vy !== 0 && (S.pad || S.padZ) ? S.vzn === undefined ? 'dazdnik' : 'kridla' : S.vy !== 0 && S.vzn !== undefined ? 'kridla' : 'chodza'; };
   $('#kl button').onclick = () => { sfx.tap(); skryte = !skryte; try { if (skryte) localStorage[KEY] = 1; else delete localStorage[KEY]; } catch { } was = ''; W.tick(); };
   W.tick = () => { if (!kb || S.mode !== 'play') return; const m = mod(), K = onPet(), k = skryte ? '-' : m + (K?.fly ? 1 : 0) + (m === 'dazdnik' ? (S.padZ ? 'z' : motor() ? 'm' : '') : m === 'kridla' ? S.vzn : ''); if (k === was) return; was = k; box.classList.toggle('mini', skryte); $('#kl div').innerHTML = skryte ? '' : MODY[m](m === 'dazdnik' ? S.padZ : m === 'kridla' ? S.vzn : K || {}, motor()); if (!skryte && m !== 'chodza') { box.classList.remove('nove'); void box.offsetWidth; box.classList.add('nove'); } };
   return W;

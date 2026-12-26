@@ -112,7 +112,14 @@ export const MORSKE = {
 export const LIETA = {
   cina: { n: 'Čínsky drak', i: '🐲', v: 18, m: 4, t: ['🎆', 'Zarevať'], d: 'Zmestí sa vás naň päť', kde: 'postavte Dračiu pagodu' },
   jadrak: { n: 'Môj drak', i: '🐉', v: 21, m: 2, t: ['🌈', 'Kýchnuť'], d: 'Najrýchlejší na oblohe. Jeho kýchnutie zazelená okolie', kde: 'splň skúšky dračieho ducha na Dračej hore' },
-  sob: { n: 'Sob Rudko', i: '🦌', v: 16.5, m: 1, t: ['🔔', 'Zazvoniť'], d: 'Lieta a odvezie aj kamaráta', kde: 'v decembri na námestí, keď splníš jeho úlohu', sez: 12 }
+  sob: { n: 'Sob Rudko', i: '🦌', v: 16.5, m: 1, t: ['🔔', 'Zazvoniť'], d: 'Lieta a odvezie aj kamaráta', kde: 'v decembri na námestí, keď splníš jeho úlohu', sez: 12 },
+  // taj: dá sa získať len špeciálnym kódom, preto ho album ostatným neukazuje; ps: po zemi beží a na vode pláva
+  cmel: { n: 'Čmeliak Bzučo', i: '🐝', v: 17, m: 1, ps: 1, taj: 1, t: ['🍯', 'Medová sprška'], d: 'Skokmi stúpa, potom sa vznáša. Na vode sedí na lekne' },
+  jedno: { n: 'Jednorožec Obláčik', i: '🦄', v: 19, m: 1, ps: 1, taj: 1, t: ['🌈', 'Dúhová sprška'], d: 'Cvála, lieta a pláva v nafukovacom kolese' },
+  puf: { n: 'Nafukovacia ryba Puf', i: '🐡', v: 17.5, m: 1, ps: 1, taj: 1, t: ['🫧', 'Bublinky'], d: 'Vo vode raketa, na zemi lopta a vo vzduchu balón' },
+  prasa: { n: 'Prasiatko Letec', i: '🐷', v: 18, m: 1, ps: 1, taj: 1, t: ['🎊', 'Konfety'], d: 'Prasatá predsa lietajú. Toto má aj vrtuľu a plaváky' },
+  gauc: { n: 'Lietajúca pohovka', i: '🛋️', v: 16.5, m: 2, ps: 1, taj: 1, t: ['🪩', 'Diskotéka'], d: 'Pohodlie pre troch na zemi, na vode aj v oblakoch' }
 };
-export const letKey = k => 'let:' + k;
+// nové druhy majú vlastnú predponu: staršia otvorená verzia ich len preskočí
+export const letKey = k => (LIETA[k]?.ps ? 'lnv:' : 'let:') + k;
 export const moreKey = k => 'more:' + k; // vlastná predpona: staršia otvorená verzia ju len preskočí

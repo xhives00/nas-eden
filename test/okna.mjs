@@ -18,6 +18,7 @@ const casti = {
     await over('tanečná škola', () => S(() => __g.show(__g.tance.obchod)), { foto: 'tance' }); await over('hviezdny obchodík', () => S(() => __g.X.oblaky.obchod())); await over('Skákacia mapa', () => S(() => __g.show(__g.X.skok.okno)));
     for (const [n, f] of [['stavby', '#bB'], ['zásoby', '#bS'], ['hry', '#bG'], ['povedz', '#bT'], ['nastavenia', '#bC'], ['mapa', '#map']]) await over(n, () => S(f => document.querySelector(f).click(), f));
     // poklady a darčeky
+    await over('set zo špeciálneho kódu', () => S(() => __g.sety.daj('dis')), { foto: 'set' });
     await over('dáždnik z pokladu', () => S(() => { const n = __g.net; n.set(`game/players/${n.uid}/dzd/oblak`, null); }).then(() => run(.2)).then(() => S(() => { const X = __g.X; X.dazd.daj(['oblak', 'padak', 'vrtula', 'lietadlo', 'raketa', 'jetpack'].find(i => !X.dazd.mam(i))); }))); await over('skin z pokladu', () => S(() => __g.X.pirat.dajSkin(__g.X.pirat.SIDS.find(i => !__g.X.pirat.skin(i)), 'Skúška')));
     await over('poklad do albumu', () => S(() => __g.album.daj(__g.POKLADY.map(q => q[1]?.id || q.id || q[0]).find(i => typeof i === 'string' && !__g.X.own(i)), 'Skúška')), { foto: 'poklad' }); await over('nástroj', () => S(() => __g.muzika.daj(['fujara', 'gitara', 'flauta', 'bubon', 'husle', 'trubka', 'harfa', 'zvonkohra', 'xylofon'].find(i => !__g.X.own?.('n_' + i) && !__g.muzika.mam?.(i)), 'Skúška')));
     // Dračia hora: voľba farby
