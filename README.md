@@ -80,6 +80,8 @@ Oznamy a bublinky ostávajú na obrazovke podľa dĺžky textu (`citaj` v `src/u
 
 ## Jazyky
 
+Verejná hra sa pri prvom otvorení rozhodne sama: slovenský alebo český prehliadač, prípadne časové pásmo Bratislavy či Prahy, dostane slovenčinu, ostatní angličtinu (`SAM` v `build.mjs`, skúša `node test/jazyk-sam.mjs`). Voľba hráča platí vždy a kto už hral, tomu sa jazyk nezmení. Domáca hra sa otvára po slovensky.
+
 Zdroj aj databáza sú po slovensky. `build.mjs` obalí texty, ktoré sú v slovníkoch `preklad/en.json` a `preklad/de.json`, a hra ich vymení podľa jazyka zvoleného v nastaveniach (`src/jazyk.js`, voľba je v `localStorage`). Kľúč je slovenský text, `{0}` je premenná časť a `súbor.js|text` platí len v danom súbore. Nový text bez prekladu vypíše zostavenie pod „Bez prekladu“. Skúšky: `JAZ=de node test/jazyky.mjs`, `node test/jazyky-uvod.mjs`, `HRA=verejna node test/jazyky-dvaja.mjs`.
 
 ## Účty a prehľad vo verejnej hre
