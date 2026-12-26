@@ -174,6 +174,8 @@ ${see ? `{float e2=dot(eye,eye);if(e2>1.&&e2<700.){float u=dot(vViewPosition,eye
     for (const m of tiles) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - c.x, b.center.z - c.z) < b.radius + scene.fog.far; }
     for (const [o, x, z, d] of far) o.visible = Math.hypot(x - c.x, z - c.z) < d;
     for (const o of dirty) o.dt = 0; dirty.length = 0; stale = false; };
+  // všetko, čo rastie alebo leží okolo miesta, aj drobnosti, ktoré sa nedajú zbierať (do 20 m od stredu)
+  W.vsetko = (x, z, r) => { const L = [], a = Math.floor(x / C20), b = Math.floor(z / C20); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const C = cells.get((a + i) * 1000 + b + j); if (C) for (const q in C.q) for (const o of C.q[q]) if (q !== 'pen' && Math.hypot(o.x - x, o.z - z) < r) L.push(o); } return L; };
   W.hide = (n, h) => { if (!!n.hid !== h) { n.hid = h; place(n, h ? .001 : n.f ?? 1); } };
   W.show = (n, f, tilt = 0) => { if (n.f !== f || tilt || n.tl) { n.f = f; n.tl = tilt; place(n, n.hid ? .001 : f, tilt); } };
   W.stump = (n, on) => { const p = n.pen; if (p && (p.f > 0) !== on) { p.f = on ? 1 : 0; place(p, p.f); } };
