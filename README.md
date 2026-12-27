@@ -106,9 +106,13 @@ Nič sa nesťahuje okrem nástrojov a dažďa. `src/hlasy.js` skladá hlasy (mrm
 
 Stromy: listnaté sú zliate guľôčky (`src/priroda.js`), ihličnany majú vlastnú hladkú sieť s poschodiami konárov (`src/ihlicnany.js`), každý v troch podrobnostiach. Kde ktorý rastie, hovorí zoznam `TS`. Obrázky zo všetkých krajov: `node test/les-foto.mjs`. Znak škriatkov je jeden obrázok v `src/znak.js`, na mape sa kreslí priamo a v textoch ho ukáže maličké písmo namiesto smajlíka 🧝.
 
-Hlásenia: čo sa deje na nejakom mieste (líška, truhlica, sob, cirkus, diskotéka), sa ohlási len obrázkom hore v strede, ktorý odletí na minimapu na správne miesto (`src/znacky.js`, `X.ukaz`). Textové hlásenia sa dajú odsunúť prstom alebo myšou. Skúša to `node test/hlasenia.mjs`.
+Hlásenia: čo sa deje na nejakom mieste (líška, truhlica, sob, cirkus, diskotéka), sa ohlási len obrázkom hneď vedľa mapky, ktorý na ňu skočí na správne miesto (`src/znacky.js`, `X.ukaz`). Textové hlásenia sa dajú odsunúť prstom alebo myšou. Skúša to `node test/hlasenia.mjs`.
 
 Sklad (`src/sklad.js`): stavba, do ktorej sa odkladajú suroviny. Obsah je pri stavbe v `builds/<id>/sk/<surovina>`, plný sklad sa nedá zbúrať a upratovanie verejnej hry ho nechá stáť dlhšie. Skúša ho `node test/sklad.mjs` (aj s `HRA=verejna`).
+
+Texty: `toast(text, druh, kde)`. S tretím údajom (bod `[x, y, z]` alebo funkcia, ktorá ho vráti) sa text ukáže v bubline nad tým, kto ho hovorí (`src/bubliny.js`): zblízka je veľká, z diaľky malá, a kto odíde, nechá ju za sebou. Čo hráč nemá ako vidieť, a všetko bez miesta, ide do úzkeho riadku celkom hore, na telefóne po jednom. Reč, ktorú si postava drží sama, robí `bublina(text)`. Odpoveď na ťuknutie v okne sa ukáže nad oknom. Obrázky udalostí (`X.ukaz`) sa ukážu hneď vedľa mapky. Skúšajú to `node test/bubliny.mjs` a `node test/hlasenia.mjs`.
+
+Spoločná fotka je v `src/fotka.js`: foťák sa okolo skupinky otáča ťahaním, nakloní sa aj zhora, priblíži sa dvoma prstami, kolieskom alebo tlačidlami a odfotí sa až spúšťou. Kto stojí na nohách, díva sa do foťáka, jazdec na zvierati ostane, ako je. Skúša ju `node test/fotka.mjs`.
 
 Žarty kráľa na hrade sú v `src/zarty.js` (ovečky, ufóni, únos škriatkami, obrie hlavy, cukríkový dážď), idú cez spoločný záznam `rozkaz`. Každý sa z nich môže hneď vykrútiť. Skúša ich `node test/zarty.mjs`, obrázky robí `node test/zarty-foto.mjs`.
 

@@ -47,7 +47,7 @@ const casti = {
     await S(() => __g.net.set('game/builds/hr', { t: 'hrad', x: 30, z: -30, r: 0, p: 100 })); await run(.6); await S(() => daj(-20, 20)); await over('pozvánka na hostinu', async () => { await S(() => { const n = __g.net; n.set('game/host', { t: Math.round(n.now()), by: 'Adam', id: 'hr', x: 30, z: -18, r: 0 }); }); await run(.2); await caj(800); await run(.2); }, { foto: 'hostina', retaz: 2 });
     // spoločná fotka a tabuľka so správou
     await S(() => { __g.S.free = 1; __g.net.set('game/builds/tb', { t: 'tabula', x: 6, z: 14, r: 0, p: 100, txt: 'Ahoj', by: 'Ema' }); }); await run(.4); await over('tabuľa', async () => { await S(() => __g.show(__g.bSheet('tb'))); await run(.2); await S(() => document.querySelector('#ti')?.focus()); });
-    await over('fotka', async () => { await S(() => { document.querySelector('#bT').click(); document.querySelector('#body [data-a=foto]').click(); }); await run(5); await caj(500); });
+    await over('fotka', async () => { await S(() => { document.querySelector('#bT').click(); document.querySelector('#body [data-a=foto]').click(); }); await run(.3); await S(() => document.querySelector('#fotka .cv').click()); await run(5); for (let i = 0; i < 60 && !await a.evaluate(() => !!document.querySelector('#sheet.open img.foto')); i++) await a.waitForTimeout(150); });
   }
 };
 for (const k of cast ? [cast] : Object.keys(casti)) await casti[k](); console.log(zle ? `ZLE spolu: ${zle}` : 'okna: vsetko v poriadku'); await stop();

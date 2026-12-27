@@ -1,7 +1,7 @@
 // Trampolínový ostrov, posledné miesto v hre. Leží za hranicou sveta: loďou ani letom sa tam nedá.
 // Kto si v oblakoch kúpi Skákaciu mapu, namieri podľa nej konfetové delo na krížik a vystrelí sa tam. Druhé delo tu stojí hotové a strieľa späť na námestie.
 import { UST, UVY } from './ostrovy.js'; import { SKINY, SIDS } from './skiny.js'; import * as T from 'three';
-import { geo, hi, mat, free, label, clamp, lerp, angLerp, citaj } from './util.js';
+import { geo, hi, mat, free, label, clamp, lerp, angLerp, citaj } from './util.js'; import { bublina } from './bubliny.js';
 import { SKOK, ISLES, SIZE, SPAWN, FARX, naSkok, naObl, height, kraj, priSkoku } from './zem.js';
 import { KRUHY } from './world.js'; import { dom } from './domy.js'; import { popisInak } from './tabule.js'; import { Char } from './chars.js'; import { Zver } from './jazda.js'; import { createDrahy, DRAHY, hviezdaG } from './drahy.js';
 const R = Math.random, TAU = Math.PI * 2, OX = SKOK.x, OZ = SKOK.z, any = a => a[Math.floor(R() * a.length)], ring = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * TAU, i)).flat(), hh = (a, b) => height(OX + a, OZ + b);
@@ -52,7 +52,7 @@ export function createTrampoliny(X) {
   // Hopsalkina šatňa: skiny za hviezdičky, posledná veľká odmena v hre
   const satna = W.satna = () => X.sheet('🎨 Hopsalkina šatňa', `<p>„Kto doskákal až sem, zaslúži si nový kabát! Skin pasuje na každé zvieratko.“</p><p class="note">Máš <b>${hv()} ⭐</b>. Skinov máš už ${X.pirat.skiny().length} z ${SIDS.length}.</p><div class="blds">${SIDS.map(id => { const s = SKINY[id], ma = X.pirat.skin(id), c = X.pirat.cena(id); return `<button class="bld" data-a="kup" data-v="${id}" ${ma ? 'disabled' : ''}><b>${X.pic('k', id, s.i)}</b><div><strong>${s.n}</strong><p>${s.d}</p><div class="chips"><span class="chip ${ma || hv() >= c ? 'ok' : ''}">${ma ? '✓ máš' : `⭐ ${c}`}</span></div></div></button>`; }).join('')}</div>`, (a, id) => { if (a !== 'kup' || X.pirat.skin(id)) return; const c = X.pirat.cena(id); if (hv() < c) { sfx.no(); toast(`Chýba ti ešte ${c - hv()} ⭐. Nájdeš ich na dráhach aj v oblakoch!`); return; } X.net.inc(`game/players/${uid()}/obl/h`, -c); X.closeSheet(); setTimeout(() => X.pirat.dajSkin(id, '🐸 Od žaby Hopsalky'), 150); }, 'hold');
   const RECI = ['Kvak! Vyššie!', 'Hop, hop, hop!', 'Zem je láva!', 'Kvak, aké salto!', 'Hore na obláčiky!', 'Skús dráhu, kvak!'];
-  const povedz = t => { if (bub) { hops.g.remove(bub); free(bub); } bub = label(t, { h: .5 }); bub.position.set(0, 3.9, 0); hops.g.add(bub); bub.t = citaj(t, 3.5); X.rec('zabka', t, dist(...HOPS), hops); };
+  const povedz = t => { if (bub) { hops.g.remove(bub); free(bub); } bub = bublina(t, { h: .5 }); bub.position.set(0, 3.9, 0); hops.g.add(bub); bub.t = citaj(t, 3.5); X.rec('zabka', t, dist(...HOPS), hops); };
   const domov = () => { if (S.fly) return; if (S.ride) X.getOff?.(); X.isles.fire({ x: OX + DELO[0], z: OZ + DELO[1], r: SMER, skok: 1 }, { id: 'dom', n: 'Domov, na námestie', i: '🏡', x: DOMA[0], z: DOMA[1] }); };
   // delo je pevné: obíde sa po dĺžke hlavne
   W.solid = (x, z) => { const a = x - OX - DELO[0], b = z - OZ - DELO[1]; if (!delo || a * a + b * b > 16 || S.y > delo.position.y + 3) return [x, z]; const s = Math.sin(SMER), c = Math.cos(SMER), u = clamp(a * s + b * c, -1.9, 1.5), p = a - u * s, q = b - u * c, d = Math.hypot(p, q); return d < 1.65 && d > .001 ? [OX + DELO[0] + u * s + p / d * 1.65, OZ + DELO[1] + u * c + q / d * 1.65] : [x, z]; };
