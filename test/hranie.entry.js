@@ -7,6 +7,6 @@ L.forEach(([id, cas], i) => {
   // čas: poradie úderu, od ktorého sa meria, aby bolo vidno práve dotyk (0) aj nápriah (.5)
   const U = w.S.u.L, u = Math.min(U.length - 2, 4 + Math.floor(cas)), ms = U[u][0] + (cas % 1) * (U[u + 1][0] - U[u][0]) + 8; for (let q = 40; q >= 0; q--) { w.ms = Math.max(0, ms - q * 16); w.be = w.ms / K.p * Math.PI; c.update(.016, 0, ''); } c.shadow.visible = false; c.g.rotation.y = rot; c.g.updateMatrixWorld(true);
   { const r = [], v = new T.Vector3(); for (const [b, s] of [[c.a1, 1], [c.a2, -1]]) r.push(+b.scale.x.toFixed(2)); (info[id] ||= []).push(r.join('/')); }
-  const cam = new T.PerspectiveCamera(30, 1, .1, 60); cam.position.set(0, 2.1, 6.2); cam.lookAt(0, .98, .3); ren.render(sc, cam); x.drawImage(ren.domElement, i % N * W, Math.floor(i / N) * H); x.font = '700 17px sans-serif'; x.fillStyle = '#223'; x.fillText(`${id} ${cas}`, i % N * W + 7, Math.floor(i / N) * H + 20);
+  const cam = new T.PerspectiveCamera(30, 1, .1, 60); cam.position.set(0, 2.1, 6.2); cam.lookAt(0, .98, .3); ren.render(sc, cam); x.drawImage(ren.domElement, i % N * W, Math.floor(i / N) * H); x.font = '700 17px sans-serif'; x.fillStyle = '#223'; if (!Q.has('bez')) x.fillText(`${id} ${cas}`, i % N * W + 7, Math.floor(i / N) * H + 20);
 });
 window.res = cv.toDataURL('image/jpeg', .86); window.ok = 1;

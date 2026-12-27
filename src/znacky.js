@@ -1,9 +1,10 @@
+import { SKRIATOK } from './znak.js';
 // Oznamy: textové sa dajú potiahnutím doprava zahodiť. Udalosti, ktoré majú miesto na mape (líška, truhlica, darčeky, cirkus…), slová nepotrebujú:
 // hore v strede sa na chvíľu ukáže obrázok s výkričníkom a odletí na mapku tam, kde sa to deje.
 const TRUHLA = '<svg viewBox="0 0 64 56"><path d="M7 26C7 11 17 4 32 4s25 7 25 22z" fill="#c98a4b"/><path d="M7 26C7 11 17 4 32 4s25 7 25 22z" fill="none" stroke="#8a5a2f" stroke-width="3"/><rect x="5.5" y="25" width="53" height="26" rx="6" fill="#b5763b" stroke="#8a5a2f" stroke-width="3"/><path d="M15 6.5v44M49 6.5v44" stroke="#ffd45a" stroke-width="6"/><rect x="25" y="20" width="14" height="17" rx="5" fill="#ffd45a" stroke="#d99a2b" stroke-width="2.5"/><circle cx="32" cy="27" r="2.6" fill="#8a5a2f"/><path d="M32 27v5.5" stroke="#8a5a2f" stroke-width="2.6" stroke-linecap="round"/></svg>';
 export function createZnacky({ S, el, pic, sfx }) {
   const W = {}, rad = [], box = document.querySelector('#toasts'), mapa = document.querySelector('#map'), ui = document.querySelector('#ui'); let je = 0;
-  const OBR = { liska: () => pic('a', 'liska'), truhla: () => TRUHLA };
+  const OBR = { liska: () => pic('a', 'liska'), truhla: () => TRUHLA, '🧝': () => SKRIATOK };
   // kam na obrazovke má obrázok odletieť: miesto na mapke, a čo je ďaleko, to na jej okraj
   const ciel = q => { const r = (q.zoz ? document.querySelector('#who') : mapa).getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; if (q.zoz || q.x === undefined) return c; const s = 66 / (S.ride?.boat ? 110 : 72), i = (q.x - S.x) * s, j = (q.z - S.z) * s, d = Math.hypot(i, j) || 1, m = Math.min(d, 54) / d, k = r.width / 132; return [c[0] + i * m * k, c[1] + j * m * k]; };
   const dalsi = () => { const q = rad.shift(); if (!q) { je = 0; return; } je = 1; if (document.hidden) return dalsi(); const e = el('div', 'znak'); e.innerHTML = `<span>${OBR[q.o]?.() || q.o}</span><b>${q.zoz ? '👋' : '!'}</b>`; box.prepend(e); sfx.pop();

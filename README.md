@@ -104,6 +104,8 @@ Súhrnné počty (`src/sucty.js`): kam sa noví hráči vo verejnej hre dostanú
 
 Nič sa nesťahuje okrem nástrojov a dažďa. `src/hlasy.js` skladá hlasy (mrmlanie postáv, jupííí, smiech), `src/rec.js` rozhoduje, čo zaznie pri vete, smajlíku alebo trúbení, a ostatní hráči to počujú podľa vzdialenosti. Skúšky: `node test/hlasy.mjs` (hlasitosť a ukážky), `node test/zvuky-hra.mjs`.
 
+Stromy: listnaté sú zliate guľôčky (`src/priroda.js`), ihličnany majú vlastnú hladkú sieť s poschodiami konárov (`src/ihlicnany.js`), každý v troch podrobnostiach. Kde ktorý rastie, hovorí zoznam `TS`. Obrázky zo všetkých krajov: `node test/les-foto.mjs`. Znak škriatkov je jeden obrázok v `src/znak.js`, na mape sa kreslí priamo a v textoch ho ukáže maličké písmo namiesto smajlíka 🧝.
+
 Hlásenia: čo sa deje na nejakom mieste (líška, truhlica, sob, cirkus, diskotéka), sa ohlási len obrázkom hore v strede, ktorý odletí na minimapu na správne miesto (`src/znacky.js`, `X.ukaz`). Textové hlásenia sa dajú odsunúť prstom alebo myšou. Skúša to `node test/hlasenia.mjs`.
 
 Sklad (`src/sklad.js`): stavba, do ktorej sa odkladajú suroviny. Obsah je pri stavbe v `builds/<id>/sk/<surovina>`, plný sklad sa nedá zbúrať a upratovanie verejnej hry ho nechá stáť dlhšie. Skúša ho `node test/sklad.mjs` (aj s `HRA=verejna`).
