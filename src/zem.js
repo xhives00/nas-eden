@@ -4,7 +4,7 @@ export const SIZE = 156, ARENA = 1200, FARX = 900; // polomer záhrady, stred mi
 // Ostrovy: b číslo kraja, stred, polomer, H kopce [x, z, šírka, výška] a L jazierka [x, z, polomer] od stredu, ice zamrznuté jazierko
 export const ISLES = [
   { id: 'ostrov', n: 'Rajský ostrov', i: '🏝️', b: 5, x: 318, z: 236, r: 62, H: [[-14, -16, 27, 19], [26, -24, 14, 5], [-32, 20, 14, 5]], L: [[18, 16, 11]], d: 'Dedinka ostrovanov, hula pri bubnoch, kokosy a papagáje.' },
-  { id: 'lad', n: 'Ľadový ostrov', i: '❄️', b: 6, x: -230, z: -185, r: 50, H: [[-16, -12, 25, 15], [15, -24, 16, 8], [-26, 18, 14, 5]], L: [], ice: [13, 12, 13], d: 'Polárna žiara, tučniaky a kopce, z ktorých sa sánkuje.' },
+  { id: 'lad', n: 'Ľadový ostrov', i: '❄️', b: 6, x: -230, z: -185, r: 50, H: [[-16, -12, 25, 15], [15, -24, 16, 8], [-26, 18, 14, 5]], L: [], ice: [13, 12, 13], d: 'Polárna žiara, tučniaky a medveď Šmyk, ktorý vyrába sánky.' },
   { id: 'cuk', n: 'Cukrový ostrov', i: '🍭', b: 7, x: -250, z: 165, r: 48, H: [[-16, 15, 18, 7], [19, 18, 14, 5], [-14, -22, 12, 4]], L: [[5, -4, 9]], d: 'Želé, na ktorom sa skáče, jazero z milkshaku a medvedíky.' },
   { id: 'hrib', n: 'Hríbikový ostrov', i: '🍄', b: 8, x: 245, z: -175, r: 50, H: [[18, -14, 20, 9], [15, 21, 14, 5], [-16, -22, 14, 6]], L: [[-5, 5, 8]], d: 'Vždy je tu súmrak, hríby svietia a dráčiky sa dajú osedlať.' },
   { id: 'pir', n: 'Pirátsky ostrov', i: '⚓', b: 9, x: 60, z: 300, r: 46, H: [[11, 11, 18, 8], [-17, 9, 12, 4]], L: [], d: 'Stroskotaná loď, opice, zakopaný poklad a kapitán, ktorý predáva mapy pokladov.' },

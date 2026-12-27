@@ -5,6 +5,8 @@ for (const p of [a, b]) { p.on('pageerror', e => { zle++; console.log('CHYBA', e
 const na = (d, s = 0, p = a) => S(([d, s]) => { const g = __g.S, [x, z] = __g.sanky.trat().bod(d, s); g.x = x; g.z = z; g.y = __g.X.floor(x, z, 50); g.vy = 0; g.sl = 0; g.r = g.yaw = __g.sanky.trat().sm; }, [d, s], p);
 const kde = () => S(() => { const t = __g.sanky.trat(), g = __g.S, x = g.x - t.od[0], z = g.z - t.od[1], j = __g.sanky.stav(); return { d: x * Math.sin(t.sm) + z * Math.cos(t.sm), s: x * Math.cos(t.sm) - z * Math.sin(t.sm), y: g.y, vz: g.y - __g.X.floor(g.x, g.z, g.y), v: j ? j.v : -1, act: g.act }; });
 const cudlik = p => S(() => __g.target()?.n || '', 0, p), klik = p => S(() => { __g.target().f(); }, 0, p);
+// obaja už majú prvé sánky od medveďa Šmyka (ako sa získajú, skúša smyk.mjs)
+for (const p of [a, b]) await S(() => { const P = `game/players/${__g.net.uid}/san/`; __g.net.set(P + 'm/drevo', true); __g.net.set(P + 'on', 'drevo'); __g.net.set(P + 's', 3); }, 0, p); await run(.3);
 // štart v bráne
 await na(0); await na(6, 7, b); await run(1.6); ok(await cudlik() === 'Sánkovať sa', 'pri bráne je tlačidlo', await cudlik()); await klik(); await run(.4); let q = await kde(); ok(q.v > 2 && q.act === 'san', 'sánky sa rozbehli', q.v.toFixed(1)); ok(await cudlik() === 'Vstať zo sánok', 'dá sa vstať', await cudlik());
 let max = 0, let0 = 0, most = 0, posl = q; for (let i = 0; i < 60; i++) { await run(.1); q = await kde(); max = Math.max(max, q.v); let0 = Math.max(let0, q.vz); if (q.d > 20 && q.vz > .5) most = Math.max(most, q.d); if (i === 14) { ok(await S(() => Object.values(__g.S.pos).some(p => p.a === 'san'), 0, b), 'druhý hráč vidí sánky'); } if (q.v < 0) break; posl = q; }
