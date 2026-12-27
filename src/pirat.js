@@ -60,6 +60,7 @@ export function createPirat(X) {
     // na správnom ostrove ukazujú smer iskričky
     const o = bl && bd < 160 && !naObl(S.x) ? bl.o + bl.x : ''; if (o !== tuS) { tuS = o; if (o) toast(`❌ Poklad z mapy je odtiaľto ${Math.round(bd)} metrov. Iskričky ti ukážu smer.`); } if (o && bd > 5 && S.y < 40 && (iT -= dt) < 0) { iT = 1.7; const a = Math.atan2(bl.x - S.x, bl.z - S.z); for (let i = 0; i < 6; i++) fx.add(S.x + Math.sin(a) * (1.5 + i * .8), S.y + 1.1 + Math.sin(i) * .15, S.z + Math.cos(a) * (1.5 + i * .8), { vx: Math.sin(a) * 3.4, vz: Math.cos(a) * 3.4, d: .4, l: .9 + i * .16, s: .32, sh: 2, c: '#ff6b5f', sp: 3 }); } };
   W.target = () => { if (S.ride) return null; for (const d of D.values()) if (!d.open && dist(d.x, d.z) < 2.3) return { i: '⛏️', n: 'Kopať', f: () => kop(d), rep: 1 }; return null; };
+  W.ulohy = () => mapy().map(([k, m]) => ({ i: MAPY[k].i, n: MAPY[k].n, t: `Vykop poklad pod krížikom ❌. ${kdeJe(m.o).i} ${kdeJe(m.o).n}`, k: [m.x, m.z] }));
   W.marks = () => [...mapy().map(([, m]) => [m.x, m.z, '❌']), ...(S.stats?.[X.sea.stat(PIR)] ? [[W.kde()[0], W.kde()[1], '🏴‍☠️']] : [])]; W.tick = dt => { npcTick(dt); krizTick(dt); };
   // ---------------- album a batoh ----------------
   // skiny sú odmena na konci cesty: kto tam ešte nebol, dozvie sa len to, že existujú

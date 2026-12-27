@@ -1,6 +1,6 @@
 // Klávesnica: hra pozná, či sa ovláda prstom alebo klávesmi, a na počítači píše klávesu ku každému tlačidlu. Vľavo dole ukáže, čo sa dá práve robiť.
 const $ = s => document.querySelector(s), KEY = 'bupici-klavesy', M = 'medzerník';
-const TL = { '#bB': 'B', '#bS': 'I', '#bG': 'H', '#bT': 'T', '#bC': 'N', '#bA': 'P', '#mw': 'M', '#jump': M, '#act': 'E', '#off': 'X', '#feed': 'K', '#fish': 'F', '#fot': 'C', '#hl button': 'X', '#x': 'Esc', '#pok': 'Enter', '#prot': 'R', '#pno': 'Esc', '#lov button': 'X' };
+const TL = { '#bB': 'B', '#bS': 'I', '#bU': 'U', '#bG': 'H', '#bT': 'T', '#bC': 'N', '#bA': 'P', '#mw': 'M', '#jump': M, '#act': 'E', '#off': 'X', '#feed': 'K', '#fish': 'F', '#fot': 'C', '#hl button': 'X', '#x': 'Esc', '#pok': 'Enter', '#prot': 'R', '#pno': 'Esc', '#lov button': 'X' };
 const SIP = '<span class="wasd"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>', r = (k, t) => `<p>${k === 'w' ? SIP : k.split(' ').map(q => `<kbd>${q === '_' ? M : q}</kbd>`).join('')}<span>${t}</span></p>`, OKO = '<p><b>🖱️</b><span>ťahaj a rozhliadaj sa, kolieskom priblížiš</span></p>';
 // čo ktorá klávesa práve robí
 const MODY = {
@@ -25,7 +25,7 @@ const MODY = {
   hradby: () => r('w', 'pohyb') + r('E', 'čaruješ') + r('_', 'dúhové kúzlo'),
   rozhodca: () => r('w', 'pohyb') + r('_', 'spustíš dážď') + r('E', 'žartíky')
 };
-export const ZOZNAM = () => MODY.chodza() + r('B', 'stavby') + r('I', 'batoh') + r('H', 'spoločné hry') + r('T', 'povedať niečo') + r('G', 'zatancovať') + r('M', 'mapa') + r('N', 'nastavenia') + r('R', 'zavolať posledné zvieratko') + r('F', 'loviť ryby') + r('Esc', 'zavrieť okno');
+export const ZOZNAM = () => MODY.chodza() + r('B', 'stavby') + r('I', 'batoh') + r('U', 'úlohy') + r('H', 'spoločné hry') + r('T', 'povedať niečo') + r('G', 'zatancovať') + r('M', 'mapa') + r('N', 'nastavenia') + r('R', 'zavolať posledné zvieratko') + r('F', 'loviť ryby') + r('Esc', 'zavrieť okno');
 export function createKeys({ S, onPet, leta, sea, pal, arena, ref, ghost, sfx, motor }) {
   const W = {}, H = document.documentElement; let kb = !matchMedia('(pointer:coarse)').matches, was = '', skryte = false; try { skryte = !!localStorage[KEY]; } catch { }
   const box = $('#kl'), set = on => { if (on === kb && H.classList.contains('kb') === on) return; kb = on; H.classList.toggle('kb', on); };

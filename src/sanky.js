@@ -1,14 +1,14 @@
 // Sánkovanie: kto má sánky od medveďa Šmyka (smyk.js), spustí sa na nich z každého zasneženého kopca. Na Ľadovom ostrove vedie z najvyššieho kopca dráha s vlajočkami, mostíkom a dojazdom na zamrznuté jazero.
 // Ostatní vidia sánkujúceho cez polohu (a 'san'), sklon svahu si každý prehliadač počíta sám.
 import * as T from 'three';
-import { clamp, lerp, angLerp, geo, mat } from './util.js'; import { DRAHA, FARX, biome, height, isleById, naDrahe, onIce, snowy, usek } from './zem.js'; import { SANE } from './sanky-tvary.js';
+import { clamp, lerp, angLerp, geo, mat } from './util.js'; import { DRAHA, FARX, height, isleById, naDrahe, onIce, season, usek } from './zem.js'; import { SANE } from './sanky-tvary.js';
 const R = Math.random, TAU = Math.PI * 2, rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
 const I = isleById('lad'), OD = [DRAHA.x, DRAHA.z], SM = DRAHA.a, SX = Math.sin(SM), SZ = Math.cos(SM), MOST = DRAHA.most, DLZ = DRAHA.dl, SIR = DRAHA.w;
 // bod dráhy: d metrov od vrcholu, s metrov do strany
 const bod = (d, s = 0) => [OD[0] + SX * d + SZ * s, OD[1] + SZ * d - SX * s];
 const sklon = (x, z) => [(height(x + .8, z) - height(x - .8, z)) / 1.6, (height(x, z + .8) - height(x, z - .8)) / 1.6];
 export function createSanky(X) {
-  const { S, scene, fx, sfx, others } = X, W = {}, up = () => performance.now(), sneh = (x, z) => x < FARX && snowy(biome(x, z)) && height(x, z) > .04, tu = () => S.x < FARX && Math.abs(S.x - I.x) < 90 && Math.abs(S.z - I.z) < 90;
+  const { S, scene, fx, sfx, others } = X, W = {}, up = () => performance.now(), sneh = (x, z) => x < FARX && season(x, z)[3] > .6 && height(x, z) > .04 /* len tam, kde je naozaj bielo */, tu = () => S.x < FARX && Math.abs(S.x - I.x) < 90 && Math.abs(S.z - I.z) < 90;
   let J = null, poT = 0, autoT = 0, G = null, K = null;
   // ---------------- dráha ----------------
   const postav = () => {
@@ -32,7 +32,7 @@ export function createSanky(X) {
     const zem = S.vy === 0, lad = onIce(S.x, S.z), Q = D(), vod = Q.vo && S.y < .6 && height(S.x, S.z) < -.15; J.t += dt; if (J.mo > 0) J.mo -= dt; let v = J.v, r = J.r, mier = 0; if (l > .15) { mier = angDiff(r, Math.atan2(dx, dz)); }
     /* za jazerom je hlboký sneh, ktorý sánky zastaví pred morom; aj z veľkého skoku sa dosadne ešte naň */ let brz = false; if (!Q.vo && tu()) { const [d, s] = usek(S.x, S.z); if (brz = d > 45 && d < 62 && Math.abs(s) < 13) v -= Math.min(70, v * v / (2 * Math.max(1, 58 - d))) * dt; }
     if (zem) {
-      const [gx, gz] = vod ? [0, 0] : sklon(S.x, S.z), g = Math.hypot(gx, gz), po = -(gx * Math.sin(r) + gz * Math.cos(r)), na = snowy(biome(S.x, S.z)) && height(S.x, S.z) > .04;
+      const [gx, gz] = vod ? [0, 0] : sklon(S.x, S.z), g = Math.hypot(gx, gz), po = -(gx * Math.sin(r) + gz * Math.cos(r)), na = sneh(S.x, S.z);
       if (l > .15 && Math.abs(mier) > 2.1) v -= 11 * dt; else if (l > .15) r += clamp(mier, -1, 1) * dt * (lad ? 1.7 : 2.7) * Q.ot; if (g > .05) r = angLerp(r, Math.atan2(-gx, -gz), Math.min(1, dt * g * (l > .15 ? .7 : 2.4)));
       v += (po * 17 * (po > 0 ? Q.g : 1) / Math.sqrt(1 + po * po) - (vod ? .7 + v * v * .035 : na ? (lad ? 1.4 + v * v * .012 : .5 + v * v * .024) * Q.tr : 14)) * dt; if (brz && v > 3 && R() < dt * 30) fx.dust(S.x + Math.sin(r), S.y + .2, S.z + Math.cos(r), 2, '#ffffff', .9, 2.4); if (l > .3 && v < 3.4 && g > .08 && Math.abs(mier) < 1.3) v += 6 * dt; if (J.mo > 0) v += 19 * dt; v = clamp(v, 0, J.mo > 0 ? Q.max : Math.max(v - 9 * dt, Q.m ? 18 : Q.max));
       if (v < .35 && J.t > .5 || J.t > 1.5 && v < 1.3 && g < .1) { W.stop(); return 0; }

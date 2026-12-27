@@ -87,8 +87,8 @@ export function height(x, z) {
   const di = Math.hypot(x - ICE[0], z - ICE[1]); if (di < ICE[2] * 1.3) h = lerp(.7, h, smooth(ICE[2] * .85, ICE[2] * 1.3, di));
   return lerp(h, -2.4, smooth(SIZE - 13, SIZE, r + (vn(x * .08, z * .08) - .5) * 9));
 }
-// Ročné obdobia ležia na mape vedľa seba: jar JZ, leto JV, jeseň SV, zima SZ. Vráti váhy [jar, leto, jeseň, zima].
-export const season = (x, z) => { const I = isleAt(x, z); if (I || x > 200) return I?.b === 6 ? [0, 0, 0, 1] : [0, 1, 0, 0]; const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
+// Ročné obdobia ležia na mape vedľa seba: jar JZ, leto JV, jeseň SV, zima SZ. Sneh je len v zimnej časti záhrady a na Ľadovom ostrove, na ostrovčekoch je vždy leto. Vráti váhy [jar, leto, jeseň, zima].
+export const season = (x, z) => { const I = isleAt(x, z); if (I || x > 200 || ostrovcek(x, z, 3)) return I?.b === 6 ? [0, 0, 0, 1] : [0, 1, 0, 0]; const n = (vn(x * .07 + 3, z * .07 + 8) - .5) * 14, a = smooth(-5, 5, x + n), b = smooth(-5, 5, z + n), w = [(1 - a) * b, a * b, a * (1 - b), (1 - a) * (1 - b)], c = 1 - smooth(11, 19, Math.hypot(x - SPAWN[0], z - SPAWN[1])); return w.map((v, i) => lerp(v, i === 0 || i === 1 ? .5 : 0, c)); };
 export const seasonAt = (x, z) => { const w = season(x, z); return w.indexOf(Math.max(...w)); };
 // 0 jar, 1 leto, 2 jeseň, 3 zima, 4 púšť, 5 Rajský, 6 Ľadový, 7 Cukrový, 8 Hríbikový, 9 Pirátsky ostrov, 10 Ostrov škriatkov, 11 Oblačné mesto, 12 Dračia hora, 13 Trampolínový ostrov
 export const suchoBlizko = (x, z, m) => isleAt(x, z, m) || ostrovcek(x, z, m); // veľký ostrov alebo ostrovček do m metrov od brehu

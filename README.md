@@ -44,9 +44,13 @@ Lietaví kamaráti `src/letuni.js` (čmeliak, jednorožec, ryba, prasiatko, poho
 
 Špeciálne kódy z nastavení sú v `src/sety.js`: set = zviera, skin, poklady, dáždnik, nástroj, tanec a suroviny, každý hráč ho dostane raz (`players/<uid>/sety/<set>`). V hre je len odtlačok kódu, nový vyrobí `node kod.mjs "NOVÝ KÓD"`; samotné kódy do repozitára nepatria. Skúšky: `KODY=<súbor> node test/sety.mjs`, na emulátore `node test/emu-sety.mjs [doma]`. Obrázky zvierat robí `node thumbs.mjs`.
 
-Sánkovanie je v `src/sanky.js`: kto má sánky, spustí sa z každého svahu so snehom, na Ľadovom ostrove vedie z najvyššieho kopca dráha s mostíkom (`DRAHA`, `naDrahe` v `src/zem.js`). Ostatní vidia sánky cez pohyb `san` a ich druh v poli `d` polohy. Skúša ju `node test/sanky.mjs`.
+Sánkovanie je v `src/sanky.js`: kto má sánky, spustí sa z každého svahu, kde je naozaj sneh (`season` nad 0,6, na ostrovčekoch je vždy leto), na Ľadovom ostrove vedie z najvyššieho kopca dráha s mostíkom (`DRAHA`, `naDrahe` v `src/zem.js`). Ostatní vidia sánky cez pohyb `san` a ich druh v poli `d` polohy. Skúša ju `node test/sanky.mjs`.
 
 Sánky dáva a predáva medveď Šmyk pri jazere (`src/smyk.js`): prvé drevené za úlohu s tromi tučniačikmi, šesť ďalších za hviezdičky (spolu 185). Ako vyzerajú a ako jazdia (rýchlosť, trenie, zatáčanie, skok, motor, plávanie), je v `src/sanky-tvary.js`. Hráč ich má v `players/<uid>/san`: `s` stav úlohy, `k` nájdené kúsky, `m` čo má, `on` ktoré sú vybrané. V batohu sa priečinok ukáže až od prvých. Skúša to `node test/smyk.mjs`.
+
+Úlohy majú na minimape, na veľkej mape aj v Oblačnom meste jeden spoločný znak 📌 (`ULOHA` v `src/znak.js`, kreslí ho `daj` v `src/mapa.js`). Zoznam rozrobených úloh pod tlačidlom 📌 v lište (klávesa U) skladá `src/zoznam.js` z toho, čo vráti `W.ulohy()` jednotlivých častí hry: znak, názov, čo treba spraviť, koľko z koľkých a miesto na mape. Nová úloha má vrátiť značku `📌` v `W.marks` a svoj riadok vo `W.ulohy`.
+
+Pád z deviatich metrov a viac bez dáždnika postavičku na dve až tri sekundy omráči (`omrac` v `src/game.js`, hviezdičky `tocky` v `src/chars.js`). Škriatkovia, ktorí sa na svojom ostrove zakrádajú za chrbtom, chodia vo vlnách s dlhšími prestávkami a rybára s rybou na udici nechajú na pokoji (`vlny` v `src/naopak.js`).
 
 Ako Bupíci držia nástroje, je v `src/hranie.js` (`HR`: kde nástroj je, čo je v rukách a kam siahajú labky; `rozdel` priradí tóny ľavej a pravej ruke, takže úder padne presne s tónom). Tvary nástrojov sú v `src/nastroje-tvary.js`. Veľký bubon stojí na zemi a búcha sa doň z oboch strán. Kto začne hrať a stojí, otočí sa tvárou ku kamere. Skúša to `node test/hranie.mjs [id,id]`, obrázky zblízka robí `node test/hranie-foto.mjs "t=bubon,husle&c=0,.5"`.
 

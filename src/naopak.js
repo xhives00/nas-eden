@@ -29,19 +29,23 @@ export function createNaopak(X) {
   const KTO = low ? 3 : 5, Z = Array.from({ length: KTO }, (_, i) => ({ i, k: 'skryty', t: 2 + i * 3 + R() * 3, x: 0, z: 0, y: 0, r: 0, c: 0, p: 0 })), vidim = o => Math.cos(Math.atan2(o.x - S.x, o.z - S.z) - S.r) > .2;
   const utec = o => { o.k = 'uteka'; o.t = 0; o.away = Math.atan2(o.x - S.x, o.z - S.z) + (R() - .5) * .9; };
   const spawn = o => { for (let i = 0; i < 8; i++) { const a = S.r + PI + (R() - .5) * 1.7, d = 12 + R() * 5, x = S.x + Math.sin(a) * d, z = S.z + Math.cos(a) * d; if (Math.hypot(x - I.x, z - I.z) > I.r - 8 || height(x, z) < .7 || hard.some(h => Math.hypot(h[0] - x, h[1] - z) < h[2] + .5)) continue; o.x = x; o.z = z; o.k = 'ide'; o.t = 0; o.c = 0; o.r = a + PI; return; } o.t = 2 + R() * 2; };
+  // chodia vo vlnách: jeden až traja po sebe a potom je dlhší pokoj. Rybárovi dajú ešte viac času a kým má rybu na udici, len sa tvária, že tam nie sú
+  let pokoj = 8 + R() * 10, vlna = 0, rybT = 1e9; const lovi = () => !!S.fish && ['bite', 'fight', 'show'].includes(S.fish.st);
+  const vlny = (dt, here) => { if (S.fish) { if (rybT > 25) pokoj = Math.max(pokoj, 45 + R() * 25); rybT = 0; } else rybT += dt; if (!here || vlna || Z.some(o => o.k !== 'skryty') || (pokoj -= dt) > 0 || lovi()) return; vlna = 1 + Math.floor(R() * (S.fish ? 2 : 3)); pokoj = S.fish ? 75 + R() * 45 : 35 + R() * 25; for (const [i, o] of Z.entries()) o.t = i * 2.5 + R(); };
+  W.vlny = () => ({ pokoj, vlna, von: Z.filter(o => o.k !== 'skryty').length }); W.poplach = () => { pokoj = 0; };
   const dav = (dt, t) => {
     const here = play() && Math.hypot(S.x - I.x, S.z - I.z) < I.r - 3 && !S.tan && !X.flying() && Math.hypot(S.x - at.parket.x, S.z - at.parket.z) > 8.5 && !(t < (S.skr || 0));
-    for (const o of Z) {
-      o.t += o.k === 'skryty' ? -dt : dt; if (o.k === 'skryty') { five.set(o.i, 0, -50, 0, 0, .001); if (o.t < 0) { if (here) spawn(o); else o.t = 3 + R() * 4; } continue; } const dx = S.x - o.x, dz = S.z - o.z, d = Math.hypot(dx, dz) || 1, look = Math.atan2(dx, dz); let k = 1.35 + o.i % 3 * .12, h = 0, rx = 0, rz = 0, r = o.r;
+    vlny(dt, here); for (const o of Z) {
+      o.t += o.k === 'skryty' ? -dt : dt; if (o.k === 'skryty') { five.set(o.i, 0, -50, 0, 0, .001); if (o.t < 0) { if (here && vlna) { spawn(o); if (o.k === 'ide') vlna--; } else o.t = 3 + R() * 4; if (!here) vlna = 0; } continue; } const dx = S.x - o.x, dz = S.z - o.z, d = Math.hypot(dx, dz) || 1, look = Math.atan2(dx, dz); let k = 1.35 + o.i % 3 * .12, h = 0, rx = 0, rz = 0, r = o.r;
       if (o.k !== 'uteka' && (!here || d > 34)) utec(o);
       if (o.k === 'ide') {
-        if (vidim(o) && d < 22) { o.k = 'stoji'; o.t = 0; o.p = Math.floor(R() * 5); o.sm = 0; if (d < 9) sfx.hm(vol(o.x, o.z) * .8); }
+        if (vidim(o) && d < 22 || lovi() && d < 7) { o.k = 'stoji'; o.t = 0; o.p = Math.floor(R() * 5); o.sm = 0; if (d < 9) sfx.hm(vol(o.x, o.z) * .8); }
         else { const v = Math.min(8.5, 3.4 + S.sp * .85); o.r = angLerp(o.r, look, Math.min(1, dt * 8)); let nx = o.x + Math.sin(o.r) * v * dt, nz = o.z + Math.cos(o.r) * v * dt; for (const [a, b, q] of hard) { const e = Math.hypot(nx - a, nz - b); if (e < q + .3 && e) { nx = a + (nx - a) / e * (q + .3); nz = b + (nz - b) / e * (q + .3); } } for (const q of Z) if (q !== o && q.k !== 'skryty') { const e = Math.hypot(nx - q.x, nz - q.z); if (e < .9 && e) { nx += (nx - q.x) / e * dt * 2; nz += (nz - q.z) / e * dt * 2; } } if (height(nx, nz) > .15) { o.x = nx; o.z = nz; } o.c += dt * (5 + v * .5); h = Math.abs(Math.sin(o.c)) * .16; rx = .16; rz = Math.sin(o.c) * .13; r = o.r; if (Math.sin(o.c) * (o.s || 1) < 0) { o.s = -(o.s || 1); sfx.cup(vol(o.x, o.z, 14) * .8); }
           if (d < 9 && !tip) { tip = 1; toast('👣 Cup, cup, cup… Niekto sa ti zakráda za chrbtom. Otoč sa!', 'big'); }
           if (d < 1.25) { sfx.baba(1.3); X.say('😱'); speak(o, 'Baba! 🧝'); fx.confetti?.(S.x, S.y + 1.6, S.z, 14, 4, ['#bfe58a', '#ffcf4d', '#ff8fb1'], .22); X.buzz(30); if (S.vy === 0 && !S.ride) S.vy = 5; utec(o); } }
       } else if (o.k === 'stoji') { // tvári sa, že tam nie je
         const w = Math.sin(t / 90 + o.i * 2) * .035 * Math.min(1, o.t); if (o.p === 0) { rz = .42 + w; } if (o.p === 1) { rx = -.36 + w; } if (o.p === 2) { rx = PI; h = 1.12 * k; rz = w * 2; } if (o.p === 3) { rx = 1.5; h = .3; } if (o.p === 4) { rz = -.3 + w; rx = .3; }
-        if (o.t > 1.4 && !o.sm && d < 11 && !sp && R() < dt * .8) { o.sm = 1; speak(o, X.any(HLASKY)); sfx.chichot(vol(o.x, o.z) * .9); } if (!vidim(o) || d > 24) { o.k = 'ide'; o.t = 0; } if (o.t > 14) utec(o);
+        if (o.t > 1.4 && !o.sm && d < 11 && !sp && R() < dt * .8) { o.sm = 1; speak(o, X.any(HLASKY)); sfx.chichot(vol(o.x, o.z) * .9); } if (!vidim(o) && !lovi() || d > 24) { o.k = 'ide'; o.t = 0; } if (o.t > 14) utec(o);
       } else { const v = 8.5, q = o.t; o.x += Math.sin(o.away) * v * dt; o.z += Math.cos(o.away) * v * dt; r = o.away; h = Math.abs(Math.sin(q * 15)) * .4; rx = .2; k *= 1 - smooth(1.7, 2.5, q); if (R() < dt * 9) fx.dust(o.x, Math.max(0, height(o.x, o.z)), o.z, 1, '#e2ecc0', .5, .8); if (q > 2.5) { o.k = 'skryty'; o.t = 9 + R() * 14; } }
       o.y = Math.max(0, height(o.x, o.z)); five.set(o.i, o.x, o.y + h, o.z, r, k, rx, rz);
     } five.end();
