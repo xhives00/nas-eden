@@ -7,9 +7,9 @@ const TON = [523, 587, 659, 698, 784, 880, 988], VYS = 50;
 const KUSKY = {
   hrib: { p: [18, -14], f: [0, 1], n: 'Červený a oranžový', t: 'Dráčik si pod ním piekol hríbiky. Ešte je teplý!', d: [['c', '#fff3dc', -1.2, .34, .1, .06, .2, .06], ['H', '#ff6f7f', -1.2, .42, .1, .19, .19, .19], ['c', '#fff3dc', -1.42, .28, .12, .045, .16, .045], ['H', '#7ff0e0', -1.42, .34, .12, .13, .13, .13], ['l', '#ffffff', -1.13, .54, .2, .035], ['l', '#ffffff', -1.27, .52, .22, .028]] },
   cuk: { p: [19, 18], f: [2, 3], n: 'Žltý a zelený', t: 'Medvedíky si mysleli, že je to lízanka. Skoro ho celý zjedli.', d: [['c', '#ffffff', 1.02, .46, .1, .03, .42, .03], ['C', '#ff8fc0', 1.02, .74, .1, .21, .09, .21, Math.PI / 2], ['C', '#ffffff', 1.02, .74, .125, .13, .09, .13, Math.PI / 2], ['C', '#ff5f9f', 1.02, .74, .15, .06, .09, .06, Math.PI / 2]] },
-  lad: { p: [15, -24], f: [4, 5, 6], n: 'Modrý a fialový', t: 'Tučniaky sa na ňom vozili z kopca. Brrr, studí!', d: [-.98, -.8, -.62, .64, .82, 1].flatMap((x, i) => [['k', '#d8f4ff', x, -.3 - (i % 2) * .05, .06, .07, .3 + (i % 2) * .1, .07, Math.PI]]) }
+  ostrov: { p: [26, -24], f: [4, 5, 6], n: 'Modrý a fialový', t: 'Papagáje na ňom sedávali a hádali sa, kto je na rade.', d: [-1, 1].flatMap(s => [['s', '#5bd0a0', 1.02 * s, .34, .1, .09, .3, .05, 0, 0, -.5 * s], ['s', '#ffd84a', .84 * s, .4, .12, .07, .26, .05, 0, 0, -.25 * s], ['s', '#4fb0f0', 1.18 * s, .28, .1, .08, .26, .05, 0, 0, -.8 * s]]) }
 };
-export const PORADIE = Object.keys(KUSKY), CIEL = PORADIE.length; const STARE = ['ostrov', 'drh', 'pir', 'skr'], kuskov = n => n === 1 ? 'kúsok' : n < 5 ? 'kúsky' : 'kúskov';
+export const PORADIE = Object.keys(KUSKY), CIEL = PORADIE.length; const STARE = ['lad', 'drh', 'pir', 'skr'], kuskov = n => n === 1 ? 'kúsok' : n < 5 ? 'kúsky' : 'kúskov';
 export function createDuha(X) {
   const { S, scene, fx, sfx, toast, world } = X, W = {}, R = Math.random, ja = () => S.players[X.net?.uid] || {}, teraz = new Set(), mam = W.mam = id => !!ja().duha?.[id] || teraz.has(id);
   W.pocet = () => Math.min(CIEL, [...PORADIE, ...STARE].filter(mam).length); W.hotovo = () => !!ja().duha?.stoji || W.pocet() === CIEL; const chyba = id => !mam(id) && !W.hotovo();

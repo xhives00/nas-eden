@@ -43,7 +43,7 @@ export const BUILDS = {
   tabula: { n: 'Tabuľa', i: '🪧', r: .8, after: 'pila', d: 'Napíš na ňu, čo len chceš, a postav ju hocikam.', need: { dosky: 2 }, hned: 1 },
   lampas: { n: 'Lampáš', i: '🏮', r: 1, after: 'pila', d: 'Škriatkovia sa boja svetla. Stavby okolo neho nechajú v noci na pokoji.', need: { dosky: 2, uhlie: 1 } },
   lavicka: { n: 'Lavička', i: '🪑', r: 1.4, after: 'pila', d: 'Kto si na nej oddýchne, dlho rýchlo behá. Vo dvojici ešte dlhšie.', need: { dosky: 3 } },
-  molo: { n: 'Lodenica', i: '⛵', r: 4, after: 'pila', po: 12, d: 'Postavte ju na brehu mora. Hneď pri nej kotví loď Kačica pre štyroch a s ňou sa dá plávať na všetky ostrovy.', need: { dosky: 36, drevo: 20, kamen: 10, kvadre: 8, tehly: 6 }, sea: 1 },
+  molo: { n: 'Lodenica', i: '⛵', r: 4, after: 'pila', po: 8, d: 'Postavte ju na brehu mora. Hneď pri nej kotví loď Kačica pre štyroch a s ňou sa dá plávať na všetky ostrovy.', need: { dosky: 36, drevo: 20, kamen: 10, kvadre: 8, tehly: 6 }, sea: 1 },
   // loď sa už nestavia zvlášť, patrí k lodenici; staršie servery ju ešte majú
   lod: { n: 'Loď Kačica', i: '⛵', r: 2.4, after: 'molo', stare: 1, d: 'Postaví sa pri lodenici. Zmestia sa do nej štyria a dopláva až na iný ostrov.', need: { dosky: 20, drevo: 10, vlna: 4, kvadre: 2 }, dock: 1 },
   korab: { n: 'Pirátska loď', i: '🏴‍☠️', r: 6, after: 'molo', d: 'Veľká trojstĺpová nádhera pre siedmich. Ty stojíš pri kormidle, kamaráti sedia na palube aj v koši na stožiari a z boku strieľajú konfety.', need: { dosky: 80, drevo: 60, vlna: 24, kvadre: 24, zlkvadre: 10, krystal: 8 }, dock: 1 },
