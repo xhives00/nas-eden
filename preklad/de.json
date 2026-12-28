@@ -2814,7 +2814,6 @@
 "Na zvieratkách z výbehu sa dá jazdiť, aj na sliepke. Jedno si osedlaj a preveď sa. Keď sa unaví, daj mu ovocie.": "Auf den Tieren aus den Gehegen kann man reiten, sogar auf einem Huhn. Sattle eins und reite los. Wenn es müde wird, gib ihm Obst.",
 "Osedlaj zvieratko vo výbehu a preveď sa: {0} zo {1} m": "Sattle ein Tier im Gehege und reite: {0} von {1} m",
 "Volá nás more": "Das Meer ruft",
-"Postav ešte {0} {1} a odomkne sa lodenica ⛵": "Baue noch {0} {1}, dann gibt es das Bootshaus ⛵",
 "Postav lodenicu na brehu mora ⛵": "Baue das Bootshaus am Meer ⛵",
 "Cesta do Oblačného mesta": "Der Weg in die Wolkenstadt",
 "Pomoc v oblakoch": "Hilfe in den Wolken",
@@ -2834,7 +2833,6 @@
 "📌 Nová úloha: {0}": "📌 Neue Aufgabe: {0}",
 "✅ {0}: splnené! Po odmenu príď k tabuli na námestí 🎁": "✅ {0}: geschafft! Hol dir die Belohnung an der Tafel auf dem Dorfplatz 🎁",
 "{0}Mapu priblížiš dvoma prstami alebo tlačidlom ➕ a posúvaš ju prstom. {1}{2}": "{0}Vergrößere die Karte mit zwei Fingern oder mit ➕ und verschiebe sie mit einem Finger. {1}{2}",
-"ulohy.js|stavbu": "Gebäude",
 "ulohy.js|stavby": "Gebäude",
 "ulohy.js|stavieb": "Gebäude",
 "Cik-cak": "Zickzack",
@@ -3459,5 +3457,10 @@
 "🧭 Na mape ho ukazuje 📌.": "🧭 Auf der Karte zeigt es 📌.",
 "🧭 Na mape ju ukazuje 📌. {0}": "🧭 Auf der Karte zeigt sie 📌. {0}",
 "Zrkadielka z diskogule": "Spiegelchen von der Discokugel",
-"zoznam.js|Na mape": "Karte"
+"zoznam.js|Na mape": "Karte",
+"Do lodenice ešte {0} {1}{2}": "Noch {0} {1} bis zum Bootshaus{2}",
+". Teraz skús: {0} {1}": ". Versuch jetzt: {0} {1}",
+"Dračia hora patrí dračiemu duchovi, stavaj o kúsok ďalej 🐉": "Der Drachenberg gehört dem Drachengeist, bau ein Stück weiter weg 🐉",
+"Tu má miesto škriatkovský cirkus, poď o kúsok ďalej 🎪": "Hier wohnt der Koboldzirkus, geh ein Stück weiter 🎪",
+"ulohy.js|stavba": "Gebäude"
 }

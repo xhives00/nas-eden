@@ -2814,7 +2814,6 @@
 "Na zvieratkách z výbehu sa dá jazdiť, aj na sliepke. Jedno si osedlaj a preveď sa. Keď sa unaví, daj mu ovocie.": "You can ride the animals from the pens, even a hen. Saddle one and go for a ride. When it gets tired, give it fruit.",
 "Osedlaj zvieratko vo výbehu a preveď sa: {0} zo {1} m": "Saddle an animal in a pen and ride: {0} of {1} m",
 "Volá nás more": "The sea is calling",
-"Postav ešte {0} {1} a odomkne sa lodenica ⛵": "Build {0} more {1} to unlock the boathouse ⛵",
 "Postav lodenicu na brehu mora ⛵": "Build the boathouse on the seashore ⛵",
 "Cesta do Oblačného mesta": "The way to Cloud City",
 "Pomoc v oblakoch": "Help in the clouds",
@@ -2834,7 +2833,6 @@
 "📌 Nová úloha: {0}": "📌 New quest: {0}",
 "✅ {0}: splnené! Po odmenu príď k tabuli na námestí 🎁": "✅ {0}: done! Get your reward at the board on the square 🎁",
 "{0}Mapu priblížiš dvoma prstami alebo tlačidlom ➕ a posúvaš ju prstom. {1}{2}": "{0}Zoom the map with two fingers or the ➕ button and move it with one finger. {1}{2}",
-"ulohy.js|stavbu": "building",
 "ulohy.js|stavby": "buildings",
 "ulohy.js|stavieb": "buildings",
 "Cik-cak": "Zigzag",
@@ -3459,5 +3457,10 @@
 "🧭 Na mape ho ukazuje 📌.": "🧭 📌 on the map shows it.",
 "🧭 Na mape ju ukazuje 📌. {0}": "🧭 📌 on the map shows it. {0}",
 "Zrkadielka z diskogule": "Mirrors from the disco ball",
-"zoznam.js|Na mape": "On map"
+"zoznam.js|Na mape": "On map",
+"Do lodenice ešte {0} {1}{2}": "{0} more {1} until the boathouse{2}",
+". Teraz skús: {0} {1}": ". Now try: {0} {1}",
+"Dračia hora patrí dračiemu duchovi, stavaj o kúsok ďalej 🐉": "Dragon Mountain belongs to the dragon spirit, build a bit further away 🐉",
+"Tu má miesto škriatkovský cirkus, poď o kúsok ďalej 🎪": "The goblin circus lives here, move a bit further 🎪",
+"ulohy.js|stavba": "building"
 }

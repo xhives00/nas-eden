@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, lerp, angLerp, geo, hi, mat, label, free, citaj } from './util.js'; import { bublina } from './bubliny.js';
-import { FARX, HORA, chodnik, height, naObl } from './zem.js';
+import { FARX, HORA, chodnik, odChodnika, height, naObl } from './zem.js';
 import { blob, E, C } from './blob.js'; import { litM } from './domy.js'; import { Cinan, DFARBY } from './cinan.js'; import { BUILDS, ITEMS } from './data.js'; import { nota } from './zvuky.js';
 const R = Math.random, TAU = Math.PI * 2, OX = HORA.x, OZ = HORA.z, DUHA = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'], two = f => [...f(1), ...f(-1)], rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat(), fmt = s => s.toFixed(1).replace('.', ',') + ' s';
 const LAMPY = [.24, .62, 1, 1.4, 1.8].map(chodnik), TON = [392, 523, 659, 784], GONG = [0, 1, 2, 3].map(i => { const a = HORA.a + Math.PI / 4 + i * Math.PI / 2; return [Math.cos(a) * 6.3, Math.sin(a) * 6.3, a, ['#e8503f', '#3f97ea', '#43b581', '#a06be0'][i]]; });
@@ -117,6 +117,8 @@ export function createHora(X) {
   W.hint = () => { if (L) { const n = Math.max(0, L.lim - Math.max(0, (up() - L.t0) / 1000)); return `🌬️ Obruč ${Math.min(L.i + 1, OBR)}/${OBR}   ⏱️ ${Math.ceil(n)} s`; } if (M) return M.u ? '🎶 Počúvaj…' : `🔔 Tón ${M.p + 1} z ${M.L.length}`; const s = st(), b = D(), tu = S.x < FARX && stred() < (s === 2 ? 90 : 62); if (s === 6 || !tu) return null; return [`🏮 Zapáľ lampáše popri chodníku: ${bity(b.l)}/5`, '🔔 Duch na vrchole ti zahrá melódiu', `🔮 Dračie perly: ${bity(b.p)}/7`, b.h ? '🥚 Zohrej vajíčko na vrchole' : '🪺 Vajíčko potrebuje hniezdo', '🌬️ Duch čaká so skúškou letu', '🥚 Vajíčko sa hýbe, poťukaj naň'][s]; };
   // zďaleka je hora drak, zblízka značka úlohy: najprv pri nezapálených lampášoch, potom na vrchole a pri perle, ktorú duch ukázal
   const zacate = () => st() > 0 || !!D().l, perla = () => { const q = st() === 2 && rada >= 0 && PERLY[rada].f(X, up()); return q ? [q[0], q[1]] : null; };
+  // chodník, vrchol a lampáše musia ostať voľné, aby úlohu na spoločnom serveri nikto nezastaval
+  W.bezi = () => !!(L || M); W.blok = (x, z, r) => { const d = Math.hypot(x - OX, z - OZ); return d < HORA.r + 3 + r || d < HORA.R + 12 && (odChodnika(x, z) < HORA.w + r || PEVNE.some(p => Math.hypot(OX + p[0] - x, OZ + p[1] - z) < p[2] + r + 1.4)); };
   W.marks = () => { const s = st(), m = []; if (s > 5 || naObl(S.x)) return m; const tu = stred() < 130, big = !!document.querySelector('#big'), q = perla(); m.push([OX, OZ, s && s !== 2 && (tu || big) ? '📌' : '🐉']); if (!s && tu) PEVNE.slice(5, 10).forEach((p, i) => { if (!((D().l || 0) >> i & 1)) m.push([OX + p[0], OZ + p[1], '📌', 1]); }); if (q) m.push([...q, '📌']); return m; };
   W.ulohy = () => { const s = st(), d = D(), q = perla(); if (s > 5 || !zacate()) return []; return [{ i: '🐉', n: 'Dračia hora', t: ['Zapáľ lampáše popri chodníku na horu.', 'Dračí duch na vrchole ti zahrá melódiu na gongoch.', q ? PERLY[rada].t : 'Nájdi dračie perly. Kde hľadať, ti povie dračí duch na vrchole.', d.h ? 'Zohrej vajíčko na vrchole hory.' : 'Priprav vajíčku hniezdo, dračí duch ti povie z čoho.', 'Dračí duch čaká so skúškou letu.', 'Vajíčko sa hýbe, poťukaj naň.'][s], p: [[bity(d.l), 5], [d.g || 0, 3], [bity(d.p), 7]][s], k: q || [OX, OZ] }]; };
   let pozvi = 55, stavam = 0; W.tick = (dt, t) => {

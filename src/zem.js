@@ -104,7 +104,7 @@ export const shore = (x, z, R = 7) => { let best = null, bd = R; for (let i = 0;
 export const NODE = {
   drevo: { n: 'strom', hits: 3, give: 2, back: 150, rad: .7, grow: 1 }, kamen: { n: 'skala', hits: 3, give: 3, back: 100, rad: 1 }, zlatak: { n: 'zlatý kameň', hits: 3, give: 2, back: 130, rad: 1 },
   hlina: { n: 'hlina', hits: 2, give: 2, back: 80, rad: 0 }, ovocie: { n: 'ovocie', hits: 1, give: 1, back: 200, rad: 0 }, slama: { n: 'vysoká tráva', hits: 1, give: 2, back: 60, rad: 0 }, uhlie: { n: 'uhlie', hits: 3, give: 2, back: 110, rad: .9 },
-  kaktus: { n: 'kaktus', hits: 2, give: 2, back: 90, rad: .6, grow: 1, item: 'voda' },
+  kaktus: { n: 'Kaktus', hits: 2, give: 2, back: 90, rad: .6, grow: 1, item: 'voda' },
   kokos: { n: 'kokosová palma', hits: 3, give: 2, back: 120, rad: .5, grow: 1 }, ananas: { n: 'ananás', hits: 1, give: 1, back: 90, rad: 0, grow: 1 }, musla: { n: 'mušľa', hits: 1, give: 1, back: 110, rad: 0 }, krystal: { n: 'krištáľ', hits: 4, give: 1, back: 140, rad: .8 },
   lad: { n: 'kus ľadu', hits: 3, give: 2, back: 90, rad: .8 }, cukrik: { n: 'cukrík', hits: 1, give: 2, back: 90, rad: 0, grow: 1 }, hrib: { n: 'svietiaci hríbik', hits: 1, give: 1, back: 90, rad: 0, grow: 1 }, banan: { n: 'banánovník', hits: 3, give: 2, back: 110, rad: .5, grow: 1 }, ponozka: { n: 'ponožkový strom', hits: 3, give: 2, back: 100, rad: .5, grow: 1 }
 };
