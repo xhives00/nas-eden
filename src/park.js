@@ -16,7 +16,7 @@ export function createPark(X) {
   // ---------------- hviezdičky ----------------
   const hv = W.hviezdy = () => S.players[X.net.uid]?.obl?.h || 0, zap = () => S.players[X.net.uid]?.atr?.[S.srv] || {};
   // atrakcie prídu na rad, až keď hráč pozná Oblačné mesto, kde sa hviezdičky zbierajú, alebo keď už nejaká stojí
-  W.zamk = t => !!BUILDS[t].hv && !S.free && X.postup.kde() < 2 && !hv() && !Object.values(S.builds).some(b => ATR[b.t]);
+  W.zamk = t => !!BUILDS[t].hv && !S.free && !X.postup.oblaky() && !hv() && !Object.values(S.builds).some(b => ATR[b.t]);
   W.vidno = () => S.free || hv() > 0 || X.postup.kde() >= 1 || Object.values(S.builds).some(b => ATR[b.t]);
   W.zaplat = t => { const c = S.free ? 0 : BUILDS[t].hv || 0; if (c && hv() < c) { sfx.no(); toast(`Chýba ti ešte ${c - hv()} ⭐. Hviezdičky sa zbierajú v oblakoch a na trampolínach.`, 'big'); return null; } return c; };
   W.zapis = (id, c) => { if (!c) return; X.net.inc(`game/players/${X.net.uid}/obl/h`, -c); X.net.set(`game/players/${X.net.uid}/atr/${S.srv}/${id}`, c); X.fly(`−${c} ⭐`); };

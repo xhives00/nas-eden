@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { clamp, lerp, angLerp, smooth, hash, geo, label, free, mat, citaj } from './util.js';
 import { Dav } from './skriatok.js'; import { night } from './udalosti.js'; import { dom } from './domy.js'; import { postavDisko, miesta, smer, vytlac, prekaza, HALF, DJZ, DJY, CLR, GULA } from './disko.js';
-import { SPAWN, SIZE, FARX, SQUARE, BRIDGES, OBEC, isleById, onIce } from './zem.js';
+import { SPAWN, SIZE, FARX, SQUARE, BRIDGES, OBEC, isleById, onIce } from './zem.js'; import { naMieste } from './kusky.js';
 const DAY = 720000, OD = .838, DO = .957, SHOW = (DO - OD) * DAY, ASK = 300000, BEAT = 60000 / 122, PI2 = Math.PI * 2, R = Math.random;
 // čo škriatok cez deň zháňa: koľko, prečo a ktorá stavba musí stáť, aby sa to dalo vyrobiť
 const CHCE = [['drevo', 6, 'Staviam si lietadlo. Z dreva a z odvahy.'], ['kamen', 5, 'Môj domáci miláčik je kameň. Je smutný a chce rodinu.'], ['hlina', 4, 'Babka príde na návštevu, pečiem blatové koláče!'], ['slama', 5, 'Vlasy mi rednú. Slama je skoro to isté.'], ['voda', 5, 'Chcem si doma napustiť more. Zatiaľ mám vedro.'], ['uhlie', 3, 'Idem za snehuliaka. Chýbajú mi oči a gombíky.'], ['ovocie', 4, 'Jedna jahoda na nos, dve na líčka a jedna pre istotu.'],
@@ -12,7 +12,7 @@ export function createGoblins(X) {
   const { S, fx, sfx, toast, scene, height, BUILDS, ITEMS } = X, W = {}, low = X.low, play = () => S.mode === 'play' && S.x < FARX, top = (x, z) => Math.max(0, height(x, z)), dist = (x, z) => Math.hypot(x - S.x, z - S.z), vol = (x, z, r = 34) => clamp(1 - dist(x, z) / r, 0, 1);
   const extra = (k, ms, now) => S.udal?.k === k && now - S.udal.t >= 0 && now - S.udal.t < ms ? S.udal.t : 0, has = t => Object.values(S.builds).some(b => b.t === t && b.p >= 100);
   // čistinka v lese, na ktorej sa zhodnú všetky telefóny: rovná, suchá a ďaleko od stavieb
-  const clear = (x, z, r, gap, rov = r * .3 + .4) => { let a = 99, b = -99; for (let i = 0; i < 10; i++) for (const q of [r * .55, r]) { const h = height(x + Math.cos(i * .628) * q, z + Math.sin(i * .628) * q); a = Math.min(a, h); b = Math.max(b, h); } return a > .7 && b - a < rov && !onIce(x, z) && !BRIDGES.some(B => Math.hypot(B.x - x, B.z - z) < r + 8) && !Object.values(S.builds).some(b => BUILDS[b.t] && Math.hypot(b.x - x, b.z - z) < BUILDS[b.t].r + r + gap) && !X.ruins?.(x, z, r + 1); };
+  const clear = (x, z, r, gap, rov = r * .3 + .4) => { let a = 99, b = -99; for (let i = 0; i < 10; i++) for (const q of [r * .55, r]) { const h = height(x + Math.cos(i * .628) * q, z + Math.sin(i * .628) * q); a = Math.min(a, h); b = Math.max(b, h); } return a > .7 && b - a < rov && !onIce(x, z) && !naMieste(x, z, r) && !BRIDGES.some(B => Math.hypot(B.x - x, B.z - z) < r + 8) && !Object.values(S.builds).some(b => BUILDS[b.t] && Math.hypot(b.x - x, b.z - z) < BUILDS[b.t].r + r + gap) && !X.ruins?.(x, z, r + 1); };
   const find = (sd, d0, d1, r, gap, tree, rov) => { let best = null, bs = 99; for (let i = 0; i < 160; i++) { const a = hash(sd, i * 2 + 3) * PI2, d = d0 + (d1 - d0) * Math.sqrt(hash(sd, i * 2 + 4)), x = SPAWN[0] + Math.sin(a) * d, z = SPAWN[1] + Math.cos(a) * d; if (Math.hypot(x, z) > SIZE - 24 || !clear(x, z, r, gap, rov)) continue; const n = X.world.around(x, z).filter(o => Math.hypot(o.x - x, o.z - z) < r + tree).length; if (n < bs) { bs = n; best = [x, z]; } if (!n) break; } return best; };
   // ---------------- diskotéka: pribúdajú celú noc, a keď niekoho zbadajú, rozutekajú sa ----------------
   const NUM = low ? 26 : 44, MIE = miesta(NUM); let dis = null, P = null;
