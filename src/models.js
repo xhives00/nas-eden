@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mesh, geo, mat, label } from './util.js';
-import { dom } from './domy.js'; import { HYB as H1 } from './dielne.js'; import { HYB2 } from './vybehy.js'; import { kde, popis, vlastna } from './tabule.js'; import { BUILDS } from './data.js'; import { korab } from './korab.js';
+import { dom } from './domy.js'; import { HYB as H1 } from './dielne.js'; import { HYB2 } from './vybehy.js'; import { kde, popis, vlastna } from './tabule.js'; import { BUILDS } from './data.js'; import { korab } from './korab.js'; import { ATR, parkModel } from './park-tvary.js';
 const K = '#3a3040', RB = ['#ff8a8a', '#ffc078', '#fff08a', '#9be59b', '#8ac8ff', '#c3a2ff'];
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * Math.PI * 2 / n, i)).flat();
 const HYB = { ...H1, ...HYB2 }, FIRE = new T.MeshBasicMaterial({ vertexColors: true });
@@ -10,7 +10,7 @@ const PUFF = new T.SphereGeometry(1, 10, 8), PUFFM = new T.MeshLambertMaterial({
 const hyb = new Map(), hgeo = (type, i, h) => { const k = type + i; let g = hyb.get(k); if (!g) { g = geo(h.x); g.userData.keep = true; hyb.set(k, g); } return g; };
 const GLASS = new T.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.28, 1.6, 1.28), GLASSM = new T.MeshLambertMaterial({ color: '#cfefff', transparent: true, opacity: .28, depthWrite: false, emissive: '#6fa8c8', emissiveIntensity: .25 }); GLASS.userData.keep = true;
 export function buildModel(type) {
-  if (type === 'korab') return korab(buildModel.low);
+  if (type === 'korab') return korab(buildModel.low); if (ATR[type]) return parkModel(type, buildModel.low);
   const g = new T.Group(), [body, smoke] = dom(type, buildModel.low); g.add(body); if (type === 'lod') body.scale.setScalar(1.25);
   // hotová loďka, ktorá patrí k lodenici a čaká na kotvisku
   if (type === 'molo') { const l = dom('lod', buildModel.low)[0]; l.scale.setScalar(1.25); l.position.set(-2.75, 0, 5.4); g.add(l); g.userData.lod = l; g.userData.anim = t => { l.position.y = Math.sin(t * 1.4) * .05; l.rotation.z = Math.sin(t * 1.1) * .02; }; }

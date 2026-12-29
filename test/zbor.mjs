@@ -1,0 +1,10 @@
+// zbor v Oblačnom meste: všetci počujú tú istú pieseň v tom istom čase, znie len blízko a len so zapnutým zvukom, pri vlastnom hraní stíchne; node test/zbor.mjs
+import { start } from './lib.mjs'; const { P: [a, b], run, stop } = await start(['Ema', 'Adam']), S = (p, f, x) => p.evaluate(f, x); let z = 0; const T = (n, v) => { console.log(v ? 'OK ' : 'ZLE', n); if (!v) z++; };
+const do_ = (p, x, zz) => S(p, ([x, z]) => { const s = __g.S, o = __g.oblaky; s.ride = null; s.x = o.ox + x; s.z = o.oz + z; s.y = __g.height(s.x, s.z); s.vy = 0; }, [x, zz]);
+await do_(a, 4, 8); await do_(b, 3, 9); await a.mouse.click(5, 5); await b.mouse.click(5, 5); await run(2);
+const st = p => S(p, () => { const o = __g.oblaky.oby, [P, u] = o.teraz(); return { n: P.n, u, L: P.L, z: o.znie(), N: o.N }; }); let q = await st(a), w = await st(b); T(`tá istá pieseň v tom istom čase (${q.n}, ${Math.round(q.u)} a ${Math.round(w.u)} ms)`, q.n === w.n && Math.abs(q.u - w.u) < 400); T(`v meste býva ${q.N} škriatkov`, q.N >= 38);
+for (const p of [a, b]) await S(p, () => { const o = __g.oblaky.oby, n = __g.net, n0 = n.now.bind(n), c = o.PIESNE.reduce((a, P) => a + P.L + 13000, 0), d = (6000 - n0() % c + c) % c; n.now = () => n0() + d; }); await run(.6);
+const zvuk = await S(a, () => __g.oblaky.oby.znie()); T('blízko zboru počuť spev', zvuk); await do_(a, -14, -2); await run(.3); await do_(a, 36, -6); await run(.6); await do_(a, -42, -6); await run(.6); T('ďaleko od zboru je ticho', !(await S(a, () => __g.oblaky.oby.znie())));
+await do_(a, 4, 8); await run(.6); await S(a, () => { __g.zvuk.sound.on = false; }); await run(.5); T('s vypnutým zvukom nespieva', !(await S(a, () => __g.oblaky.oby.znie()))); await S(a, () => { __g.zvuk.sound.on = true; }); await run(.5); T('po zapnutí zasa spieva', await S(a, () => __g.oblaky.oby.znie()));
+await S(a, () => { const s = __g.S; s.x = -6; s.z = 2; s.y = __g.height(-6, 2); }); await run(.5); T('dolu na zemi nespieva', !(await S(a, () => __g.oblaky.oby.znie())));
+console.log(z ? `ZLE: ${z}` : 'všetko v poriadku'); await stop(); process.exit(z ? 1 : 0);

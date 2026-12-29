@@ -6,8 +6,8 @@ import { blob, E, C } from './blob.js';
 import { skin } from './body.js';
 const two = f => [...f(1), ...f(-1)];
 export const FARBY = [['#e8413f', '#5aa84f'], ['#3f8fe0', '#c98f3d'], ['#8a5bd6', '#4fa38a']];
-// ruky: 'lampa' drží palicu s lampášom, 'hore' má obe vo vzduchu, 'dolu' ich má pri tele
-const ARMS = { lampa: c => [C(-.16, .42, .02, .055, -.27, .27, .1, .05, { c, k: .04 }), C(.16, .44, .02, .055, .33, .62, .12, .05, { c, k: .04 })], hore: c => two(s => [C(.16 * s, .45, .02, .055, .38 * s, .7, .06, .055, { c, k: .04 }), E(.4 * s, .75, .06, .062, .062, .062, { c: '#cfe6a2', k: .02 })]), dolu: c => two(s => [C(.16 * s, .43, .02, .055, .29 * s, .24, .08, .055, { c, k: .04 }), E(.3 * s, .2, .1, .06, .06, .06, { c: '#cfe6a2', k: .02 })]) };
+// ruky: 'nic' ich nemá (kreslí ich zbor.js, aby sa hýbali), 'lampa' drží palicu s lampášom, 'hore' má obe vo vzduchu, 'dolu' ich má pri tele
+const ARMS = { nic: () => [], lampa: c => [C(-.16, .42, .02, .055, -.27, .27, .1, .05, { c, k: .04 }), C(.16, .44, .02, .055, .33, .62, .12, .05, { c, k: .04 })], hore: c => two(s => [C(.16 * s, .45, .02, .055, .38 * s, .7, .06, .055, { c, k: .04 }), E(.4 * s, .75, .06, .062, .062, .062, { c: '#cfe6a2', k: .02 })]), dolu: c => two(s => [C(.16 * s, .43, .02, .055, .29 * s, .24, .08, .055, { c, k: .04 }), E(.3 * s, .2, .1, .06, .06, .06, { c: '#cfe6a2', k: .02 })]) };
 const cache = new Map();
 export function skriatok(hat, c, low, arms = 'dolu') {
   const key = hat + c + arms + !!low; let g = cache.get(key); if (g) return g;
