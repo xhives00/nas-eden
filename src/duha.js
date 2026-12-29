@@ -5,18 +5,21 @@ export { DUHA, PORADIE }; const TON = [523, 587, 659, 698, 784, 880, 988, 1047],
 export const CIEL = PORADIE.length; const kuskov = n => n === 1 ? 'kúsok' : n < 5 ? 'kúsky' : 'kúskov';
 export function createDuha(X) {
   const { S, scene, fx, sfx, toast, world } = X, W = {}, R = Math.random, ja = () => S.players[X.net?.uid] || {}, teraz = new Set(), stare = () => ZA_STARE[Math.min(3, STARE.filter(id => ja().duha?.[id]).length)], mam = W.mam = id => !!ja().duha?.[id] || teraz.has(id) || stare().includes(id);
-  W.PORADIE = PORADIE; W.pocet = () => PORADIE.filter(mam).length; W.hotovo = () => !!ja().duha?.stoji || W.pocet() === CIEL; const chyba = id => !mam(id) && !W.hotovo();
+  W.PORADIE = PORADIE; W.pocet = () => PORADIE.filter(mam).length; W.hotovo = () => !!ja().duha?.stoji || W.pocet() === CIEL;
+  // komu dúha svieti ešte z čias, keď kúsky ležali na ostrovoch, ten si môže hry so škriatkami zahrať dobrovoľne (úloha hry v src/ulohy.js)
+  const novy = id => !!ja().duha?.[id] || teraz.has(id), navyse = () => ja().ul?.hry === 1 && W.hotovo(); W.hier = () => PORADIE.filter(novy).length; W.stara = () => !!ja().duha?.stoji && (ja().ul?.hry > 0 || !W.hier());
+  const chyba = W.chyba = id => navyse() ? !novy(id) : !mam(id) && !W.hotovo();
   // kto už nejaký kúsok má, ten hľadá ďalej aj bez tabule
-  W.prijate = () => !!ja().ul?.duha || W.pocet() > 0; const hlada = () => W.prijate() && !W.hotovo();
+  W.prijate = () => !!ja().ul?.duha || W.pocet() > 0; const hlada = W.hlada = () => navyse() ? W.hier() < CIEL : W.prijate() && !W.hotovo();
   const vezmi = (id, x, y, z) => {
-    if (mam(id)) return; const K = MIESTA[id], n = W.pocet() + 1, c = VLASTNA(id); teraz.add(id); X.net.set(`game/players/${X.net.uid}/duha/${id}`, 1); for (const k in K.dar) X.net.inc('game/store/' + k, K.dar[k]);
+    if (!chyba(id)) return; const nav = navyse(), K = MIESTA[id], n = (nav ? W.hier() : W.pocet()) + 1, c = VLASTNA(id); teraz.add(id); X.net.set(`game/players/${X.net.uid}/duha/${id}`, 1); for (const k in K.dar) X.net.inc('game/store/' + k, K.dar[k]);
     for (let k = 0; k < n; k++) setTimeout(() => sfx.cink(1.2, TON[k]), k * 110); X.burst(x, y + 1.6, z, 26, 7); fx.confetti(x, y + 2, z, 34, 6, [c, c, '#ffffff'], .3); X.buzz(40); X.fly('+1 🌈 ' + Object.entries(K.dar).map(([k, n]) => `+${n} ${ITEMS[k][1]}`).join(' ')); X.say('🌈');
-    toast(`🌈 ${K.n} kúsok dúhy! ${K.t}`, 'big'); setTimeout(() => { if (n < CIEL) return toast(`Do celej dúhy chýba ešte ${CIEL - n} ${kuskov(CIEL - n)}.`); sfx.win(); toast('🌈 Dúha je celá! Na námestí sa rozsvieti až do oblakov.', 'big'); for (let k = 0; k < 7; k++) setTimeout(() => fx.confetti(S.x + (R() - .5) * 6, S.y + 4, S.z + (R() - .5) * 6, 18, 6, [DUHA[k]], .3), k * 200); }, 2600);
+    toast(`🌈 ${K.n} kúsok dúhy! ${K.t}`, 'big'); setTimeout(() => { if (nav) { if (n < CIEL) return toast(`🧝 Škriatkovia, s ktorými sa už hra skončila: ${n}/${CIEL}`); sfx.win(); return toast('🧝 Všetci škriatkovia sa vyhrali a idú spať. Možno.', 'big'); } if (n < CIEL) return toast(`Do celej dúhy chýba ešte ${CIEL - n} ${kuskov(CIEL - n)}.`); sfx.win(); toast('🌈 Dúha je celá! Na námestí sa rozsvieti až do oblakov.', 'big'); for (let k = 0; k < 7; k++) setTimeout(() => fx.confetti(S.x + (R() - .5) * 6, S.y + 4, S.z + (R() - .5) * 6, 18, 6, [DUHA[k]], .3), k * 200); }, 2600);
   };
   const kusky = W.kusky = createKusky(X, { chyba, hlada, vezmi }); W.kde = kusky.kde; W.near = kusky.near; W.cover = kusky.cover; W.clear = kusky.clear; W.blok = kusky.blok;
   // na mape má každý kúsok značku úlohy; na okraj malej mapky sa pripne len najbližší
   W.marks = () => { if (naObl(S.x) || !hlada()) return []; const L = PORADIE.filter(chyba).map(id => [...kusky.bod(id), '📌']), d = m => Math.hypot(m[0] - S.x, m[1] - S.z); L.sort((a, b) => d(a) - d(b)).forEach((m, i) => m[3] = i > 0); return L; };
-  W.hint = () => { if (S.x > FARX || naObl(S.x) || !W.prijate()) return null; if (W.hotovo()) return ja().duha?.stoji || isleAt(S.x, S.z) ? null : '🌈 Na námestí ťa čaká celá dúha'; return kusky.hint(); };
+  W.hint = () => { if (S.x > FARX || naObl(S.x) || !W.prijate() && !hlada()) return null; if (hlada()) return kusky.hint(); if (W.hotovo()) return ja().duha?.stoji || isleAt(S.x, S.z) ? null : '🌈 Na námestí ťa čaká celá dúha'; return null; };
   // čo ešte chýba, pre okno úlohy na tabuli
   W.zoznam = () => `<div class="chips big">${PORADIE.map(id => `<span class="chip ${chyba(id) ? '' : 'ok'}">${chyba(id) ? '' : '✓ '}${MIESTA[id].i} ${MIESTA[id].n}</span>`).join('')}</div>`;
   // ---------- nad každým kúskom, ktorý ešte chýba, svieti farebný lúč, aby ho bolo vidno aj bez mapy ----------

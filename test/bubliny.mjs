@@ -1,7 +1,7 @@
 // Reč postáv je v bubline nad nimi, nie na obrazovke; čo nevidno, ide hore ako oznam; node test/bubliny.mjs
 import { start } from './lib.mjs'; const { P: [a], run, shot, stop } = await start(['Ema']); let zle = 0; const S = (f, x, p = a) => p.evaluate(f, x), ok = (n, v, x = '') => { console.log(v ? 'ok ' : 'ZLE', n, x); if (!v) zle++; }, caj = ms => a.waitForTimeout(ms), hore = () => S(() => [...document.querySelectorAll('#toasts .toast:not(.bye)')].map(e => e.textContent)), L = () => S(() => __g.X.reci.L.map(b => ({ t: b.t, w: b.s.scale.x, h: b.s.scale.y, v: b.s.visible, o: b.s.material.opacity }))), prazdno = async () => { for (let i = 0; i < 60 && (await hore()).length; i++) { await caj(300); await run(.1); } };
 const DLHY = '🧭 Zvonček je na mape označený 🔔. Hľadaj ho pri starom dube, tam, kde líška chodí spať, a nezabudni sa pozrieť aj hore.';
-await S(() => { __g.S.hello = 1; __g.world.clock = .4; __g.world.force = 'slnko'; }); await run(1); await prazdno();
+await S(() => { __g.net.set(`game/players/${__g.net.uid}/ul/zber`, 2); /* prvá úloha by medzitým hlásila svoje */ __g.S.hello = 1; __g.world.clock = .4; __g.world.force = 'slnko'; }); await run(1); await prazdno();
 // pred postavou
 const pred = await S(() => { const S = __g.S; S.yaw = 0; return [S.x, S.y + 3, S.z + 5]; }); await run(1.5); await S(([p, t]) => __g.X.toast(t, 'big', p), [pred, DLHY]); await run(.6);
 ok('text je v bubline a nie na obrazovke', (await L()).length === 1 && (await L())[0].v && !(await hore()).length, JSON.stringify(await L())); await shot(a, 'bub-pred');
