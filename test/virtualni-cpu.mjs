@@ -1,5 +1,5 @@
 // čo stoja robotíci v záhrade na slabšom mobile (procesor spomalený 4×); node test/virtualni-cpu.mjs
-process.env.VIRT = 1; process.env.Q ||= '?q=1'; const { start } = await import('./lib.mjs'); const { P: [a], run, stop } = await start(['Ema']); await run(6);
+process.env.VIRT = 1; process.env.HRA = 'verejna'; process.env.Q ||= '?q=1'; const { start } = await import('./lib.mjs'); const { P: [a], run, stop } = await start(['Ema']); await run(6);
 const c = await a.context().newCDPSession(a); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 const m = () => a.evaluate(async () => { const t = []; for (let i = 0; i < 500; i++) { __adv(33); const s = performance.now(); __g.tick(.033, s); t.push(performance.now() - s); if (i % 25 === 0) await new Promise(q => setTimeout(q, 0)); } t.sort((p, q) => p - q); __g.ren.render(__g.scene, __g.cam); const i = __g.ren.info; return `robotíkov ${__g.virt.L.length}: medián ${t[250].toFixed(1)} ms, 95 % ${t[475].toFixed(1)}, najhoršie ${t.slice(-3).map(v => v.toFixed(0)).join(' ')}, kreslení ${i.render.calls}, tis. trojuholníkov ${Math.round(i.render.triangles / 1000)}`; });
 if (process.env.NAJPRV) { await a.evaluate(() => __g.virt.vypni()); console.log('bez nich', await m()); }

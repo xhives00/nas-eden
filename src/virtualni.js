@@ -1,15 +1,15 @@
-// Virtuálni kamaráti: kým je na serveri málo ľudí, behajú po záhrade robotíci z minihier (🤖 pri mene), aby tam nikto nebol sám.
+// Virtuálni kamaráti, len vo verejnej hre: kým je na serveri málo ľudí, behajú po záhrade robotíci z minihier (🤖 pri mene), aby tam nikto nebol sám.
 // Do databázy nič nezapisujú, suroviny ani stavby nemenia a do počtov hráčov nepatria, každé zariadenie si ich počíta samo.
 // Kto hrá sám, tomu sa držia nablízku. Keď sú ľudia dvaja a viac, robotíci chodia okolo námestia podľa spoločného času, takže ich všetci vidia na tých istých miestach. S každým ďalším hráčom jeden odíde.
 import { Char } from './chars.js'; import { BRIDGES, SPAWN, LAKES, SIZE, naObl } from './zem.js'; import { angLerp, lerp, clamp, rng, hash } from './util.js'; import { BOT, zobraz } from './mena.js'; import { poSk } from './jazyk.js'; import { ozvi } from './rec.js';
-export const SPOLU = 4, USEK = 34e3; // koľko postavičiek má byť v záhrade aspoň; ako dlho trvá jedna činnosť, keď je ľudí viac
+export const SPOLU = 3, USEK = 34e3; // koľko postavičiek má byť v záhrade aspoň (sám má dvoch robotíkov, dvaja jedného, traja žiadneho); ako dlho trvá jedna činnosť, keď je ľudí viac
 const K = 2.5, DOM = 190, R = Math.random, any = a => a[Math.floor(R() * a.length)];
 // čo hovoria pri činnosti; vety sú bez mužského a ženského rodu, robotík je hocikto
 const RECI = { strom: ['Drevo sa vždy zíde! 🌳', 'Hej-rup! 💪'], ryba: ['Pssst, ryby spia! 🎣', 'Dnes to berie! 🐟'], stavba: ['To je ale pekná stavba! 😍', 'Tu by sa mi bývalo! 🏡'], zver: ['Zvieratká sa usmievajú! 🐑', 'Koho mám pohladkať skôr? ❤️'], tanec: ['Toto je moja pesnička! 🎵'], stoj: ['Tu je krásne! 🌷', 'Ideš niečo stavať? 🔨', 'Zahráme sa? Poď ku mne a ťukni na 🎲'] };
 // odpoveď na to, čo povie alebo ukáže hráč nablízku: [čo počul, čo odpovie, čo spraví]
 const ODP = [[/^Poď so mnou/, 'Idem s tebou! 🐾', 'za'], [/^Pomôžeš/, 'Jasné, idem s tebou! 💪', 'za'], [/^Hráme spolu/, 'Áno! Poď ku mne a ťukni na 🎲', 'cakaj'], [/^Počkaj/, 'Čakám! 😊', 'cakaj'], [/^Kde si/, 'Tu som! 👋', 'cakaj'], [/^Ahoj/, 'Ahoj! 👋'], [/^Ideme stavať/, 'Super! 🎉'], [/^Ideme na more/, 'Zamávam ti z brehu! 👋'], [/^Poďme do oblakov/, 'Odtiaľ musí byť výhľad! ☁️'], [/^Som hladn/, 'Mňam! 🍰'], [/^Dobrú noc/, '💤'], [/^Pozor/, '😱'], [/^Ďakujem|^Prepáč/, '❤️'], [/^Haha|^Nie!/, '😂'], [/^Áno|^Super/, '🥳'], [/^(👋|❤️|😂|😱|🤔|💤|🥳|🎉)$/u, null]];
 export function createVirtualni(X, PODOBY) {
-  const { S, scene, height, low } = X, W = { L: [], off: false }, uid = () => X.net.uid, up = () => performance.now(), pocul = new Map(); let ludiaN = 0, ludiaT = 0, dalsi = 0, bol = false, recT = 0, vital = 0;
+  const { S, scene, height } = X, W = { L: [], off: false }, uid = () => X.net.uid, up = () => performance.now(), pocul = new Map(); let ludiaN = 0, ludiaT = 0, dalsi = 0, bol = false, recT = 0, vital = 0;
   const doma = () => S.mode === 'play' && !naObl(S.x) && Math.hypot(S.x, S.z) < DOM, ludia = () => Object.keys(S.pos || {}).filter(k => k === uid() || S.players?.[k]?.name).length || 1, sam = () => ludiaN < 2;
   const kde = id => id === uid() ? S : X.others.get(id)?.g.position, dS = r => Math.hypot(r.x - S.x, r.z - S.z), zem = (x, z, y) => Math.max(0, X.floor(x, z, y));
   // ---------- cesta: riedka mriežka, voda sa obíde a potok sa prejde po mostíku ----------
@@ -75,7 +75,7 @@ export function createVirtualni(X, PODOBY) {
     const gy = zem(r.x, r.z, r.y + .6); if (r.vy || r.y > gy + .5) { r.vy = Math.max(-18, r.vy - 19 * dt); r.y += r.vy * dt; if (r.y <= gy && r.vy < 0) { r.y = gy; r.vy = 0; } else a = 'jump'; } else r.y = lerp(r.y, gy, Math.min(1, dt * 14)); v = r.s;
     const d = dS(r); o.g.visible = d < 95; o.g.position.set(r.x, r.y, r.z); o.g.rotation.y = r.r; if (d < 75) o.update(dt, v < .3 ? 0 : v, a); r.a = a;
   };
-  W.kolko = () => W.off ? 0 : clamp((low || X.ql() < 1 ? SPOLU - 1 : SPOLU) - ludiaN, 0, 3);
+  W.kolko = () => W.off || !X.verejna ? 0 : clamp(SPOLU - ludiaN, 0, 2);
   // prvý raz ešte pod načítacou obrazovkou, aby príchod robotíkov nesekol hru
   W.warm = () => { ludiaN = ludia(); if (doma()) { while (W.L.length < W.kolko()) postav(); bol = true; } };
   W.near = () => { for (const r of W.L) if (!r.bye && r.o.g.visible && dS(r) < 2.4 && Math.abs(r.y - S.y) < 2) return r; return null; };
