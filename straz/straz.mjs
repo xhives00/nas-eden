@@ -1,7 +1,7 @@
 // Stráženie verejnej hry: raz za hodinu pozrie, či hra beží, či ju niekto nezmenil a či v nej neúradujú roboti.
 // Zapisuje len súčty, nikdy nie mená ani označenia hráčov. Spúšťa ho .github/workflows/straz.yml, výsledok je vo vetve `statistika`.
 import fs from 'fs'; import { createHash } from 'crypto'; import { VEREJNE } from '../src/config.js'; import { upracServery } from './uprac.mjs';
-const [, , von = 'statistika'] = process.argv, DB = VEREJNE.databaseURL, ID = 'https://identitytoolkit.googleapis.com/v1/accounts', HRA = 'https://bupici.github.io/', MIEST = 10, STAVIEB = 30, SPOLU = 140;
+const [, , von = 'statistika'] = process.argv, DB = VEREJNE.databaseURL, ID = 'https://identitytoolkit.googleapis.com/v1/accounts', HRA = 'https://bupici.sk/', MIEST = 10, STAVIEB = 30, SPOLU = 140;
 const js = async (u, o) => { const r = await fetch(u, { signal: AbortSignal.timeout(20000), ...o }); if (!r.ok) throw new Error(`${new URL(u).pathname} ${r.status}`); return r.json(); }, post = (co, telo) => js(`${ID}:${co}?key=${VEREJNE.apiKey}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(telo) }), citaj = (f, d) => { try { return JSON.parse(fs.readFileSync(`${von}/${f}`, 'utf8')); } catch { return d; } };
 const pozor = [], teraz = Date.now(), den = t => new Date(t).toISOString().slice(0, 10).replaceAll('-', ''), stav = { cas: new Date(teraz).toISOString() }, hod = citaj('hodiny.json', []), pred = hod.at(-1);
 // 1. stránka: odpovedá a je v nej presne to, čo sme nasadili (po novej verzii chvíľu trvá, kým sa zmena rozšíri)
