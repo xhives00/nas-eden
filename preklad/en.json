@@ -783,7 +783,6 @@
 "Nahrávky hudobných nástrojov: FluidR3 GM, Frank Wen, licencia CC BY 3.0, upravené. Fujara je naša vlastná.": "Instrument recordings: FluidR3 GM, Frank Wen, CC BY 3.0 licence, edited. The fujara is our own.",
 "Poslať preč": "Send away",
 "Zrušiť celý server": "Delete the whole server",
-"Naozaj zrušiť? Zmiznú aj všetky stavby": "Really delete it? All buildings will vanish too",
 "Hotovo, už sa sem nevráti": "Done, they won't come back",
 "Nepodarilo sa, skús to znova": "It didn't work, try again",
 "💾 Preniesť postavičku": "💾 Move character",
@@ -3584,5 +3583,11 @@
 "Idem sa pozrieť po záhrade. Zatiaľ! 👋": "I am going for a look around the garden. See you! 👋",
 "Som robotík {0}! 🤖": "I am {0} the robot! 🤖",
 "Povedz mi „Poď so mnou!“ 🐾": "Tell me “Come with me!” 🐾",
-"Kamarátov pozveš na svoj server cez 💌 vľavo hore.": "Invite friends to your server with 💌 at the top left."
+"Kamarátov pozveš na svoj server cez 💌 vľavo hore.": "Invite friends to your server with 💌 at the top left.",
+"Každý server má odteraz vlastný postup": "Every server now has its own progress",
+"🎒 Všetko, čo už mám": "🎒 Everything I already have",
+"🌱 Začať tu odznova": "🌱 Start over here",
+"Naozaj odznova? Ťukni ešte raz": "Really start over? Tap once more",
+"Naozaj zrušiť? Zmizne všetko, čo na ňom máte": "Really remove it? Everything you all have on it will be gone",
+"Čo tu chceš mať?": "What would you like to have here?"
 }

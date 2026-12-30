@@ -3,7 +3,7 @@
 import { ITEMS } from './data.js'; import { NASTROJE } from './nastroje-tvary.js'; import { SPAWN, SQUARE, FARX, isleById, naObl, height } from './zem.js';
 export function createUlohy(X) {
   const { S, sfx, fx, toast } = X, W = {}, B = [SPAWN[0], SPAWN[1] - SQUARE + .5], ja = () => S.players[X.net?.uid] || {}, ul = id => ja().ul?.[id] || 0, set = (id, v) => X.net.set(`game/players/${X.net.uid}/ul/${id}`, v), mame = (k, n) => (S.store[k] || 0) >= n, plus = (k, n) => X.net.inc('game/store/' + k, n);
-  const stavby = t => Object.values(S.builds).filter(b => b.t === t && b.p >= 100); const KM = 150, KK = 'eden-km'; const HRIB = [isleById('hrib').x, isleById('hrib').z]; let letel = false, km = 0; try { km = Math.min(KM, +sessionStorage[KK] || 0); } catch { }
+  const stavby = t => Object.values(S.builds).filter(b => b.t === t && b.p >= 100); const KM = 150, KK = 'eden-km'; const HRIB = [isleById('hrib').x, isleById('hrib').z]; let letel = false, km = 0, kmOk = 0; // koľko má hráč najazdené, si pamätá karta, na každom serveri zvlášť
   // po: ktorá odmena musí byť vyzdvihnutá, ak: čo ešte musí platiť, ok: kedy je splnená, h: riadok hore na obrazovke, need: čo má mapka ukázať, dar: odmena, pk: aj poklad
   const L = [
     { id: 'zber', i: '🪵', n: 'Plné vrecká', t: 'Podíď k stromu alebo kameňu a podrž veľké tlačidlo. V zásobách má byť 6 dreva a 4 kamene.', ok: () => mame('drevo', 6) && mame('kamen', 4), h: () => `Nazbieraj 🪵 ${Math.min(6, S.store.drevo || 0)}/6 a 🪨 ${Math.min(4, S.store.kamen || 0)}/4`, p: () => [Math.min(6, S.store.drevo || 0) + Math.min(4, S.store.kamen || 0), 10], need: { drevo: 6, kamen: 4 }, dar: { hlina: 6, voda: 4 } },
@@ -51,7 +51,7 @@ export function createUlohy(X) {
   // skúšobné tlačidlá správcu
   W.splnPrijate = () => { let n = 0; for (const q of L) if (ul(q.id) === 1) { set(q.id, 2); n++; } return n; }; W.odznova = () => { km = 0; X.net.set(`game/players/${X.net.uid}/ul`, null); };
   let qT = 0, kmU = km, pT = 0; W.tick = (dt, t) => {
-    if (S.mode !== 'play') return; if (S.ride?.kind && S.x < FARX && ul('jazda') === 1 && S.sp > 1) km += S.sp * dt; if (S.vy !== 0 && S.x < FARX && !naObl(S.x) && S.ride?.kind === 'drak' || X.leta.high()) letel = true; if ((qT -= dt) > 0) return; qT = .7; if (km !== kmU) { kmU = km; try { sessionStorage[KK] = Math.round(km); } catch { } }
+    if (S.mode !== 'play') return; if (!kmOk) { kmOk = 1; try { const [s, n] = (sessionStorage[KK] || '').split(':'); if (s === String(S.srv)) km = kmU = Math.min(KM, +n || 0); } catch { } } if (S.ride?.kind && S.x < FARX && ul('jazda') === 1 && S.sp > 1) km += S.sp * dt; if (S.vy !== 0 && S.x < FARX && !naObl(S.x) && S.ride?.kind === 'drak' || X.leta.high()) letel = true; if ((qT -= dt) > 0) return; qT = .7; if (km !== kmU) { kmU = km; try { sessionStorage[KK] = S.srv + ':' + Math.round(km); } catch { } }
     // prvá úloha príde sama, tabuľu netreba hľadať
     if (prva() && ja().animal && S.x < FARX && !naObl(S.x) && (pT += .7) > 2) { pT = 0; set('zber', 1); sfx.papier?.(1); }
     if (!ul('duha') && X.duha.pocet()) set('duha', 1); // kto kúsky zbieral už predtým, má úlohu vzatú

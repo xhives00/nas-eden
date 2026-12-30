@@ -5,7 +5,7 @@ import { isleAt, naObl, naSkok, ostrovcek, FARX } from './zem.js';
 const VYDRZ = [5, 15, 30, 60], den = t => +new Date(t).toISOString().slice(0, 10).replaceAll('-', ''), cas = d => Date.UTC(d / 1e4 | 0, (d / 100 | 0) % 100 - 1, d % 100);
 export function createSucty(X) {
   const { S } = X, net = X.net, P = `game/players/${net.uid}/kr`, p0 = S.players[net.uid], kr = { ...p0?.kr }, dnes = den(net.now()), ja = () => S.players[net.uid] || {}, moje = () => Object.entries(S.builds).filter(([id]) => net.moja(id)).map(q => q[1]);
-  if (!kr.d && p0?.animal) return { tik() { } }; // hral už pred zavedením počtov
+  if (!kr.d && (p0?.animal || p0?.davno)) return { tik() { } }; // hral už pred zavedením počtov
   let s = 0, spolu = 0, m = 0, x = null, z = 0, zive = 0, prve = 0; const dotyk = () => zive = 60; addEventListener('pointerdown', dotyk); addEventListener('keydown', dotyk);
   const krok = (id, v = 1) => { if (kr[id]) return; kr[id] = v; Promise.resolve(net.set(`${P}/${id}`, v)).then(() => net.plus('g_0' + (id === 'd' ? 'start' : id))).catch(() => { }); };
   const KROKY = {

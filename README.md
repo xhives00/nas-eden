@@ -20,7 +20,7 @@
 
 Úvod verejnej hry (`vyber` v `src/verejne.js`) dá nováčikovi na výber dve veci: založiť server, alebo zadať kód. Kto už niekde hral, vidí kartičku každého svojho servera s postavou, ktorá tam na neho čaká, a s pozvánkou pre kamarátov (`pozvanka` v `src/kody.js`, odkaz `?k=KÓD`).
 
-Na každom serveri má hráč jednu postavu natrvalo. Je v `u/<uid>/p/post/s<server>` (meno, zvieratko, farba, oblečenie a `t`, čo je vznik servera, aby starý kód neoživil cudziu postavu) a hra ju prekryje cez spoločný záznam `u/<uid>/p`, takže zvyšok kódu o nej nevie. Suroviny, poklady a úlohy sú pre všetky servery spoločné. Zmenu postavičky v hre má len domáca verzia. Skúša to `test/uvod-verejna.mjs`.
+Na každom serveri má hráč jednu postavu natrvalo. Je v `u/<uid>/p/post/s<server>` (meno, zvieratko, farba, oblečenie a `t`, čo je vznik servera, aby starý kód neoživil cudziu postavu) a zvyšok kódu o nej nevie. Aj suroviny, poklady, úlohy, dúha a zvieratá sú na každom serveri zvlášť, v tom istom zázname (`src/server-postup.js`). Spoločný postup spred 31. 12. 2026 ostáva v `u/<uid>/p` a `u/<uid>/store` nedotknutý: kto mal jediný starý server, prejde naň potichu (`vl: 1`), kto ich mal viac, na každom sa raz rozhodne, či tam chce všetko, čo už má, alebo začne odznova (`vl: 2`). Skúša to `test/emu-servery.mjs`. Zmenu postavičky v hre má len domáca verzia. Skúša to `test/uvod-verejna.mjs`.
 
 Tri spoločné servery sa ukazujú len tomu, kto na nich už hral. `kody: false` v `src/config.js` vráti starý výber.
 
@@ -131,3 +131,5 @@ Simulovaní hráči: `node test/boti.mjs <štýl> [semienko] [minút hry] [sekú
 Robotíci v záhrade, len vo verejnej hre: kto je na serveri sám, má na hlavnom ostrove dvoch robotíkov z minihier (`src/virtualni.js`), dvaja ľudia majú jedného a od troch tam nie je žiadny. Majú 🤖 pri mene, do databázy nič nezapisujú a do počtov hráčov nepatria. Kto hrá sám, tomu sa držia nablízku, na „Poď so mnou!“ idú s ním a pri nich sa dá začať hra. Pri dvoch hráčoch chodí podľa spoločného času, takže ho obaja vidia na tom istom mieste. Skúša `HRA=verejna node test/virtualni.mjs sam`, `spolu` a `dvaja`, že v domácej hre nie sú, `node test/virtualni.mjs doma`, výkon `node test/virtualni-cpu.mjs`. V ostatných skúškach sú vypnutí, zapne ich `VIRT=1`.
 
 Prvé minúty: úlohu „Plné vrecká“ dostane nový hráč sám (`src/ulohy.js`, `W.tick`) a ružová šípka ho vedie k stromu, kameňu, tabuli a prvej stavbe (`src/sipka.js`, kam ukazuje, povie `W.kam`). Po druhej odmene zmizne. V zozname úloh sa dá tlačidlom 📍 vybrať, ktorá úloha svieti hore (`src/zoznam.js`). Skúša `node test/novacik.mjs`.
+
+Čo sa dá ťažiť, má hrany a trčí z neho surovina (`src/balvany.js`), pri hline je zapichnutá lopatka. Ozdoby sú mäkké, zelené alebo s machom (`DECO` v `src/priroda.js`), aby sa s nimi nedali pomýliť. Nočný sprievod škriatkov s lampášmi je spoločný pre celý server (`game/caught/p`): koho niekto chytí, toho už nevidí nik (`test/sprievod.mjs`, `test/emu-sprievod.mjs`).

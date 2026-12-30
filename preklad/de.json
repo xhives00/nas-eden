@@ -783,7 +783,6 @@
 "Nahrávky hudobných nástrojov: FluidR3 GM, Frank Wen, licencia CC BY 3.0, upravené. Fujara je naša vlastná.": "Instrumentenaufnahmen: FluidR3 GM, Frank Wen, Lizenz CC BY 3.0, bearbeitet. Die Fujara ist unsere eigene.",
 "Poslať preč": "Wegschicken",
 "Zrušiť celý server": "Ganzen Server löschen",
-"Naozaj zrušiť? Zmiznú aj všetky stavby": "Wirklich löschen? Auch alle Gebäude verschwinden",
 "Hotovo, už sa sem nevráti": "Fertig, kommt nicht mehr herein",
 "Nepodarilo sa, skús to znova": "Hat nicht geklappt, versuch es noch mal",
 "💾 Preniesť postavičku": "💾 Figur mitnehmen",
@@ -3584,5 +3583,11 @@
 "Idem sa pozrieť po záhrade. Zatiaľ! 👋": "Ich schaue mich im Garten um. Bis bald! 👋",
 "Som robotík {0}! 🤖": "Ich bin Roboter {0}! 🤖",
 "Povedz mi „Poď so mnou!“ 🐾": "Sag mir „Komm mit!“ 🐾",
-"Kamarátov pozveš na svoj server cez 💌 vľavo hore.": "Freunde lädst du mit 💌 oben links auf deinen Server ein."
+"Kamarátov pozveš na svoj server cez 💌 vľavo hore.": "Freunde lädst du mit 💌 oben links auf deinen Server ein.",
+"Každý server má odteraz vlastný postup": "Jeder Server hat jetzt seinen eigenen Fortschritt",
+"🎒 Všetko, čo už mám": "🎒 Alles, was ich schon habe",
+"🌱 Začať tu odznova": "🌱 Hier neu anfangen",
+"Naozaj odznova? Ťukni ešte raz": "Wirklich neu anfangen? Tippe noch einmal",
+"Naozaj zrušiť? Zmizne všetko, čo na ňom máte": "Wirklich löschen? Alles, was ihr darauf habt, verschwindet",
+"Čo tu chceš mať?": "Was möchtest du hier haben?"
 }
