@@ -1,4 +1,4 @@
-// Čo ktorý nástroj zahrá, keď hrá sám: známa melódia v jeho povahe. Všetky sú ľudové alebo dávno voľné.
+// Čo ktorý nástroj zahrá, keď hrá sám: známa melódia v jeho povahe. Všetky sú ľudové alebo dávno voľné, fujara má vlastnú.
 // Zápis: nota s oktávou (f#5), *2 dĺžka v dieloch, 'dôraz, + súzvuk, bodka pauza. D je dĺžka jedného dielu v ms, t koľko dielov má doba, p po koľkých ms sa muzikant pohojdá.
 // A sú akordy pre ostatných, ktorí sa pridajú: [od dielu, akord]
 import Z from './nahravky.json' with { type: 'json' };
@@ -26,7 +26,7 @@ export const KUSY = {
   gajdy: { n: 'Škótsky pochod', D: 104, b: 72, t: 4, p: 416, od: 4, m: "'d5*4 d5*3 e5 f#5*3 d5 f#5*3 a5 | 'd6*4 d6*3 c#6 d6*3 a5 f#5*3 d5 | 'g5*4 b5*3 g5 f#5*4 a5*3 f#5 | e5*4 'd5*3 d5 d5*8",
     // dve gajdy naraz, pred každým dôrazom rýchle preprstenie, na začiatku všetko naraz zaburáca
     sam: m => [[0, 62, 4, 1], [0, 74, 4, 1], [.4, 69, 3.6, 1], [.8, 81, 3.2, .8], ...m, ...m.map(([u, n, l, v]) => [u + .12, n - 12, l, v * .6]), ...m.filter(q => q[2] >= 3).flatMap(([u]) => [[u - .55, 81, .3, .8], [u - .27, 86, .27, .7]])], A: [[4, 'd'], [36, 'g'], [44, 'd'], [52, 'a7'], [56, 'd']] },
-  // fujara: skutočná nahrávka po frázach, najprv rozfuk cez všetky vysoké tóny dolu a potom clivá melódia; kapela pod ňou drží jeden akord
+  // fujara: vlastná melódia po frázach (fujara.mjs), najprv rozfuk cez všetky vysoké tóny dolu a potom clivý spev; kapela pod ňou drží jeden akord
   fujara: { n: 'Z hôľ', D: 140, b: 124, t: 8, tk: 2, p: 1120, sam: () => Z.fujara.filter(z => z[0] >= 1000).map(z => [z[3] * 1000 / 140, z[0], z[2] * 1000 / 140, 1]), A: [[0, 'g']] },
   trubka: { n: 'Cval jazdcov', D: 100, b: 72, t: 4, p: 200, m: "b4 b4 'b4*2 b4 b4 'b4*2 b4 b4 'e5*2 f#5*2 'g#5*2 b4 b4 'b4*2 b4 b4 'e5*2 g#5 g#5 'f#5*2 d#5*2 b4*2 | b4 b4 'b4*2 b4 b4 'b4*2 b4 b4 'e5*2 f#5*2 'g#5*2 e5 g#5 'b5*6 a5 g#5 f#5*2 e5*2 g#5*2 'e5*4", A: [[0, 'e'], [26, 'b7'], [32, 'e'], [58, 'b7'], [60, 'e']] },
   // kontrabas: zakráda sa čoraz rýchlejšie

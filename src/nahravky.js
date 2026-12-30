@@ -1,4 +1,4 @@
-// Nahrávky skutočných nástrojov (zvuková banka FluidR3, Frank Wen, licencia CC BY 3.0; sólo na fujare hrá František Krstenik, nahral ondrosik, CC0, freesound.org/s/372568). Každý nástroj má jeden súbor s viacerými tónmi za sebou; stiahne sa, až keď naň niekto hrá.
+// Nahrávky skutočných nástrojov (zvuková banka FluidR3, Frank Wen, licencia CC BY 3.0; fujara je vlastná, zvuk aj melódiu skladá fujara.mjs). Každý nástroj má jeden súbor s viacerými tónmi za sebou; stiahne sa, až keď naň niekto hrá.
 // Tabuľku Z vyrába nahravky.mjs: [výška tónu, začiatok v s, dĺžka v s]; výška od 1000 je celá zahraná fráza a štvrté číslo jej čas v pesničke
 import Z from './nahravky.json' with { type: 'json' };
 // f súbor, g sila, a nábeh, r dozvuk po pustení, sk koľko z pomalého nábehu nahrávky preskočí krátky tón, e ozvena, u koľko najviac znie (drnkacie doznievajú samy), w šírka vibrata pri dlhom tóne

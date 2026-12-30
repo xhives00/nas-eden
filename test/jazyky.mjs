@@ -1,6 +1,6 @@
 // Angličtina a nemčina: prejde okná hry a hľadá texty, ktoré ostali po slovensky; JAZ=en|de|sk; snímky jazyky-<jazyk>-*.jpg
 import { start } from './lib.mjs'; const J = process.env.JAZ || 'de'; const { P, run, shot, stop } = await start(['Ema']), [a] = P; const S = (f, x) => a.evaluate(f, x); let zle = 0; const ok = (n, v, x = '') => { console.log(v ? 'ok ' : 'ZLE', n, x); if (!v) zle++; };
-const SK = /[čďĺľňŕšťúýžáéíóô]/i, POVOL = /Slovenčina|Bupíci|Bupík|Tónko|Krstenik|Krstenik|Krstenik|Krstenik|František/g, naj = new Set();
+const SK = /[čďĺľňŕšťúýžáéíóô]/i, POVOL = /Slovenčina|Bupíci|Bupík|Tónko|František/g, naj = new Set();
 const texty = () => S(() => { const L = []; const w = document.createTreeWalker(document.body, 5); let n; while (n = w.nextNode()) { if (n.nodeType === 3) { if (!/SCRIPT|STYLE/.test(n.parentNode.nodeName) && n.nodeValue.trim()) L.push(n.nodeValue.trim()); } else for (const k of ['aria-label', 'placeholder']) if (n.hasAttribute(k)) L.push(n.getAttribute(k)); } return L; });
 const pozri = async kde => { const Z = (await texty()).filter(t => SK.test(t.replace(POVOL, '')) && !naj.has(t)); Z.forEach(t => naj.add(t)); if (J !== 'sk') ok(kde, !Z.length, Z.slice(0, 8).join(' ¦ ')); };
 await run(1); await shot(a, `jazyky-${J}-hra`); await pozri('hra');
