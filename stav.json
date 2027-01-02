@@ -1,0 +1,45 @@
+{
+ "cas": "2027-01-02T14:39:52.048Z",
+ "web": {
+  "ok": true,
+  "ms": 531,
+  "nasa": true
+ },
+ "zapnuta": true,
+ "vlastne": {
+  "zalozene": 7,
+  "stropu": 1000,
+  "zmazane": 0,
+  "konci": 0,
+  "dnes": 0,
+  "tyzden": 4
+ },
+ "servery": [
+  {
+   "hraci": 0,
+   "stavby": 27,
+   "najviac": 27,
+   "kB": 7
+  },
+  {
+   "hraci": 0,
+   "stavby": 0,
+   "najviac": 0,
+   "kB": 0
+  },
+  {
+   "hraci": 0,
+   "stavby": 0,
+   "najviac": 0,
+   "kB": 0
+  }
+ ],
+ "dnes": {},
+ "vcera": {},
+ "hodina": {
+  "vstupy": 0,
+  "novi": 0
+ },
+ "pozor": [],
+ "predtym": []
+}
